@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>롤꾸 미리보기 · 우유 통합 메이커</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #f4f4f5;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: #27272a; }
+  .apptabs { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 12px 0; background: #e9e9ec; border-bottom: 1px solid #d4d4d8; }
+  .apptab { border: 1px solid transparent; border-bottom: none; background: transparent; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 600;
+    color: #71717a; border-radius: 8px 8px 0 0; cursor: pointer; margin-bottom: -1px; }
+  .apptab:hover { color: #27272a; }
+  .apptab.active { background: #fff; color: #e0457b; border-color: #d4d4d8; }
+  .apptab[data-app="maker"].active { color: #FFA200; }
+  .spacer { flex: 1; }
+  .databtn { margin-bottom: 5px; border: 1px solid #d4d4d8; background: #fff; border-radius: 6px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; color: #3f3f46; }
+  .databtn:hover { border-color: #4f46e5; color: #4f46e5; }
+  .frames { flex: 1; min-height: 0; position: relative; }
+  .frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #fff; }
+  .frames iframe.active { display: block; }
+
+  #dataBg { position: fixed; inset: 0; background: rgba(20,22,30,.35); display: none; align-items: center; justify-content: center; z-index: 100; }
+  #dataBg.show { display: flex; }
+  .dlg { background: #fff; width: min(480px, 94vw); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.3); overflow: hidden; }
+  .dlg h3 { margin: 0; padding: 14px 18px; font-size: 15px; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; }
+  .dlg h3 button { margin-left: auto; border: 0; background: none; font-size: 18px; cursor: pointer; color: #71717a; }
+  .dlg section { padding: 14px 18px; border-bottom: 1px solid #f0f0f2; }
+  .dlg h4 { margin: 0 0 6px; font-size: 13px; color: #4f46e5; }
+  .dlg p { margin: 0 0 10px; font-size: 12.5px; color: #6b7280; line-height: 1.55; }
+  .dlg .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dlg button.b { border: 1px solid #d4d4d8; background: #fff; border-radius: 6px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .dlg button.b:hover { border-color: #4f46e5; color: #4f46e5; }
+  .dlg button.p { background: #e0457b; border-color: #e0457b; color: #fff; }
+  .dlg button.p:hover { color: #fff; filter: brightness(.93); }
+  .dlg textarea { width: 100%; height: 90px; margin-top: 8px; padding: 8px; border: 1px solid #d4d4d8; border-radius: 6px; font: 12px/1.4 Consolas, monospace; resize: vertical; }
+  .dlg .msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+  .dlg .msg.ok { color: #15803d; } .dlg .msg.err { color: #b91c1c; }
+</style>
+</head>
+<body>
+<nav class="apptabs">
+  <button class="apptab" data-app="rollggu">롤꾸 미리보기</button>
+  <button class="apptab" data-app="maker">우유 통합 메이커</button>
+  <span class="spacer"></span>
+  <button class="databtn" id="openData">내보내기 · 불러오기</button>
+</nav>
+<div class="frames">
+<iframe id="app-rollggu" title="Roll20 롤꾸 미리보기" allow="clipboard-write; clipboard-read" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Roll20 롤꾸 미리보기&lt;/title&gt;
+&lt;style&gt;
+  :root{--bg:#f3f4f7;--panel:#fff;--line:#dcdfe6;--text:#1f2328;--muted:#6b7280;--accent:#e0457b;--accent2:#4f46e5}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);
+    font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif;font-size:14px}
+  header{flex:none;background:#fff;padding:14px 20px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:18px;letter-spacing:-.2px}
+  header h1 span{color:var(--accent)}
+  main{flex:1;min-height:0;display:flex;gap:0;padding:14px 20px}
+  .snips{flex:none;width:210px;margin-right:12px;display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 10px}
+  .snips .edhead{padding:0 4px}
+  #sniplist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+  .snip{display:flex;align-items:center;border-radius:6px;border:1px solid transparent}
+  .snip:hover{background:#f3f4f8}
+  .snip.active{background:#ecebfd;border-color:#c9c6f6}
+  .snip .nm{flex:1;min-width:0;padding:6px 6px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snip .ic{border:0;background:none;padding:3px 4px;color:var(--muted);font-size:12px;visibility:hidden}
+  .snip:hover .ic,.snip.active .ic{visibility:visible}
+  .snip .ic:hover{color:var(--accent2)}
+  .snips .empty,.snips .hint{color:var(--muted);font-size:11.5px;line-height:1.5;padding:4px}
+  .snips .hint{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+  .edhead .btns{display:flex;gap:6px}
+  #curname{color:var(--muted);font-weight:normal;margin-left:4px}
+  .leftcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;min-height:0}
+  .editor{flex:1;min-height:150px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .btnpanel{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .btnpanel .edhead input{width:110px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px;margin-left:6px}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:30px;align-items:center}
+  .bar .empty{color:var(--muted);font-size:12.5px}
+  .mbtn{display:inline-flex;align-items:stretch;border:1px solid #b9bcc4;border-radius:5px;overflow:hidden;background:linear-gradient(#fff,#ececf0)}
+  .mbtn button{border:0;border-radius:0;background:none;padding:5px 11px;font-weight:600}
+  .mbtn button.ic{padding:5px 6px;color:var(--muted);font-weight:normal;border-left:1px solid #d6d8de}
+  .mbtn button:hover{background:#e9e8fb}
+  .form{display:grid;grid-template-columns:120px 1fr auto;gap:6px;align-items:start}
+  .form input,.form textarea{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#f7f8fa;font:inherit;font-size:12.5px}
+  .form textarea{height:58px;resize:vertical;font-family:&quot;D2Coding&quot;,Consolas,monospace}
+  .form .acts{display:flex;flex-direction:column;gap:4px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{color:#fff;filter:brightness(.93)}
+  #modalbg{position:fixed;inset:0;background:rgba(20,22,30,.35);display:none;align-items:center;justify-content:center;z-index:80}
+  #modalbg.show{display:flex}
+  .modal{background:#fff;border-radius:8px;width:min(360px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden;font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,&quot;Malgun Gothic&quot;,sans-serif}
+  .modal .mt{background:#f0f0f0;border-bottom:1px solid #ddd;padding:8px 12px;font-weight:bold;font-size:13px}
+  .modal .mb{padding:14px 12px}
+  .modal label{display:block;font-size:13px;margin-bottom:6px}
+  .modal input,.modal select{width:100%;padding:6px 8px;border:1px solid #bbb;border-radius:4px;font:inherit;font-size:13px}
+  .modal .mf{display:flex;justify-content:flex-end;gap:6px;padding:0 12px 12px}
+  .edhead{display:flex;align-items:center;margin-bottom:8px}
+  .edhead b{font-size:13px;color:var(--accent2);margin-right:auto}
+  button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+  button:hover{border-color:var(--accent2);color:var(--accent2)}
+  textarea{flex:1;width:100%;resize:none;padding:10px;background:#f7f8fa;color:var(--text);border:1px solid var(--line);border-radius:6px;
+    font-family:&quot;D2Coding&quot;,&quot;JetBrains Mono&quot;,Consolas,monospace;font-size:13px;line-height:1.55}
+  textarea:focus{outline:2px solid #c7c4f5;border-color:var(--accent2)}
+  .gutter{flex:none;width:16px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;touch-action:none}
+  .gutter::after{content:&quot;&quot;;width:4px;height:44px;border-radius:2px;background:#c9ccd3;transition:background .15s}
+  .gutter:hover::after,.gutter.drag::after{background:var(--accent2)}
+  .chatwrap{flex:none;width:320px;min-width:200px;border-radius:8px;overflow:hidden;border:1px solid #c9ccd3;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  body.dragging{cursor:ew-resize;user-select:none}
+  @media (max-width:760px){
+    main{flex-direction:column;gap:12px} .gutter{display:none} .snips{width:auto;margin:0;max-height:30vh} .leftcol{flex:none} .editor{flex:none;height:35vh} .form{grid-template-columns:1fr} .chatwrap{width:100%!important;flex:1}
+  }
+  /* ---------- Roll20 채팅 근사 스타일 ---------- */
+  .r20chat{background:#f1f1f1;color:#333;font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif;
+    font-size:13px;line-height:18px;height:100%;overflow-y:auto;padding:4px 0 10px}
+  .r20chat .message{position:relative;padding:5px 5px 5px 38px;border-top:1px solid #e1e1e1;border-bottom:1px solid #e1e1e1;word-wrap:break-word;overflow-wrap:anywhere}
+  .r20chat .message:has(+ .grouped){border-bottom:0}
+  .r20chat .message.joined{border-top:0}
+  .r20chat .message:has(+ .joined){border-bottom:0}
+  .r20chat .message.grouped{border-top:0;padding-top:2px;padding-left:42px}
+
+
+  .r20chat .avatar{position:absolute;left:4px;top:2px;width:30px;height:30px;border-radius:0;color:#fff;
+    font-weight:bold;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .r20chat .by{font-weight:bold;margin-right:4px}
+  .r20chat .tstamp{float:right;font-size:10px;color:#aaa;visibility:hidden}
+  .r20chat .message:hover .tstamp{visibility:visible}
+  .r20chat .wto{color:#666;font-weight:bold}
+  .r20chat .message.emote{padding:6px 15px;text-align:center;font-weight:bold;font-style:italic;color:#7a4b1d;background:#f3e6cf}
+  .r20chat .message.desc{padding:6px 15px;text-align:center;font-weight:bold;font-style:italic;color:#333}
+  .r20chat .message.whisper{background:#e2e4ef;padding-left:10px}
+  .r20chat .message.sys{padding:5px 10px;margin:6px 6px 0;background:#f4f4f4;border-radius:4px;color:#666;font-size:12px}
+  .r20chat .message.sys code{display:block;margin-top:2px;color:#333;font-family:Consolas,monospace}
+  .r20chat .message.error{padding:5px 10px;margin:6px 6px 0;background:#fde2e2;border:1px solid #e3a1a1;color:#8a1f1f;border-radius:4px;font-size:12px}
+  .r20chat a{color:#07c;text-decoration:underline;cursor:pointer}
+  .r20chat a.r20btn{display:inline-block;background:#ce0f69;border:1px solid #ce0f69;color:#fff;font-weight:bold;
+    padding:2px 7px;border-radius:3px;text-decoration:none;margin:1px 0}
+  .r20chat a.r20btn:hover{background:#a10b52}
+  .r20chat .imgfail{display:inline-block;margin:3px 0;padding:6px 10px;border:1px dashed #b31515;border-radius:4px;color:#b31515;font:normal 12px/1.4 system-ui,sans-serif}
+  .r20chat .imgfail small{color:#888;word-break:break-all}
+  .r20chat img.chatimg{max-width:100%;display:block;margin:3px 0}
+  .r20chat code{font-family:Consolas,monospace;background:#f0f0f0;padding:0 3px;border-radius:2px}
+  .r20chat .divider.live{margin-top:14px}
+  .r20chat .divider{margin:12px 8px 4px;border-top:1px dashed #bbb;color:#999;font-size:11px;text-align:center;padding-top:3px}
+
+  .inlinerollresult{background:#fef68e;padding:0 3px;font-weight:bold;cursor:help;font-size:1.1em;border:2px solid #fef68e;border-radius:2px}
+  .inlinerollresult.fullcrit{border-color:#3fb315}
+  .inlinerollresult.fullfail{border-color:#b31515}
+  .inlinerollresult.importantroll{border-color:#4a57ed}
+  .rollerr{color:#b31515;font-weight:bold;font-size:12px}
+
+  .rollresult .formula{display:inline-block;border:1px solid #d1d1d1;border-radius:3px;padding:1px 4px;margin:2px 0;font-size:11px;color:#555;background:#fafafa}
+  .rollresult .fres{display:block;margin-top:2px}
+  .rollresult .fres .d{display:inline-block;min-width:18px;text-align:center;border:1px solid #999;border-radius:3px;padding:0 3px;margin:0 1px;background:#fff}
+  .rollresult .rolled{display:inline-block;font-size:18px;font-weight:bold;padding:2px 6px;border:2px solid #d1d1d1;border-radius:3px;margin-left:2px;vertical-align:middle}
+  .rollresult .rolled.fullcrit{border-color:#3fb315}
+  .rollresult .rolled.fullfail{border-color:#b31515}
+  .rollresult .rolled.importantroll{border-color:#4a57ed}
+  .d.cr{color:#3fb315;font-weight:bold}
+  .d.fl{color:#b31515;font-weight:bold}
+  .d.dr,.gdr{color:#999;text-decoration:line-through}
+
+  .sheet-rolltemplate-default{margin:3px 0}
+  .sheet-rolltemplate-default table{width:100%;border:1px solid #c7c7c7;border-collapse:collapse;background:#fff}
+  .sheet-rolltemplate-default caption{background:#7e2d40;color:#fff;font-weight:bold;font-size:1.1em;padding:5px;text-align:left;border:1px solid #c7c7c7;border-bottom:0}
+  .sheet-rolltemplate-default td{padding:4px 5px;vertical-align:top}
+  .sheet-rolltemplate-default tr:nth-child(even) td{background:#ecedee}
+  .sheet-rolltemplate-default td:first-child{font-weight:bold;width:40%}
+  .tplnote{font-size:10.5px;color:#999;margin:2px 0 -1px}
+
+  #tip{position:fixed;z-index:50;display:none;max-width:320px;background:#fff;color:#000;border:1px solid #888;border-radius:4px;
+    box-shadow:0 3px 12px rgba(0,0,0,.35);padding:6px 8px;font:12px/1.5 &quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif;pointer-events:none}
+  #tip .d{margin:0 1px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:6px;
+    font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+  #toast.show{opacity:1}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 매크로 미리보기&lt;/h1&gt;&lt;/header&gt;
+&lt;main&gt;
+  &lt;aside class=&quot;snips&quot;&gt;
+    &lt;div class=&quot;edhead&quot;&gt;&lt;b&gt;저장한 롤꾸&lt;/b&gt;&lt;/div&gt;
+    &lt;div id=&quot;sniplist&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;hint&quot;&gt;이름을 누르면 매크로 칸으로 불러와요.&lt;br&gt;⤵ 커서 위치에 끼워 넣기 · ✎ 이름 바꾸기 · × 삭제&lt;/div&gt;
+  &lt;/aside&gt;
+  &lt;div class=&quot;leftcol&quot;&gt;
+  &lt;section class=&quot;editor&quot;&gt;
+    &lt;div class=&quot;edhead&quot;&gt;&lt;b&gt;롤꾸 매크로&lt;span id=&quot;curname&quot;&gt;&lt;/span&gt;&lt;/b&gt;&lt;div class=&quot;btns&quot;&gt;&lt;button id=&quot;snipSave&quot;&gt;저장&lt;/button&gt;&lt;button id=&quot;snipSaveAs&quot;&gt;새로 저장&lt;/button&gt;&lt;button id=&quot;clear&quot;&gt;기록 지우기&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;textarea id=&quot;macro&quot; spellcheck=&quot;false&quot;&gt;&lt;/textarea&gt;
+  &lt;/section&gt;
+  &lt;section class=&quot;btnpanel&quot;&gt;
+    &lt;div class=&quot;edhead&quot;&gt;&lt;b&gt;버튼 매크로&lt;/b&gt;&lt;label style=&quot;font-size:12px;color:var(--muted)&quot;&gt;말하는 사람&lt;input id=&quot;who&quot; value=&quot;KP&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+    &lt;div class=&quot;bar&quot; id=&quot;bar&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;form&quot;&gt;
+      &lt;input id=&quot;bname&quot; placeholder=&quot;버튼 이름&quot;&gt;
+      &lt;textarea id=&quot;bbody&quot; spellcheck=&quot;false&quot; placeholder=&quot;매크로 내용 (?{질문}을 넣으면 누를 때 물어봐요)&quot;&gt;&lt;/textarea&gt;
+      &lt;div class=&quot;acts&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;bsave&quot;&gt;추가&lt;/button&gt;&lt;button id=&quot;bcancel&quot; style=&quot;display:none&quot;&gt;취소&lt;/button&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;gutter&quot; id=&quot;gutter&quot; title=&quot;끌어서 채팅창 폭 조절&quot;&gt;&lt;/div&gt;
+  &lt;section class=&quot;chatwrap&quot; id=&quot;chatwrap&quot;&gt;&lt;div class=&quot;r20chat&quot; id=&quot;chat&quot; lang=&quot;en&quot;&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;/main&gt;
+&lt;div id=&quot;tip&quot;&gt;&lt;/div&gt;
+&lt;div id=&quot;modalbg&quot;&gt;&lt;div class=&quot;modal&quot;&gt;&lt;div class=&quot;mt&quot;&gt;입력이 필요해요&lt;/div&gt;&lt;div class=&quot;mb&quot;&gt;&lt;label id=&quot;qlabel&quot;&gt;&lt;/label&gt;&lt;div id=&quot;qfield&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;mf&quot;&gt;&lt;button id=&quot;qcancel&quot;&gt;취소&lt;/button&gt;&lt;button class=&quot;primary&quot; id=&quot;qok&quot;&gt;확인&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+
+/* =============================== 공통 유틸 =============================== */
+const ENT={amp:&#x27;&amp;&#x27;,lt:&#x27;&lt;&#x27;,gt:&#x27;&gt;&#x27;,quot:&#x27;&quot;&#x27;,apos:&quot;&#x27;&quot;,vert:&#x27;|&#x27;,verbar:&#x27;|&#x27;,rcub:&#x27;}&#x27;,rbrace:&#x27;}&#x27;,lcub:&#x27;{&#x27;,lbrace:&#x27;{&#x27;,
+  comma:&#x27;,&#x27;,quest:&#x27;?&#x27;,commat:&#x27;@&#x27;,lsqb:&#x27;[&#x27;,rsqb:&#x27;]&#x27;,lbrack:&#x27;[&#x27;,rbrack:&#x27;]&#x27;,lpar:&#x27;(&#x27;,rpar:&#x27;)&#x27;,ast:&#x27;*&#x27;,colon:&#x27;:&#x27;,
+  equals:&#x27;=&#x27;,percnt:&#x27;%&#x27;,num:&#x27;#&#x27;,nbsp:&#x27; &#x27;,excl:&#x27;!&#x27;,sol:&#x27;/&#x27;,tilde:&#x27;~&#x27;,grave:&#x27;`&#x27;,lowbar:&#x27;_&#x27;,plus:&#x27;+&#x27;,semi:&#x27;;&#x27;,hyphen:&#x27;-&#x27;};
+function decode1(s){
+  return s.replace(/&amp;(#\d+|#x[0-9a-f]+|[a-z]+);/gi,(m,e)=&gt;{
+    if(e[0]===&#x27;#&#x27;){const c=e[1].toLowerCase()===&#x27;x&#x27;?parseInt(e.slice(2),16):parseInt(e.slice(1),10);
+      return isFinite(c)&amp;&amp;c&gt;0&amp;&amp;c&lt;0x110000?String.fromCodePoint(c):m;}
+    const k=e.toLowerCase(); return k in ENT?ENT[k]:m;
+  });
+}
+const esc=s=&gt;String(s).replace(/&amp;/g,&#x27;&amp;amp;&#x27;).replace(/&lt;/g,&#x27;&amp;lt;&#x27;).replace(/&gt;/g,&#x27;&amp;gt;&#x27;).replace(/&quot;/g,&#x27;&amp;quot;&#x27;);
+// 텍스트용: 이미 있는 HTML 엔티티(&amp;#124; 등)는 살려서 브라우저가 문자로 보여주게 함
+const escText=s=&gt;String(s).replace(/&amp;(?!(#\d+|#x[0-9a-f]+|[a-z]+);)/gi,&#x27;&amp;amp;&#x27;).replace(/&lt;/g,&#x27;&amp;lt;&#x27;).replace(/&gt;/g,&#x27;&amp;gt;&#x27;).replace(/&quot;/g,&#x27;&amp;quot;&#x27;);
+const fmtNum=v=&gt;Number.isInteger(v)?String(v):String(Math.round(v*10000)/10000);
+
+/* =============================== 난수 =============================== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a&gt;&gt;&gt;15,1|a);
+  t=t+Math.imul(t^t&gt;&gt;&gt;7,61|t)^t;return((t^t&gt;&gt;&gt;14)&gt;&gt;&gt;0)/4294967296;}}
+let rng=Math.random, diceMode=&#x27;random&#x27;;
+function rollDie(sides){
+  if(sides===&#x27;F&#x27;){ if(diceMode===&#x27;max&#x27;)return 1; if(diceMode===&#x27;min&#x27;)return -1; return Math.floor(rng()*3)-1; }
+  if(diceMode===&#x27;max&#x27;)return sides; if(diceMode===&#x27;min&#x27;)return 1;
+  return 1+Math.floor(rng()*sides);
+}
+
+/* =============================== 주사위 식 해석 =============================== */
+const lit=n=&gt;({v:n,h:fmtNum(n),crit:false,fail:false,vals:null});
+const join=(a,op,b,v)=&gt;({v,h:a.h+op+b.h,crit:a.crit||b.crit,fail:a.fail||b.fail,vals:null});
+const hit=(c,v)=&gt;c.op===&#x27;&gt;&#x27;?v&gt;=c.n:c.op===&#x27;&lt;&#x27;?v&lt;=c.n:v===c.n;
+
+class DiceParser{
+  constructor(s){this.s=s;this.i=0;this.explodes=0;}
+  peek(o=0){return this.s[this.i+o]||&#x27;&#x27;;}
+  sw(t){return this.s.startsWith(t,this.i);}
+  eat(t){if(this.sw(t)){this.i+=t.length;return true;}return false;}
+  expect(t){if(!this.eat(t))throw new Error(`&#x27;${t}&#x27;가 빠졌어요`);}
+  isDig(c){return c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;;}
+  number(){const m=/^(\d+\.?\d*|\.\d+)/.exec(this.s.slice(this.i));
+    if(!m)throw new Error(`숫자가 필요해요: &quot;${this.s.slice(this.i)||&#x27;(끝)&#x27;}&quot;`);this.i+=m[0].length;return parseFloat(m[0]);}
+  diceFollows(){if(this.peek()!==&#x27;d&#x27;)return false;const c=this.peek(1);return this.isDig(c)||c===&#x27;f&#x27;||c===&#x27;%&#x27;||c===&#x27;(&#x27;;}
+  expr(){let a=this.term();for(;;){const c=this.peek();
+    if(c===&#x27;+&#x27;||c===&#x27;-&#x27;){this.i++;const b=this.term();a=join(a,c,b,c===&#x27;+&#x27;?a.v+b.v:a.v-b.v);}else return a;}}
+  term(){let a=this.unary();for(;;){const c=this.peek();
+    if((c===&#x27;*&#x27;&amp;&amp;this.peek(1)!==&#x27;*&#x27;)||c===&#x27;/&#x27;||c===&#x27;%&#x27;){this.i++;const b=this.unary();
+      if((c===&#x27;/&#x27;||c===&#x27;%&#x27;)&amp;&amp;b.v===0)throw new Error(&#x27;0으로 나눌 수 없어요&#x27;);
+      a=join(a,c,b,c===&#x27;*&#x27;?a.v*b.v:c===&#x27;/&#x27;?a.v/b.v:a.v%b.v);}else return a;}}
+  unary(){if(this.eat(&#x27;-&#x27;)){const x=this.unary();return {...x,v:-x.v,h:&#x27;-&#x27;+x.h,vals:null};}
+    if(this.eat(&#x27;+&#x27;))return this.unary();return this.pow();}
+  pow(){const b=this.primary();if(this.eat(&#x27;**&#x27;)){const e=this.unary();return join(b,&#x27;**&#x27;,e,Math.pow(b.v,e.v));}return b;}
+  primary(){
+    for(const f of [&#x27;floor&#x27;,&#x27;ceil&#x27;,&#x27;round&#x27;,&#x27;abs&#x27;]){
+      if(this.sw(f+&#x27;(&#x27;)){this.i+=f.length+1;const x=this.expr();this.expect(&#x27;)&#x27;);
+        return {...x,v:Math[f](x.v),h:`${f}(${x.h})`,vals:null};}
+    }
+    const c=this.peek();
+    if(c===&#x27;(&#x27;){this.i++;const x=this.expr();this.expect(&#x27;)&#x27;);
+      if(this.diceFollows())return this.dice(x.v);return {...x,h:&#x27;(&#x27;+x.h+&#x27;)&#x27;};}
+    if(c===&#x27;{&#x27;)return this.group();
+    if(this.isDig(c)||c===&#x27;.&#x27;){const n=this.number();if(this.diceFollows())return this.dice(n);return lit(n);}
+    if(this.diceFollows())return this.dice(1);
+    if(!c)throw new Error(&#x27;식이 중간에 끝났어요&#x27;);
+    throw new Error(`해석할 수 없는 글자 &quot;${c}&quot;`);
+  }
+  cmp(required){
+    let op=null;
+    if(this.eat(&#x27;&gt;=&#x27;))op=&#x27;&gt;&#x27;;else if(this.eat(&#x27;&lt;=&#x27;))op=&#x27;&lt;&#x27;;else if(this.eat(&#x27;&gt;&#x27;))op=&#x27;&gt;&#x27;;else if(this.eat(&#x27;&lt;&#x27;))op=&#x27;&lt;&#x27;;else if(this.eat(&#x27;=&#x27;))op=&#x27;=&#x27;;
+    const c=this.peek();
+    if(this.isDig(c)||(c===&#x27;-&#x27;&amp;&amp;this.isDig(this.peek(1)))){const neg=this.eat(&#x27;-&#x27;);const n=this.number();return {op:op||&#x27;=&#x27;,n:neg?-n:n};}
+    if(op||required)throw new Error(&#x27;비교할 숫자가 필요해요&#x27;);
+    return null;
+  }
+  kdNum(){return this.isDig(this.peek())?Math.floor(this.number()):1;}
+  dice(count){
+    this.i++; // &#x27;d&#x27;
+    let sides;
+    if(this.eat(&#x27;f&#x27;))sides=&#x27;F&#x27;;
+    else if(this.eat(&#x27;%&#x27;))sides=100;
+    else if(this.peek()===&#x27;(&#x27;){this.i++;const x=this.expr();this.expect(&#x27;)&#x27;);sides=Math.floor(x.v);}
+    else sides=Math.floor(this.number());
+    count=Math.floor(count);
+    if(count&lt;0||count&gt;500)throw new Error(&#x27;주사위 개수는 0~500개까지만 돼요&#x27;);
+    if(sides!==&#x27;F&#x27;&amp;&amp;(sides&lt;1||sides&gt;100000))throw new Error(&#x27;주사위 면 수가 올바르지 않아요&#x27;);
+    const m={reroll:[],ro:[]};
+    for(;;){
+      const c=this.peek(), c1=this.peek(1);
+      if(this.sw(&#x27;!!&#x27;)){this.i+=2;m.ex={t:&#x27;c&#x27;,cmp:this.cmp(false)};}
+      else if(this.sw(&#x27;!p&#x27;)){this.i+=2;m.ex={t:&#x27;p&#x27;,cmp:this.cmp(false)};}
+      else if(c===&#x27;!&#x27;){this.i++;m.ex={t:&#x27;e&#x27;,cmp:this.cmp(false)};}
+      else if(this.sw(&#x27;ro&#x27;)){this.i+=2;m.ro.push(this.cmp(true));}
+      else if(c===&#x27;r&#x27;){this.i++;m.reroll.push(this.cmp(true));}
+      else if(/^(kh|kl|dh|dl)/.test(this.s.slice(this.i))){const t=this.s.substr(this.i,2);this.i+=2;m.kd={t,n:this.kdNum()};}
+      else if(c===&#x27;k&#x27;){this.i++;m.kd={t:&#x27;kh&#x27;,n:this.kdNum()};}
+      else if(c===&#x27;d&#x27;&amp;&amp;this.isDig(c1)){this.i++;m.kd={t:&#x27;dl&#x27;,n:this.kdNum()};}
+      else if(this.sw(&#x27;cs&#x27;)){this.i+=2;m.cs=this.cmp(true);}
+      else if(this.sw(&#x27;cf&#x27;)){this.i+=2;m.cf=this.cmp(true);}
+      else if(this.sw(&#x27;sa&#x27;)||this.sw(&#x27;sd&#x27;)){m.sort=c1;this.i+=2;}
+      else if(c===&#x27;s&#x27;){this.i++;m.sort=&#x27;a&#x27;;}
+      else if(c&amp;&amp;&#x27;&lt;&gt;=&#x27;.includes(c)){m.succ=this.cmp(true);}
+      else if(c===&#x27;f&#x27;&amp;&amp;c1&amp;&amp;(&#x27;&lt;&gt;=&#x27;.includes(c1)||this.isDig(c1))){this.i++;m.fail=this.cmp(true);}
+      else break;
+    }
+    const maxV=sides===&#x27;F&#x27;?1:sides, minV=sides===&#x27;F&#x27;?-1:1;
+    const cap=diceMode===&#x27;max&#x27;?3:100;
+    const rollOne=()=&gt;{let v=rollDie(sides),struck=[],t=0;
+      while(m.reroll.length&amp;&amp;m.reroll.some(c=&gt;hit(c,v))&amp;&amp;t&lt;50){struck.push(v);v=rollDie(sides);t++;}
+      if(m.ro.length&amp;&amp;!struck.length&amp;&amp;m.ro.some(c=&gt;hit(c,v))){struck.push(v);v=rollDie(sides);}
+      return {v,struck};};
+    const exC=(m.ex&amp;&amp;sides!==&#x27;F&#x27;)?(m.ex.cmp||{op:&#x27;=&#x27;,n:maxV}):null;
+    const dice=[];
+    for(let k=0;k&lt;count;k++){
+      const d=rollOne();
+      if(exC&amp;&amp;m.ex.t===&#x27;c&#x27;){let last=d.v,n=0;while(hit(exC,last)&amp;&amp;n&lt;cap&amp;&amp;this.explodes&lt;200){last=rollDie(sides);d.v+=last;n++;this.explodes++;}dice.push(d);}
+      else{dice.push(d);
+        if(exC){let last=d.v,n=0;while(hit(exC,last)&amp;&amp;n&lt;cap&amp;&amp;this.explodes&lt;200){const nd=rollOne();last=nd.v;if(m.ex.t===&#x27;p&#x27;)nd.v-=1;dice.push(nd);n++;this.explodes++;}}}
+    }
+    if(m.kd){const idx=dice.map((_,i)=&gt;i).sort((a,b)=&gt;dice[a].v-dice[b].v);const L=dice.length,n=Math.min(m.kd.n,L);
+      const drop=m.kd.t===&#x27;kh&#x27;?idx.slice(0,L-n):m.kd.t===&#x27;kl&#x27;?idx.slice(n):m.kd.t===&#x27;dh&#x27;?idx.slice(L-n):idx.slice(0,n);
+      drop.forEach(i=&gt;dice[i].drop=true);}
+    if(m.sort)dice.sort((a,b)=&gt;m.sort===&#x27;d&#x27;?b.v-a.v:a.v-b.v);
+    let crit=false,fail=false;
+    if(sides!==&#x27;F&#x27;)for(const d of dice){if(d.drop)continue;
+      d.cr=m.cs?hit(m.cs,d.v):d.v===maxV; d.fl=m.cf?hit(m.cf,d.v):d.v===minV;
+      crit=crit||d.cr; fail=fail||d.fl;}
+    const kept=dice.filter(d=&gt;!d.drop);
+    let total;
+    if(m.succ||m.fail)total=kept.filter(d=&gt;m.succ&amp;&amp;hit(m.succ,d.v)).length-kept.filter(d=&gt;m.fail&amp;&amp;hit(m.fail,d.v)).length;
+    else total=kept.reduce((s,d)=&gt;s+d.v,0);
+    const ent=[];
+    for(const d of dice){d.struck.forEach(x=&gt;ent.push(`&lt;span class=&quot;d dr&quot;&gt;${x}&lt;/span&gt;`));
+      ent.push(`&lt;span class=&quot;d${d.drop?&#x27; dr&#x27;:d.cr&amp;&amp;d.fl?&#x27;&#x27;:d.cr?&#x27; cr&#x27;:d.fl?&#x27; fl&#x27;:&#x27;&#x27;}&quot;&gt;${d.v}&lt;/span&gt;`);}
+    return {v:total,h:&#x27;(&#x27;+(ent.join(&#x27;+&#x27;)||&#x27;0&#x27;)+&#x27;)&#x27;,crit,fail,vals:kept.map(d=&gt;d.v)};
+  }
+  group(){
+    this.i++;
+    const items=[this.expr()];
+    while(this.eat(&#x27;,&#x27;))items.push(this.expr());
+    this.expect(&#x27;}&#x27;);
+    const m={};
+    for(;;){const c=this.peek(),c1=this.peek(1);
+      if(/^(kh|kl|dh|dl)/.test(this.s.slice(this.i))){const t=this.s.substr(this.i,2);this.i+=2;m.kd={t,n:this.kdNum()};}
+      else if(c===&#x27;k&#x27;){this.i++;m.kd={t:&#x27;kh&#x27;,n:this.kdNum()};}
+      else if(c===&#x27;d&#x27;&amp;&amp;this.isDig(c1)){this.i++;m.kd={t:&#x27;dl&#x27;,n:this.kdNum()};}
+      else if(c&amp;&amp;&#x27;&lt;&gt;=&#x27;.includes(c)){m.succ=this.cmp(true);}
+      else if(c===&#x27;f&#x27;&amp;&amp;c1&amp;&amp;(&#x27;&lt;&gt;=&#x27;.includes(c1)||this.isDig(c1))){this.i++;m.fail=this.cmp(true);}
+      else break;}
+    if(items.length===1&amp;&amp;items[0].vals&amp;&amp;(m.succ||m.fail)){
+      const vs=items[0].vals;
+      const t=vs.filter(v=&gt;m.succ&amp;&amp;hit(m.succ,v)).length-vs.filter(v=&gt;m.fail&amp;&amp;hit(m.fail,v)).length;
+      return {v:t,h:&#x27;{&#x27;+items[0].h+&#x27;}&#x27;,crit:items[0].crit,fail:items[0].fail,vals:null};
+    }
+    if(m.kd){const idx=items.map((_,i)=&gt;i).sort((a,b)=&gt;items[a].v-items[b].v);const L=items.length,n=Math.min(m.kd.n,L);
+      const drop=m.kd.t===&#x27;kh&#x27;?idx.slice(0,L-n):m.kd.t===&#x27;kl&#x27;?idx.slice(n):m.kd.t===&#x27;dh&#x27;?idx.slice(L-n):idx.slice(0,n);
+      drop.forEach(i=&gt;items[i].drop=true);}
+    const kept=items.filter(x=&gt;!x.drop);
+    const total=(m.succ||m.fail)
+      ?kept.filter(x=&gt;m.succ&amp;&amp;hit(m.succ,x.v)).length-kept.filter(x=&gt;m.fail&amp;&amp;hit(m.fail,x.v)).length
+      :kept.reduce((s,x)=&gt;s+x.v,0);
+    return {v:total,h:&#x27;{&#x27;+items.map(x=&gt;x.drop?`&lt;span class=&quot;gdr&quot;&gt;${x.h}&lt;/span&gt;`:x.h).join(&#x27;, &#x27;)+&#x27;}&#x27;,
+      crit:kept.some(x=&gt;x.crit),fail:kept.some(x=&gt;x.fail),vals:null};
+  }
+}
+function evalRoll(raw){
+  let s=decode1(raw).replace(/\[[^\]]*\]/g,&#x27;&#x27;).replace(/\s+/g,&#x27;&#x27;).toLowerCase();
+  if(!s)throw new Error(&#x27;굴림식이 비어 있어요&#x27;);
+  const p=new DiceParser(s);
+  const node=p.expr();
+  if(p.i&lt;s.length)throw new Error(`해석할 수 없는 부분: &quot;${s.slice(p.i)}&quot;`);
+  if(!isFinite(node.v))throw new Error(&#x27;결과가 숫자가 아니에요&#x27;);
+  return node;
+}
+const critCls=n=&gt;n.crit&amp;&amp;n.fail?&#x27;importantroll&#x27;:n.crit?&#x27;fullcrit&#x27;:n.fail?&#x27;fullfail&#x27;:&#x27;&#x27;;
+
+/* 인라인 굴림 [[ ]] 추출 — asNum이면 숫자로, 아니면 자리표시자로 */
+function inlineRolls(text,rolls,asNum){
+  let out=&#x27;&#x27;,i=0;
+  while(i&lt;text.length){
+    if(text.startsWith(&#x27;[[&#x27;,i)){
+      let depth=1,j=i+2,br=0;
+      while(j&lt;text.length&amp;&amp;depth&gt;0){
+        if(text.startsWith(&#x27;[[&#x27;,j)){depth++;j+=2;continue;}
+        if(br===0&amp;&amp;text.startsWith(&#x27;]]&#x27;,j)){depth--;j+=2;continue;}
+        if(text[j]===&#x27;[&#x27;)br++;else if(text[j]===&#x27;]&#x27;&amp;&amp;br&gt;0)br--;
+        j++;
+      }
+      if(depth&gt;0){out+=text.slice(i);break;}
+      const rawInner=text.slice(i+2,j-2);
+      if(asNum){const inner=inlineRolls(rawInner,null,true);out+=fmtNum(evalRoll(inner).v);}
+      else{
+        try{
+          const inner=inlineRolls(rawInner,null,true);
+          const n=evalRoll(inner);
+          const tip=`&lt;b&gt;Rolling ${esc(decode1(inner).trim())}&lt;/b&gt; = ${n.h}`;
+          rolls.push(`&lt;span class=&quot;inlinerollresult ${critCls(n)}&quot; data-tip=&quot;${esc(tip)}&quot;&gt;${fmtNum(n.v)}&lt;/span&gt;`);
+        }catch(e){rolls.push(`&lt;span class=&quot;rollerr&quot; title=&quot;${esc(e.message)}&quot;&gt;⚠ 굴림 오류: ${esc(e.message)}&lt;/span&gt;`);}
+        out+=`\u0001${rolls.length-1}\u0002`;
+      }
+      i=j;continue;
+    }
+    out+=text[i];i++;
+  }
+  return out;
+}
+
+/* =============================== 서식 =============================== */
+function sanitizeStyle(s){
+  return s.replace(/[&lt;&gt;&quot;]/g,&#x27;&#x27;).split(&#x27;;&#x27;).filter(d=&gt;!/expression|javascript:|url\s*\(|behavior|-moz-binding/i.test(d)).join(&#x27;;&#x27;);
+}
+function fmtPlain(s){
+  let h=escText(s);
+  h=h.replace(/``([\s\S]+?)``/g,&#x27;&lt;code&gt;$1&lt;/code&gt;&#x27;);
+  h=h.replace(/\*\*([\s\S]+?)\*\*/g,&#x27;&lt;b&gt;$1&lt;/b&gt;&#x27;);
+  h=h.replace(/\*([^*\n]+?)\*/g,&#x27;&lt;i&gt;$1&lt;/i&gt;&#x27;);
+  return h.replace(/\n/g,&#x27;&lt;br&gt;&#x27;);
+}
+// 링크 주소에 따옴표로 속성을 끼워 넣는 롤꾸 방식 지원: (주소#&quot; target=&quot;blank&quot; style=&quot;...&quot;)
+function parseUrl(u){
+  const q=u.indexOf(&#x27;&quot;&#x27;);
+  if(q&lt;0)return {href:u.trim(),attrs:{}};
+  const href=u.slice(0,q).trim(),attrs={},rest=u.slice(q+1),re=/([a-z-]+)\s*=\s*&quot;([^&quot;]*)&quot;?/gi;let m;
+  while((m=re.exec(rest)))attrs[m[1].toLowerCase()]=m[2];
+  return {href,attrs};
+}
+const IMG_RE=/\.(png|jpe?g|gif|webp|svg)(\?[^\s&quot;]*)?$/i;
+function imgTag(src,alt){
+  return `&lt;img class=&quot;chatimg&quot; src=&quot;${esc(src)}&quot; alt=&quot;${esc(alt)}&quot; referrerpolicy=&quot;no-referrer&quot; onerror=&quot;this.outerHTML=&#x27;&lt;span class=&amp;quot;imgfail&amp;quot;&gt;🖼 이미지를 불러오지 못했어요&lt;br&gt;&lt;small&gt;&#x27;+this.src.replace(/[&amp;&lt;&gt;]/g,&#x27;&#x27;)+&#x27;&lt;/small&gt;&lt;/span&gt;&#x27;&quot;&gt;`;
+}
+function renderLink(label,url,nested){
+  const {href,attrs}=parseUrl(url);
+  const L=fmt(label,true);
+  // 이미지 주소면 그림으로 (Roll20처럼)
+  if(!attrs.style&amp;&amp;(IMG_RE.test(href)||/#\.png$/i.test(href))&amp;&amp;/^https?:\/\//i.test(href)){
+    return nested?imgTag(href,label):`&lt;a href=&quot;${esc(href)}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;${imgTag(href,label)}&lt;/a&gt;`;
+  }
+  if(href[0]===&#x27;!&#x27;)return `&lt;a class=&quot;r20btn&quot; data-api=&quot;${esc(href)}&quot;&gt;${L}&lt;/a&gt;`;
+  if(href[0]===&#x27;~&#x27;)return `&lt;a class=&quot;r20btn&quot; data-abil=&quot;${esc(href.slice(1))}&quot;&gt;${L}&lt;/a&gt;`;
+  let at=&#x27;&#x27;;
+  if(/^https?:\/\//i.test(href))at+=` href=&quot;${esc(href)}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;`;
+  if(attrs.style!=null)at+=` style=&quot;${esc(sanitizeStyle(attrs.style))}&quot;`;
+  if(attrs.title!=null)at+=` title=&quot;${esc(attrs.title)}&quot;`;
+  return `&lt;a${at}&gt;${L}&lt;/a&gt;`;
+}
+// [라벨](주소) — 라벨 안에 [..](..)가 한 번 더 들어간 중첩도 처리
+function fmt(raw,nested){
+  let out=&#x27;&#x27;,buf=&#x27;&#x27;,i=0;
+  while(i&lt;raw.length){
+    if(raw[i]===&#x27;[&#x27;){
+      let d=0,j=i;
+      for(;j&lt;raw.length;j++){if(raw[j]===&#x27;[&#x27;)d++;else if(raw[j]===&#x27;]&#x27;){d--;if(d===0)break;}}
+      if(d===0&amp;&amp;raw[j+1]===&#x27;(&#x27;){
+        const k=raw.indexOf(&#x27;)&#x27;,j+2);
+        // 라벨 안의 중첩 링크가 &#x27;)&#x27;를 먹지 않도록: 주소는 &#x27;]( &#x27; 다음부터 첫 &#x27;)&#x27;까지
+        if(k&gt;0){out+=fmtPlain(buf);buf=&#x27;&#x27;;out+=renderLink(raw.slice(i+1,j),raw.slice(j+2,k),nested);i=k+1;continue;}
+      }
+    }
+    buf+=raw[i];i++;
+  }
+  return out+fmtPlain(buf);
+}
+function renderTemplate(name,t){
+  const fields=[],re=/\{\{([\s\S]*?)\}\}/g;let m;
+  while((m=re.exec(t))){const f=m[1],k=f.indexOf(&#x27;=&#x27;);fields.push(k&lt;0?[f.trim(),&#x27;&#x27;]:[f.slice(0,k).trim(),f.slice(k+1).trim()]);}
+  const nameF=fields.find(f=&gt;f[0].toLowerCase()===&#x27;name&#x27;);
+  let h=&#x27;&#x27;;
+  if(name.toLowerCase()!==&#x27;default&#x27;)h+=`&lt;div class=&quot;tplnote&quot;&gt;‘${esc(name)}’ 템플릿 → 기본 템플릿 모양으로 표시&lt;/div&gt;`;
+  h+=&#x27;&lt;div class=&quot;sheet-rolltemplate-default&quot;&gt;&lt;table&gt;&#x27;;
+  if(nameF)h+=`&lt;caption&gt;${fmt(nameF[1])}&lt;/caption&gt;`;
+  h+=&#x27;&lt;tbody&gt;&#x27;;
+  for(const f of fields){if(f===nameF)continue;h+=`&lt;tr&gt;&lt;td&gt;${fmt(f[0])}&lt;/td&gt;&lt;td&gt;${fmt(f[1])}&lt;/td&gt;&lt;/tr&gt;`;}
+  return h+&#x27;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&#x27;;
+}
+function processBody(body,rolls){
+  const t=inlineRolls(body,rolls,false);
+  const tm=/&amp;\{template:([^}]*)\}/i.exec(t);
+  const h=tm?renderTemplate(tm[1].trim(),t):fmt(t);
+  return h.replace(/\u0001(\d+)\u0002/g,(_,k)=&gt;rolls[+k]);
+}
+function rollHtml(rest){
+  const formula=rest.trim();
+  try{
+    if(!formula)throw new Error(&#x27;굴릴 식이 없어요&#x27;);
+    const n=evalRoll(inlineRolls(formula,null,true));
+    return {ok:true,html:`&lt;div class=&quot;formula&quot;&gt;rolling ${esc(decode1(formula))}&lt;/div&gt;&lt;div class=&quot;fres&quot;&gt;${n.h} &lt;span&gt;=&lt;/span&gt; &lt;span class=&quot;rolled ${critCls(n)}&quot;&gt;${fmtNum(n.v)}&lt;/span&gt;&lt;/div&gt;`};
+  }catch(e){return {ok:false,html:esc(&#x27;굴림 오류: &#x27;+e.message)};}
+}
+
+/* =============================== 매크로 전개 =============================== */
+function parseChars(t){
+  const chars=[];let cur=null;
+  for(const line of t.split(&#x27;\n&#x27;)){
+    const l=line.trim();if(!l||l.startsWith(&#x27;//&#x27;))continue;
+    const m=/^\[(.+)\]$/.exec(l);
+    if(m){cur={name:m[1].trim(),attrs:{},abil:{}};chars.push(cur);continue;}
+    if(!cur){cur={name:&#x27;캐릭터&#x27;,attrs:{},abil:{}};chars.push(cur);}
+    const k=l.indexOf(&#x27;=&#x27;);if(k&lt;1)continue;
+    if(l[0]===&#x27;%&#x27;)cur.abil[l.slice(1,k).trim().toLowerCase()]=l.slice(k+1).replace(/\\n/g,&#x27;\n&#x27;);
+    else cur.attrs[l.slice(0,k).trim().toLowerCase()]=l.slice(k+1).trim();
+  }
+  return chars;
+}
+function resolveChar(n,ctx){
+  n=n.trim();const l=n.toLowerCase();
+  if(l===&#x27;selected&#x27;)return ctx.sel;if(l===&#x27;target&#x27;)return ctx.tgt;
+  return ctx.chars.find(c=&gt;c.name.toLowerCase()===l)||null;
+}
+const qualify=(s,ch)=&gt;s.replace(/([@%])\{([^{}|]*)\}/g,(_,sym,nm)=&gt;`${sym}{${ch.name}|${nm}}`);
+
+function expandMacro(text,ctx,errs,controls,answers){
+  text=text.replace(/&amp;\{noerror\}/gi,&#x27;&#x27;);
+  for(let pass=0;pass&lt;10;pass++){let changed=false;
+    text=text.replace(/%\{([^{}]*)\}/g,(m,inner)=&gt;{changed=true;const p=inner.split(&#x27;|&#x27;);
+      const ch=p.length===1?ctx.self:resolveChar(p[0],ctx), ab=(p.length===1?p[0]:p[1]).trim().toLowerCase();
+      if(!ch){errs.push(`캐릭터를 찾을 수 없어요: %{${inner}}`);return &#x27;&#x27;;}
+      const a=ch.abil[ab];if(a==null){errs.push(`능력을 찾을 수 없어요: %{${inner}}`);return &#x27;&#x27;;}
+      return qualify(a,ch);});
+    if(!changed)break;}
+  for(let pass=0;pass&lt;10;pass++){let changed=false;
+    text=text.replace(/@\{([^{}]*)\}/g,(m,inner)=&gt;{changed=true;const p=inner.split(&#x27;|&#x27;);
+      const ch=p.length===1?ctx.self:resolveChar(p[0],ctx), key=(p.length===1?p[0]:p[1]).trim().toLowerCase();
+      const isMax=(p[2]||&#x27;&#x27;).trim().toLowerCase()===&#x27;max&#x27;;
+      if(!ch){errs.push(`캐릭터를 찾을 수 없어요: @{${inner}}`);return &#x27;0&#x27;;}
+      if(key===&#x27;character_name&#x27;||key===&#x27;token_name&#x27;)return ch.name;
+      const v=ch.attrs[isMax?key+&#x27;|max&#x27;:key];
+      if(v==null){errs.push(`속성을 찾을 수 없어요: @{${inner}}`);return &#x27;0&#x27;;}
+      return qualify(v,ch);});
+    if(!changed)break;}
+  // 쿼리: 첫 번째 &#x27;}&#x27;에서 닫힘(Roll20과 동일). 선택값의 엔티티는 한 단계 풀어서 중첩 쿼리를 다시 해석
+  for(let pass=0;pass&lt;10;pass++){
+    let out=&#x27;&#x27;,i=0,found=false;
+    for(;;){
+      const s=text.indexOf(&#x27;?{&#x27;,i);if(s&lt;0){out+=text.slice(i);break;}
+      const e=text.indexOf(&#x27;}&#x27;,s+2);if(e&lt;0){out+=text.slice(i);break;}
+      found=true;out+=text.slice(i,s);
+      const parts=text.slice(s+2,e).split(&#x27;|&#x27;), prompt=parts[0];
+      let ctl=controls.get(prompt);
+      if(!ctl){
+        ctl=parts.length&gt;=3
+          ?{type:&#x27;select&#x27;,prompt,options:parts.slice(1).map(o=&gt;{const k=o.indexOf(&#x27;,&#x27;);return k&lt;0?{label:o,value:o}:{label:o.slice(0,k),value:o.slice(k+1)};})}
+          :{type:&#x27;text&#x27;,prompt,def:parts.length===2?parts[1]:&#x27;&#x27;};
+        controls.set(prompt,ctl);
+      }
+      const a=answers[prompt];let val;
+      if(ctl.type===&#x27;select&#x27;){const idx=(a&amp;&amp;a.type===&#x27;select&#x27;&amp;&amp;a.idx&lt;ctl.options.length)?a.idx:0;ctl.idx=idx;val=ctl.options[idx].value;}
+      else{val=(a&amp;&amp;a.type===&#x27;text&#x27;)?a.val:ctl.def;ctl.val=val;}
+      out+=decode1(val);i=e+1;
+    }
+    text=out;if(!found)break;
+  }
+  return text;
+}
+function splitName(rest){
+  rest=rest.trim();
+  if(rest[0]===&#x27;&quot;&#x27;){const k=rest.indexOf(&#x27;&quot;&#x27;,1);if(k&gt;0)return {name:rest.slice(1,k),body:rest.slice(k+1).trim()};}
+  const k=rest.search(/\s/);return k&lt;0?{name:rest,body:&#x27;&#x27;}:{name:rest.slice(0,k),body:rest.slice(k+1).trim()};
+}
+function processLines(text,speaker){
+  const msgs=[];
+  for(const line of text.split(&#x27;\n&#x27;)){
+    const L=line.trim();if(!L)continue;
+    const rolls=[];
+    if(L[0]===&#x27;!&#x27;){msgs.push({type:&#x27;api&#x27;,html:esc(L)});continue;}
+    const m=/^\/(\w+)(?:\s+([\s\S]*))?$/.exec(L);
+    if(!m){
+      if(L.startsWith(&#x27;{{&#x27;)&amp;&amp;!/&amp;\{template:/i.test(L))msgs.push({type:&#x27;note&#x27;,html:&#x27;이 줄은 템플릿 줄과 떨어져 있어서 Roll20에서는 별도 메시지로 나가요.&#x27;});
+      msgs.push({type:&#x27;general&#x27;,who:speaker,html:processBody(L,rolls)});continue;
+    }
+    const cmd=m[1].toLowerCase(),rest=m[2]||&#x27;&#x27;;
+    switch(cmd){
+      case &#x27;r&#x27;:case &#x27;roll&#x27;:{const r=rollHtml(rest);msgs.push(r.ok?{type:&#x27;rollresult&#x27;,who:speaker,html:r.html}:{type:&#x27;error&#x27;,html:r.html});break;}
+      case &#x27;gr&#x27;:case &#x27;gmroll&#x27;:{const r=rollHtml(rest);msgs.push(r.ok?{type:&#x27;rollresult&#x27;,who:speaker,whisper:&#x27;GM&#x27;,html:r.html}:{type:&#x27;error&#x27;,html:r.html});break;}
+      case &#x27;w&#x27;:case &#x27;whisper&#x27;:{const {name,body}=splitName(rest);msgs.push({type:&#x27;whisper&#x27;,who:speaker,to:name,html:processBody(body,rolls)});break;}
+      case &#x27;em&#x27;:case &#x27;me&#x27;:msgs.push({type:&#x27;emote&#x27;,who:speaker,html:processBody(rest,rolls)});break;
+      case &#x27;emas&#x27;:{const {name,body}=splitName(rest);msgs.push({type:&#x27;emote&#x27;,who:name,tag:&#x27;/emas&#x27;,html:processBody(body,rolls)});break;}
+      case &#x27;as&#x27;:{const {name,body}=splitName(rest);msgs.push({type:&#x27;general&#x27;,who:name,tag:&#x27;/as&#x27;,html:processBody(body,rolls)});break;}
+      case &#x27;ooc&#x27;:msgs.push({type:&#x27;general&#x27;,who:speaker+&#x27; (OOC)&#x27;,tag:&#x27;/ooc&#x27;,html:processBody(rest,rolls)});break;
+      case &#x27;desc&#x27;:msgs.push({type:&#x27;desc&#x27;,html:processBody(rest,rolls)});break;
+      case &#x27;fx&#x27;:case &#x27;talktomyself&#x27;:msgs.push({type:&#x27;note&#x27;,html:`/${esc(cmd)} — 채팅에 메시지를 남기지 않는 명령이에요.`});break;
+      default:msgs.push({type:&#x27;error&#x27;,html:`알 수 없는 명령이에요: /${esc(cmd)}`});
+    }
+  }
+  return msgs;
+}
+function colorFor(name){let h=0;for(const c of name)h=(h*31+c.codePointAt(0))&gt;&gt;&gt;0;return `hsl(${h%360},45%,42%)`;}
+function timeStr(){const d=new Date();let h=d.getHours();const ap=h&gt;=12?&#x27;PM&#x27;:&#x27;AM&#x27;;h=h%12||12;return `${h}:${String(d.getMinutes()).padStart(2,&#x27;0&#x27;)}${ap}`;}
+const TAGS={general:[&#x27;일반&#x27;,&#x27;&#x27;],rollresult:[&#x27;/r&#x27;,&#x27;t-r&#x27;],whisper:[&#x27;/w&#x27;,&#x27;t-w&#x27;],emote:[&#x27;/em&#x27;,&#x27;t-em&#x27;],desc:[&#x27;/desc&#x27;,&#x27;t-desc&#x27;]};
+function tagHtml(m){const t=TAGS[m.type];if(!t)return &#x27;&#x27;;const label=m.tag||(m.whisper?&#x27;/gr&#x27;:t[0]);
+  return `&lt;span class=&quot;mtag ${t[1]}&quot;&gt;${esc(label)}${/sheet-rolltemplate/.test(m.html)?&#x27; · 템플릿&#x27;:&#x27;&#x27;}&lt;/span&gt;`;}
+function msgsHtml(msgs){
+  let h=&#x27;&#x27;,prev=null;const ts=timeStr();
+  for(const m of msgs){
+    const tg=&#x27;&#x27;;
+    if(m.type===&#x27;general&#x27;||m.type===&#x27;rollresult&#x27;){
+      const grouped=prev&amp;&amp;prev.who===m.who&amp;&amp;(prev.type===&#x27;general&#x27;||prev.type===&#x27;rollresult&#x27;)&amp;&amp;!m.whisper&amp;&amp;!prev.whisper;
+      h+=`&lt;div class=&quot;message ${m.type}${grouped?&#x27; grouped&#x27;:&#x27;&#x27;}&quot;&gt;`
+        +(grouped?&#x27;&#x27;:`&lt;div class=&quot;avatar&quot; style=&quot;background:${colorFor(m.who)}&quot;&gt;${esc([...m.who][0]||&#x27;?&#x27;)}&lt;/div&gt;&lt;span class=&quot;tstamp&quot;&gt;${ts}&lt;/span&gt;&lt;span class=&quot;by&quot;&gt;${esc(m.who)}:&lt;/span&gt;`)
+        +tg+(m.whisper?`&lt;span class=&quot;wto&quot;&gt;(To ${esc(m.whisper)})&lt;/span&gt; `:&#x27;&#x27;)+m.html+&#x27;&lt;/div&gt;&#x27;;
+    }else if(m.type===&#x27;whisper&#x27;)h+=`&lt;div class=&quot;message whisper&quot;&gt;${tg}&lt;span class=&quot;tstamp&quot;&gt;${ts}&lt;/span&gt;&lt;span class=&quot;by&quot;&gt;(To ${esc(m.to)}):&lt;/span&gt; ${m.html}&lt;/div&gt;`;
+    else if(m.type===&#x27;emote&#x27;)h+=`&lt;div class=&quot;message emote&quot;&gt;${tg}${esc(m.who)} ${m.html}&lt;/div&gt;`;
+    else if(m.type===&#x27;desc&#x27;)h+=`&lt;div class=&quot;message desc${prev&amp;&amp;prev.type===&#x27;desc&#x27;?&#x27; joined&#x27;:&#x27;&#x27;}&quot;&gt;${tg}${m.html}&lt;/div&gt;`;
+    else if(m.type===&#x27;api&#x27;)h+=`&lt;div class=&quot;message sys&quot;&gt;🔧 API 명령 — 실제 채팅에는 보이지 않아요&lt;code&gt;${m.html}&lt;/code&gt;&lt;/div&gt;`;
+    else if(m.type===&#x27;note&#x27;)h+=`&lt;div class=&quot;message sys&quot;&gt;ℹ️ ${m.html}&lt;/div&gt;`;
+    else if(m.type===&#x27;error&#x27;)h+=`&lt;div class=&quot;message error&quot;&gt;⚠ ${m.html}&lt;/div&gt;`;
+    prev=m;
+  }
+  return h;
+}
+function runMacro(text,ctx,speaker,controls,answers){
+  const errs=[];
+  const expanded=expandMacro(text,ctx,errs,controls,answers);
+  const msgs=processLines(expanded,speaker);
+  return errs.map(e=&gt;({type:&#x27;error&#x27;,html:esc(e)})).concat(msgs);
+}
+
+/* =============================== 화면 =============================== */
+const BUBBLE=&quot;[●](#\&quot; style=\&quot;color:white; font-size:10px; text-shadow:1px 1px 1px #97A9B9; text-decoration:none;)[●](#\&quot; style=\&quot;color:white; font-size:15px; text-shadow:1px 1px 1px #97A9B9; text-decoration:none;) [?{내용}](#\&quot; style=\&quot;text-decoration:none; color:black; background:white; border-radius:20px; line-height:1.3; padding:6.5px; display: inline-block; box-shadow: 1px 1px 1px #97A9B9;)&quot;;
+const EXAMPLE=&quot;/desc [　](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[　](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[우리는 우리의 힘으로 알 수 없는 발소리를 쫓아내는 데 성공했습니다.](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[하지만 과연, 그 발소리의 주인공은 무사히 제 시간으로 돌아갔을까요?](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[그건 우리가 알 수 없는 일입니다.](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[그가 무사히 돌아갔기를 바랄 뿐이죠.](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[　](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[어쩌면 몇 가지 찝찝한 부분이 남았을 수도 있지만,](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[우리는 어리고, 호그와트는 평화롭습니다.](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[아직까지는요.](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[　](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)[앞으로도 그럴 수 있겠지?](#\&quot;style=\&quot;color:#7b6b5e;display:block;text-decoration:none; font-size:12px; font-weight: normal;)\n/desc [　](#\&quot;style=\&quot;color:#333333;display:block;text-decoration:none; font-size:12px; font-weight: normal;)\n/desc ·\n/desc ·\n/desc ·\n/desc [　](#\&quot;style=\&quot;color:#333333;display:block;text-decoration:none; font-size:12px; font-weight: normal;)\n/desc [Cookie](#\&quot; style=\&quot;font-style:normal; ; text-decoration:none; color:#7b6b5e; font-size:16px;)\n/desc [　](#\&quot;style=\&quot;color:#333333;display:block;text-decoration:none; font-size:12px; font-weight: normal;)&quot;;
+if(typeof document!==&#x27;undefined&#x27;){
+  const $=s=&gt;document.querySelector(s);
+  const el={macro:$(&#x27;#macro&#x27;),chat:$(&#x27;#chat&#x27;),tip:$(&#x27;#tip&#x27;),wrap:$(&#x27;#chatwrap&#x27;),gutter:$(&#x27;#gutter&#x27;)};
+  const KEY=&#x27;r20-rollggu-preview.v1&#x27;;
+  let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||&#x27;{}&#x27;);}catch(e){}
+  el.macro.value=saved.macro??EXAMPLE;
+  if(saved.width)el.wrap.style.width=saved.width+&#x27;px&#x27;;
+  const seed=(Math.random()*2**32)&gt;&gt;&gt;0;
+  const CTX={chars:[],sel:null,tgt:null,self:null};
+  let snips=saved.snips||[];let active=(saved.active&gt;=0&amp;&amp;saved.active&lt;snips.length)?saved.active:-1;
+  let buttons=(saved.buttons||[]).filter(b=&gt;saved.v2||!(b.name===&#x27;생각&#x27;&amp;&amp;b.body===BUBBLE));
+  let log=[];
+  const who=$(&#x27;#who&#x27;);if(saved.who)who.value=saved.who;
+  const speaker=()=&gt;who.value.trim()||&#x27;KP&#x27;;
+  const save=()=&gt;{try{localStorage.setItem(KEY,JSON.stringify({v2:true,snips,active,macro:el.macro.value,width:parseInt(el.wrap.style.width)||320,buttons,who:who.value}));}catch(e){}};
+  function render(){
+    rng=mulberry32(seed);
+    const live=el.macro.value.trim()?msgsHtml(runMacro(el.macro.value,CTX,speaker(),new Map(),{})):&#x27;&#x27;;
+    el.chat.innerHTML=log.join(&#x27;&#x27;)+(log.length&amp;&amp;live?&#x27;&lt;div class=&quot;divider live&quot;&gt;▼ 롤꾸 매크로 (작성 중)&lt;/div&gt;&#x27;:&#x27;&#x27;)+live;
+    el.chat.scrollTop=el.chat.scrollHeight;
+    save();
+  }
+  el.macro.addEventListener(&#x27;input&#x27;,render);
+  who.addEventListener(&#x27;input&#x27;,render);
+  $(&#x27;#clear&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{log=[];render();});
+
+  /* ---- 버튼 매크로 ---- */
+  const bar=$(&#x27;#bar&#x27;),bname=$(&#x27;#bname&#x27;),bbody=$(&#x27;#bbody&#x27;),bsave=$(&#x27;#bsave&#x27;),bcancel=$(&#x27;#bcancel&#x27;);
+  let editing=-1;
+  function drawBar(){
+    bar.innerHTML=&#x27;&#x27;;
+    if(!buttons.length){bar.innerHTML=&#x27;&lt;span class=&quot;empty&quot;&gt;아래에서 버튼을 추가해 보세요.&lt;/span&gt;&#x27;;return;}
+    buttons.forEach((b,i)=&gt;{
+      const w=document.createElement(&#x27;span&#x27;);w.className=&#x27;mbtn&#x27;;
+      const run=document.createElement(&#x27;button&#x27;);run.textContent=b.name;run.title=&#x27;눌러서 채팅에 보내기&#x27;;run.onclick=()=&gt;runButton(b);
+      const ed=document.createElement(&#x27;button&#x27;);ed.className=&#x27;ic&#x27;;ed.textContent=&#x27;✎&#x27;;ed.title=&#x27;수정&#x27;;
+      ed.onclick=()=&gt;{editing=i;bname.value=b.name;bbody.value=b.body;bsave.textContent=&#x27;저장&#x27;;bcancel.style.display=&#x27;&#x27;;bname.focus();};
+      const del=document.createElement(&#x27;button&#x27;);del.className=&#x27;ic&#x27;;del.textContent=&#x27;×&#x27;;del.title=&#x27;삭제&#x27;;
+      del.onclick=()=&gt;{if(confirm(`&#x27;${b.name}&#x27; 버튼을 삭제할까요?`)){buttons.splice(i,1);resetForm();drawBar();save();}};
+      w.append(run,ed,del);bar.appendChild(w);
+    });
+  }
+  function resetForm(){editing=-1;bname.value=&#x27;&#x27;;bbody.value=&#x27;&#x27;;bsave.textContent=&#x27;추가&#x27;;bcancel.style.display=&#x27;none&#x27;;}
+  bsave.onclick=()=&gt;{
+    const name=bname.value.trim()||&#x27;매크로&#x27;,body=bbody.value;
+    if(!body.trim()){bbody.focus();return;}
+    if(editing&gt;=0)buttons[editing]={name,body};else buttons.push({name,body});
+    resetForm();drawBar();save();
+  };
+  bcancel.onclick=resetForm;
+
+  // Roll20처럼 쿼리를 하나씩 물어보는 창
+  const mbg=$(&#x27;#modalbg&#x27;),qlabel=$(&#x27;#qlabel&#x27;),qfield=$(&#x27;#qfield&#x27;);
+  function ask(ctl){
+    return new Promise(res=&gt;{
+      qlabel.textContent=decode1(ctl.prompt)||&#x27;입력&#x27;;qfield.innerHTML=&#x27;&#x27;;
+      let inp;
+      if(ctl.type===&#x27;select&#x27;){inp=document.createElement(&#x27;select&#x27;);
+        ctl.options.forEach((o,i)=&gt;{const op=document.createElement(&#x27;option&#x27;);op.value=i;op.textContent=decode1(o.label);inp.appendChild(op);});}
+      else{inp=document.createElement(&#x27;input&#x27;);inp.value=decode1(ctl.def||&#x27;&#x27;);}
+      qfield.appendChild(inp);mbg.classList.add(&#x27;show&#x27;);setTimeout(()=&gt;{inp.focus();inp.select&amp;&amp;inp.select();},0);
+      const done=v=&gt;{mbg.classList.remove(&#x27;show&#x27;);$(&#x27;#qok&#x27;).onclick=$(&#x27;#qcancel&#x27;).onclick=inp.onkeydown=null;res(v);};
+      $(&#x27;#qok&#x27;).onclick=()=&gt;done(ctl.type===&#x27;select&#x27;?{type:&#x27;select&#x27;,idx:+inp.value}:{type:&#x27;text&#x27;,val:inp.value});
+      $(&#x27;#qcancel&#x27;).onclick=()=&gt;done(null);
+      inp.onkeydown=e=&gt;{if(e.key===&#x27;Enter&#x27;){e.preventDefault();$(&#x27;#qok&#x27;).click();}if(e.key===&#x27;Escape&#x27;)$(&#x27;#qcancel&#x27;).click();};
+    });
+  }
+  async function runButton(b){
+    const answers={};
+    for(let guard=0;guard&lt;30;guard++){
+      const controls=new Map();
+      expandMacro(b.body,CTX,[],controls,answers);
+      const next=[...controls.values()].find(c=&gt;!(c.prompt in answers));
+      if(!next)break;
+      const a=await ask(next);if(!a)return;
+      answers[next.prompt]=a;
+    }
+    rng=mulberry32((Math.random()*2**32)&gt;&gt;&gt;0);
+    log.push(msgsHtml(runMacro(b.body,CTX,speaker(),new Map(),answers)));
+    render();
+  }
+  /* ---- 저장한 롤꾸 ---- */
+  const list=$(&#x27;#sniplist&#x27;),curname=$(&#x27;#curname&#x27;);
+  const dirty=()=&gt;active&gt;=0?el.macro.value!==snips[active].body:el.macro.value.trim()!==&#x27;&#x27;;
+  function drawSnips(){
+    list.innerHTML=&#x27;&#x27;;
+    if(!snips.length)list.innerHTML=&#x27;&lt;div class=&quot;empty&quot;&gt;아직 저장한 롤꾸가 없어요. 매크로 칸에 작성하고 ‘새로 저장’을 눌러 보세요.&lt;/div&gt;&#x27;;
+    snips.forEach((sn,i)=&gt;{
+      const row=document.createElement(&#x27;div&#x27;);row.className=&#x27;snip&#x27;+(i===active?&#x27; active&#x27;:&#x27;&#x27;);
+      const nm=document.createElement(&#x27;span&#x27;);nm.className=&#x27;nm&#x27;;nm.textContent=sn.name;nm.title=sn.name;
+      nm.onclick=()=&gt;{if(i!==active&amp;&amp;dirty()&amp;&amp;!confirm(&#x27;매크로 칸의 저장하지 않은 내용이 사라져요. 불러올까요?&#x27;))return;
+        active=i;el.macro.value=sn.body;render();drawSnips();};
+      const ins=document.createElement(&#x27;button&#x27;);ins.className=&#x27;ic&#x27;;ins.textContent=&#x27;⤵&#x27;;ins.title=&#x27;커서 위치에 끼워 넣기&#x27;;
+      ins.onclick=()=&gt;{const t=el.macro,a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+sn.body+t.value.slice(b);
+        t.focus();t.selectionStart=t.selectionEnd=a+sn.body.length;render();drawSnips();};
+      const ren=document.createElement(&#x27;button&#x27;);ren.className=&#x27;ic&#x27;;ren.textContent=&#x27;✎&#x27;;ren.title=&#x27;이름 바꾸기&#x27;;
+      ren.onclick=()=&gt;{const n=prompt(&#x27;새 이름&#x27;,sn.name);if(n&amp;&amp;n.trim()){sn.name=n.trim();save();drawSnips();}};
+      const del=document.createElement(&#x27;button&#x27;);del.className=&#x27;ic&#x27;;del.textContent=&#x27;×&#x27;;del.title=&#x27;삭제&#x27;;
+      del.onclick=()=&gt;{if(!confirm(`&#x27;${sn.name}&#x27;을(를) 삭제할까요?`))return;snips.splice(i,1);
+        if(active===i)active=-1;else if(active&gt;i)active--;save();drawSnips();};
+      row.append(nm,ins,ren,del);list.appendChild(row);
+    });
+    curname.textContent=active&gt;=0?` · ${snips[active].name}${dirty()?&#x27; (수정됨)&#x27;:&#x27;&#x27;}`:&#x27;&#x27;;
+  }
+  function saveAs(){const n=prompt(&#x27;저장할 이름&#x27;,&#x27;&#x27;);if(!n||!n.trim())return;
+    snips.push({name:n.trim(),body:el.macro.value});active=snips.length-1;save();drawSnips();}
+  $(&#x27;#snipSaveAs&#x27;).onclick=saveAs;
+  $(&#x27;#snipSave&#x27;).onclick=()=&gt;{if(active&lt;0)return saveAs();snips[active].body=el.macro.value;save();drawSnips();};
+  el.macro.addEventListener(&#x27;input&#x27;,()=&gt;{curname.textContent=active&gt;=0?` · ${snips[active].name}${dirty()?&#x27; (수정됨)&#x27;:&#x27;&#x27;}`:&#x27;&#x27;;});
+  el.macro.addEventListener(&#x27;keydown&#x27;,e=&gt;{if((e.ctrlKey||e.metaKey)&amp;&amp;e.key.toLowerCase()===&#x27;s&#x27;){e.preventDefault();$(&#x27;#snipSave&#x27;).click();}});
+  drawSnips();drawBar();render();
+
+  // 채팅창 왼쪽 가장자리를 끌어서 폭 조절
+  let startX=0,startW=0;
+  el.gutter.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{startX=e.clientX;startW=el.wrap.offsetWidth;
+    el.gutter.setPointerCapture(e.pointerId);el.gutter.classList.add(&#x27;drag&#x27;);document.body.classList.add(&#x27;dragging&#x27;);});
+  el.gutter.addEventListener(&#x27;pointermove&#x27;,e=&gt;{if(!el.gutter.classList.contains(&#x27;drag&#x27;))return;
+    const max=Math.max(240,window.innerWidth-300);
+    el.wrap.style.width=Math.min(max,Math.max(200,startW+(startX-e.clientX)))+&#x27;px&#x27;;});
+  const end=()=&gt;{if(!el.gutter.classList.contains(&#x27;drag&#x27;))return;el.gutter.classList.remove(&#x27;drag&#x27;);document.body.classList.remove(&#x27;dragging&#x27;);save();};
+  el.gutter.addEventListener(&#x27;pointerup&#x27;,end);el.gutter.addEventListener(&#x27;pointercancel&#x27;,end);
+
+  el.chat.addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target.closest(&#x27;a&#x27;)&amp;&amp;!e.target.closest(&#x27;a&#x27;).getAttribute(&#x27;href&#x27;))e.preventDefault();});
+  el.chat.addEventListener(&#x27;mouseover&#x27;,e=&gt;{
+    const r=e.target.closest(&#x27;.inlinerollresult&#x27;);if(!r)return;
+    el.tip.innerHTML=r.dataset.tip;el.tip.style.display=&#x27;block&#x27;;
+    const b=r.getBoundingClientRect(),w=el.tip.offsetWidth,h=el.tip.offsetHeight;
+    el.tip.style.left=Math.max(6,Math.min(window.innerWidth-w-6,b.left+b.width/2-w/2))+&#x27;px&#x27;;
+    el.tip.style.top=(b.top-h-8&lt;4?b.bottom+8:b.top-h-8)+&#x27;px&#x27;;
+  });
+  el.chat.addEventListener(&#x27;mouseout&#x27;,e=&gt;{if(e.target.closest(&#x27;.inlinerollresult&#x27;))el.tip.style.display=&#x27;none&#x27;;});
+  el.chat.addEventListener(&#x27;scroll&#x27;,()=&gt;{el.tip.style.display=&#x27;none&#x27;;});
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<iframe id="app-maker" title="우유 통합 메이커" allow="clipboard-write; clipboard-read" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;우유 통합 메이커&lt;/title&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; as=&quot;style&quot; crossorigin href=&quot;https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css&quot; /&gt;
+    &lt;style&gt;
+        /* 테마 변수 */
+        :root {
+            --bg-main: #0e0e11;
+            --bg-panel: #18181b;
+            --bg-preview: #09090b;
+            --bg-input: #27272a;
+            --bg-field: #18181b;
+            --bg-disabled: #27272a;
+            --bg-btn-clear: #272A7C;
+            --border-color: #3f3f46;
+            --border-input: #52525b;
+            --text-main: #e4e4e7;
+            --text-title: #ffffff;
+            --text-label: #a1a1aa;
+            --text-sub: #71717a;
+            --primary: #FFA200;
+            --primary-hover: #e69100;
+            --primary-glow: rgba(255, 162, 0, 0.25);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --scrollbar-track: #18181b;
+            --scrollbar-thumb: #3f3f46;
+        }
+
+        body.light-theme {
+            --bg-main: #f4f4f5;
+            --bg-panel: #ffffff;
+            --bg-preview: #e4e4e7;
+            --bg-input: #ffffff;
+            --bg-field: #f4f4f5;
+            --bg-disabled: #e4e4e7;
+            --bg-btn-clear: #d4d4d8;
+            --border-color: #e4e4e7;
+            --border-input: #ced4da;
+            --text-main: #333333;
+            --text-title: #111111;
+            --text-label: #495057;
+            --text-sub: #6c757d;
+            --primary: #FFA200;
+            --primary-hover: #e69100;
+            --primary-glow: rgba(255, 162, 0, 0.2);
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --scrollbar-track: #f4f4f5;
+            --scrollbar-thumb: #d4d4d8;
+        }
+
+        * { box-sizing: border-box; font-family: &#x27;Pretendard&#x27;, sans-serif; }
+        body { margin: 0; padding: 0; background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; transition: background-color 0.3s, color 0.3s; }
+        
+        .container { display: flex; width: 100%; height: 100%; }
+        .control-panel { width: 480px; background-color: var(--bg-panel); padding: 30px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; transition: background-color 0.3s, border-color 0.3s; z-index: 10; box-shadow: var(--shadow-sm); }
+        .preview-panel { flex: 1; background-color: var(--bg-preview); background-image: radial-gradient(var(--border-color) 1px, transparent 1px); background-size: 20px 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 40px; overflow-y: auto; position: relative; transition: background-color 0.3s; }
+        
+        .header-wrap { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        h2 { margin: 0; font-size: 20px; color: var(--text-title); font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; border-left: 4px solid var(--primary); padding-left: 8px; }
+        .section-desc { font-size: 13px; color: var(--text-sub); margin-bottom: 10px; line-height: 1.5; }
+        
+        /* 탭 디자인 */
+        .tabs { display: flex; gap: 6px; background: var(--bg-input); padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 10px; }
+        .tab-btn { flex: 1; padding: 12px; text-align: center; font-weight: 700; font-size: 14px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-sub); background: transparent; border: none; transition: all 0.2s; }
+        .tab-btn:hover { color: var(--text-main); }
+        .tab-btn.active { background: var(--bg-field); color: var(--primary); box-shadow: var(--shadow-sm); }
+        .tab-content { display: none; flex-direction: column; gap: 16px; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: flex; }
+
+        /* 하부 탭 디자인 */
+        .sub-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 10px; }
+        .sub-tab-btn { flex: 1; padding: 10px; text-align: center; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--text-sub); background: transparent; border: none; border-bottom: 2px solid transparent; transition: all 0.2s; border-radius: 0; }
+        .sub-tab-btn:hover { color: var(--text-main); }
+        .sub-tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+        .sub-content { display: none; flex-direction: column; gap: 8px; animation: fadeIn 0.2s ease; }
+        .sub-content.active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .input-group { display: flex; flex-direction: column; gap: 8px; background: var(--bg-input); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); transition: all 0.3s; }
+        label { font-size: 13px; color: var(--text-title); font-weight: 600; letter-spacing: -0.2px; display: flex; align-items: center; gap: 4px; }
+        .sub-label { font-size: 12px; color: var(--text-label); display: flex; justify-content: space-between; align-items: center; margin-top: 2px;}
+        
+        input[type=&quot;text&quot;], input[type=&quot;number&quot;], textarea, select { width: 100%; padding: 10px 14px; background-color: var(--bg-field); border: 1px solid var(--border-input); border-radius: var(--radius-sm); color: var(--text-main); font-size: 13px; transition: all 0.2s; outline: none; line-height: 1.5; }
+        input[type=&quot;text&quot;]:focus, input[type=&quot;number&quot;]:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        input[type=&quot;number&quot;][disabled] { background-color: var(--bg-disabled); color: var(--text-sub); cursor: not-allowed; opacity: 0.7; }
+        
+        input[type=&quot;file&quot;] { font-size: 12px; color: var(--text-sub); cursor: pointer; }
+        input[type=&quot;file&quot;]::file-selector-button { background: var(--bg-btn-clear); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; font-weight: 500; margin-right: 12px; transition: all 0.2s; }
+        input[type=&quot;file&quot;]::file-selector-button:hover { background: var(--border-input); }
+        
+        input[type=&quot;range&quot;] { -webkit-appearance: none; width: 100%; background: transparent; margin: 8px 0; }
+        input[type=&quot;range&quot;]:focus { outline: none; }
+        input[type=&quot;range&quot;]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: var(--bg-disabled); border-radius: 10px; border: 1px solid var(--border-color); }
+        input[type=&quot;range&quot;]::-webkit-slider-thumb { height: 18px; width: 18px; border-radius: 50%; background: var(--primary); cursor: pointer; -webkit-appearance: none; margin-top: -7px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.1s; }
+        input[type=&quot;range&quot;]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        
+        .color-pickers { display: flex; gap: 12px; }
+        .color-field { flex: 1; display: flex; align-items: center; gap: 10px; background-color: var(--bg-field); padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); }
+        input[type=&quot;color&quot;] { border: none; width: 24px; height: 24px; cursor: pointer; background: none; padding: 0; border-radius: 4px; overflow: hidden; }
+        input[type=&quot;color&quot;]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type=&quot;color&quot;]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; }
+        .color-code { font-size: 13px; font-family: monospace; color: var(--text-main); font-weight: 500; }
+        
+        .checkbox-group { display: flex; align-items: center; gap: 8px; margin-top: 4px; background: var(--bg-field); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); cursor: pointer; }
+        input[type=&quot;checkbox&quot;] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary); margin: 0; }
+        .checkbox-group label { cursor: pointer; user-select: none; font-size: 13px; color: var(--text-main); font-weight: 500; }
+        
+        .font-chk-box { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; padding: 12px 14px; background: var(--bg-field); border-radius: var(--radius-sm); border: 1px solid var(--border-input); }
+        .font-chk-box label { font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; color: var(--text-main); user-select: none; }
+        
+        .btn-group { margin-top: 10px; margin-bottom: 0px; display: flex; gap: 12px; }
+        button.action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; padding: 12px; border: none; border-radius: var(--radius-md); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm); }
+        button.action-btn:active { transform: translateY(2px); box-shadow: none; }
+        .btn-primary { background-color: #003FD1; color: #fff; }
+        .btn-primary:hover { background-color: #D10000; }
+        .btn-secondary { background-color: #393B84; color: #fff; }
+        .btn-secondary:hover { background-color: #dedede; color: #1e1e24; }
+        
+        .btn-clear { flex: none; width: 36px; height: 36px; padding: 0; background-color: var(--bg-btn-clear); color: #fff; display: flex; justify-content: center; align-items: center; border-radius: var(--radius-sm); font-size: 14px; font-weight: bold; border: 1px solid var(--border-color); box-shadow: none; cursor: pointer;}
+        .btn-clear:hover { background-color: #1a1c5b; color: white; border-color: #1a1c5b; }
+
+        .theme-toggle-btn { flex: none; background: var(--bg-field); border: 1px solid var(--border-input); color: var(--text-main); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: var(--shadow-sm); }
+        .theme-toggle-btn:hover { background: var(--border-color); }
+
+        .toast { position: absolute; bottom: 40px; background-color: #1B17DE; color: white; padding: 14px 28px; border-radius: var(--radius-lg); font-size: 14px; font-weight: 600; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); opacity: 0; transform: translateY(20px); transition: all 0.4s; pointer-events: none; z-index: 999; }
+        .toast.error { background-color: #D10000; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+
+        .intro-preview-card { background: rgba(0,0,0,0.2); border: 1px dashed var(--border-input); padding: 20px; border-radius: 8px; width: 100%; max-width: 600px; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .panel-resizer { flex: none; width: 8px; margin-left: -4px; margin-right: -4px; cursor: col-resize; z-index: 20; position: relative; touch-action: none; }
+        .panel-resizer::after { content: &quot;&quot;; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background 0.15s; }
+        .panel-resizer:hover::after, .panel-resizer.dragging::after { background: var(--primary); }
+        body.resizing { cursor: col-resize; user-select: none; }
+        body.resizing iframe, body.resizing .preview-panel { pointer-events: none; }
+        .intro-preview-label { font-size: 12px; color: var(--text-sub); font-weight: bold; align-self: flex-start; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;light-theme&quot;&gt;
+
+    &lt;div class=&quot;container&quot;&gt;
+        &lt;div class=&quot;control-panel&quot;&gt;
+            &lt;div class=&quot;header-wrap&quot;&gt;
+                &lt;h2&gt;우유 통합 메이커&lt;/h2&gt;
+                &lt;button class=&quot;theme-toggle-btn&quot; data-action=&quot;toggleTheme&quot; id=&quot;themeBtn&quot;&gt;다크 모드&lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;tabs&quot;&gt;
+                &lt;button class=&quot;tab-btn active&quot; data-tab-group=&quot;main&quot; data-tab-target=&quot;tab-handout&quot;&gt;핸드아웃&lt;/button&gt;
+                &lt;button class=&quot;tab-btn&quot; data-tab-group=&quot;main&quot; data-tab-target=&quot;tab-intro&quot;&gt;인트로&lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;div id=&quot;tab-handout&quot; class=&quot;tab-content active&quot;&gt;
+                &lt;div class=&quot;input-group&quot; style=&quot;background: transparent; border: none; padding: 0; box-shadow: none;&quot;&gt;
+                    &lt;label&gt;테마/폰트 색상 설정&lt;/label&gt;
+                    &lt;div class=&quot;color-pickers&quot;&gt;
+                        &lt;div class=&quot;color-field&quot;&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#E2DFDA&quot; title=&quot;배경색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#E2DFDA&lt;/span&gt;
+                        &lt;/div&gt;
+                        &lt;div class=&quot;color-field&quot;&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#9A8A70&quot; title=&quot;글자색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#9A8A70&lt;/span&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;웹폰트 설정&lt;/label&gt;
+                    &lt;input type=&quot;text&quot; id=&quot;hFontFamily&quot; placeholder=&quot;폰트 이름 (예: &#x27;Nanum Pen Script&#x27;)&quot; value=&quot;&quot;&gt;
+                    &lt;textarea id=&quot;hFontCss&quot; rows=&quot;2&quot; placeholder=&quot;@import 또는 @font-face 코드를 붙여넣으세요 (미리보기 전용)&quot;&gt;&lt;/textarea&gt;
+                    &lt;div class=&quot;font-chk-box&quot;&gt;
+                        &lt;span class=&quot;sub-label&quot; style=&quot;width: 100%; margin-bottom: 4px; font-weight: 600;&quot;&gt;적용 구역 선택&lt;/span&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkMain&quot;&gt; 타이틀&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkSub&quot; checked&gt; 대제목&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkDesc&quot; checked&gt; 소제목&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkText&quot; checked&gt; 본문/표&lt;/label&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;section-desc&quot; style=&quot;margin-top: 4px; font-size: 11px; color: #ef4444;&quot;&gt;※ 한글 폰트여도 환경에 따라 안되는 폰트들이 상당히 있습니다.&lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;상단 꾸밈 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hTopImgUrl,hTopImgFile&quot;&gt;X&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;hTopImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgW&quot; value=&quot;460&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgH&quot; value=&quot;140&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hTopPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hTopPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;hTopPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hTopPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hTopGradient&quot; checked&gt;&lt;span&gt;하단 방향 자연스러운 그라데이션 적용&lt;/span&gt;&lt;/label&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;서식 선택 및 내용 작성&lt;/label&gt;
+                    &lt;div class=&quot;sub-tabs&quot;&gt;
+                        &lt;button class=&quot;sub-tab-btn active&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-basic-panel&quot;&gt;기본&lt;/button&gt;
+                        &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-enemy-panel&quot;&gt;에너미&lt;/button&gt;
+                        &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-ritual-panel&quot;&gt;의식&lt;/button&gt;
+                    &lt;/div&gt;
+
+                    &lt;div id=&quot;sub-basic-panel&quot; class=&quot;sub-content active&quot;&gt;
+                        &lt;span class=&quot;sub-label&quot;&gt;영문 메인 타이틀&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hMainTitle&quot; value=&quot;Handout&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;대제목&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hSubTitle&quot; value=&quot;핸드아웃 이름&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;소제목 (마크다운 지원)&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hDescTitle&quot; value=&quot;핸드아웃 부연 설명&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;본문 정렬&lt;/span&gt;
+                        &lt;select id=&quot;hTextAlign&quot; style=&quot;margin-bottom: 4px;&quot;&gt;
+                            &lt;option value=&quot;left&quot;&gt;좌측 정렬&lt;/option&gt;
+                            &lt;option value=&quot;center&quot; selected&gt;중앙 정렬&lt;/option&gt;
+                            &lt;option value=&quot;right&quot;&gt;우측 정렬&lt;/option&gt;
+                        &lt;/select&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;본문 내용 (마크다운 지원)&lt;/span&gt;
+                        &lt;textarea id=&quot;hTextContent&quot; rows=&quot;5&quot;&gt;핸드아웃 내용
+***볼드기울기***, **볼드**, *기울기*를 지원합니다.
+roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/textarea&gt;
+                    &lt;/div&gt;
+
+                    &lt;div id=&quot;sub-enemy-panel&quot; class=&quot;sub-content&quot;&gt;
+                        &lt;span class=&quot;sub-label&quot;&gt;에너미 이름&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;eName&quot; value=&quot;에너미 이름&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;에너미 부연설명 (마크다운 지원)&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;eSub&quot; value=&quot;에너미 부연설명&quot;&gt;
+                        
+                        &lt;div style=&quot;margin-top: 10px; border-top: 1px dashed var(--border-color); padding-top: 10px;&quot;&gt;
+                            &lt;span class=&quot;sub-label&quot;&gt;주요 스탯 4개 (라벨 / 수치)&lt;/span&gt;
+                            &lt;div style=&quot;display: flex; gap: 4px; margin-top: 4px;&quot;&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL1&quot; value=&quot;항목1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV1&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL2&quot; value=&quot;항목2&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV2&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL3&quot; value=&quot;항목3&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV3&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL4&quot; value=&quot;항목4&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV4&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                        &lt;div style=&quot;margin-top: 8px;&quot;&gt;
+                            &lt;span class=&quot;sub-label&quot;&gt;추가 스탯 2개 (라벨 / 수치)&lt;/span&gt;
+                            &lt;div style=&quot;display: flex; gap: 4px; margin-top: 4px;&quot;&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL5&quot; value=&quot;항목5&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV5&quot; value=&quot;&lt;&gt;&quot;&gt;&lt;/div&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL6&quot; value=&quot;항목6&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV6&quot; value=&quot;&lt;&gt;&quot;&gt;&lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 10px;&quot;&gt;데이터 영역 제목&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;eDataTitle&quot; value=&quot;에너미 데이터&quot;&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;데이터 본문 정렬&lt;/span&gt;
+                        &lt;select id=&quot;eTextAlign&quot; style=&quot;margin-bottom: 4px;&quot;&gt;
+                            &lt;option value=&quot;left&quot;&gt;좌측 정렬&lt;/option&gt;
+                            &lt;option value=&quot;center&quot; selected&gt;중앙 정렬&lt;/option&gt;
+                            &lt;option value=&quot;right&quot;&gt;우측 정렬&lt;/option&gt;
+                        &lt;/select&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;데이터 본문 (마크다운 지원)&lt;/span&gt;
+                        &lt;textarea id=&quot;eData&quot; rows=&quot;4&quot;&gt;에너미 데이터를 기입합니다.
+(ex. 마기로기 장서 목록)&lt;/textarea&gt;
+                    &lt;/div&gt;
+
+                    &lt;div id=&quot;sub-ritual-panel&quot; class=&quot;sub-content&quot;&gt;
+                        &lt;span class=&quot;sub-label&quot;&gt;의식 시트 이름&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;rTitle&quot; value=&quot;의식시트 이름&quot;&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;표 첫 행 (헤더) 설정&lt;/span&gt;
+                        &lt;div class=&quot;section-desc&quot; style=&quot;font-size: 11px;&quot;&gt;※ | 기호로 칸을 구분합니다. 개수를 가변적으로 변경할 수 있습니다.&lt;/div&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;rHeader&quot; value=&quot;단계 | 절차의 이름 | 참가 조건 | 지정 특기 | 패널티&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 8px;&quot;&gt;의식 절차 표 데이터 (마크다운 지원)&lt;/span&gt;
+                        &lt;div class=&quot;section-desc&quot; style=&quot;font-size: 11px;&quot;&gt;※ | 기호로 칸을 나누고, 엔터키로 줄을 나눕니다.&lt;br&gt;※ 표 안에서 줄바꿈을 하려면 &lt;b&gt;&amp;lt;br&amp;gt;&lt;/b&gt; 을 적어주세요.&lt;/div&gt;
+                        &lt;textarea id=&quot;rData&quot; rows=&quot;6&quot; style=&quot;font-family: monospace; white-space: pre; overflow-x: auto;&quot;&gt;
+1 | 절차의 이름 | 누구나 | 【폭력】&lt;br&gt;분야 특기 | 패널티
+2 | 절차의 이름 | 누구나 | 【정서】&lt;br&gt;분야 특기 | 패널티
+3 | 절차의 이름 | 누구나 | 【지각】&lt;br&gt;분야 특기 | 패널티
+4 | 절차의 이름 | 누구나 | 【기술】&lt;br&gt;분야 특기 | 패널티&lt;/textarea&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;중간 구분선 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hMidImgUrl&quot; placeholder=&quot;구분선 이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hMidImgUrl,hMidImgFile&quot;&gt;X&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;hMidImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hMidImgW&quot; value=&quot;200&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hMidImgH&quot; value=&quot;40&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hMidPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hMidPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;hMidPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hMidPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hMidGradient&quot; checked&gt;&lt;span&gt;위아래 모두 그라데이션 적용&lt;/span&gt;&lt;/label&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;하단 꾸밈 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hBotImgUrl,hBotImgFile&quot;&gt;X&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;hBotImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgW&quot; value=&quot;460&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgH&quot; value=&quot;140&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hBotPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hBotPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;hBotPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hBotPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hBotGradient&quot; checked&gt;&lt;span&gt;상단 방향 그라데이션 적용&lt;/span&gt;&lt;/label&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;btn-group&quot; style=&quot;margin-top: 5px;&quot;&gt;
+                    &lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;copyHandoutHtml&quot;&gt;서식 복사 (Roll20)&lt;/button&gt;
+                    &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyHandoutImg&quot;&gt;이미지 복사&lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div id=&quot;tab-intro&quot; class=&quot;tab-content&quot;&gt;
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;상단 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=800&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iTopImgUrl,iTopImgFile&quot;&gt;✕&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;iTopImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iTopImgW&quot; value=&quot;600&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iTopImgH&quot; value=&quot;250&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;iTopPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iTopPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;!-- id 오타 수정: iBotPosY -&gt; iTopPosY --&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;iTopPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iTopPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;iTopGradient&quot; checked&gt;&lt;span&gt;하단 방향 투명 그라데이션&lt;/span&gt;&lt;/label&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;투명 범위 조절 (시작점)&lt;/span&gt;&lt;span id=&quot;iTopGradValTxt&quot;&gt;60%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iTopGradRange&quot; min=&quot;0&quot; max=&quot;99&quot; value=&quot;60&quot;&gt;&lt;/div&gt;
+                    
+                    &lt;div class=&quot;btn-group&quot; style=&quot;margin-top: 10px;&quot;&gt;
+                        &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyIntro&quot; data-target=&quot;top&quot;&gt;복사&lt;/button&gt;
+                        &lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;downloadIntro&quot; data-target=&quot;top&quot;&gt;다운로드&lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;중앙 꾸밈 이미지 (선택)&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iMidImgUrl&quot; placeholder=&quot;이미지 URL 입력 (투명 배경 권장)&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iMidImgUrl,iMidImgFile&quot;&gt;✕&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;iMidImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iMidImgW&quot; value=&quot;300&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iMidImgH&quot; value=&quot;150&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;iMidPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iMidPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;iMidPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iMidPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;iMidGradient&quot;&gt;&lt;span&gt;위아래 투명 그라데이션&lt;/span&gt;&lt;/label&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;투명 범위 조절 (중심부 넓이)&lt;/span&gt;&lt;span id=&quot;iMidGradValTxt&quot;&gt;60%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iMidGradRange&quot; min=&quot;0&quot; max=&quot;99&quot; value=&quot;60&quot;&gt;&lt;/div&gt;
+                    
+                    &lt;div class=&quot;btn-group&quot; style=&quot;margin-top: 10px;&quot;&gt;
+                        &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyIntro&quot; data-target=&quot;mid&quot;&gt;복사&lt;/button&gt;
+                        &lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;downloadIntro&quot; data-target=&quot;mid&quot;&gt;다운로드&lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;하단 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iBotImgUrl,iBotImgFile&quot;&gt;✕&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;iBotImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iBotImgW&quot; value=&quot;600&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iBotImgH&quot; value=&quot;250&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;iBotPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iBotPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;iBotPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iBotPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;iBotGradient&quot; checked&gt;&lt;span&gt;상단 방향 투명 그라데이션&lt;/span&gt;&lt;/label&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;투명 범위 조절 (시작점)&lt;/span&gt;&lt;span id=&quot;iBotGradValTxt&quot;&gt;60%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iBotGradRange&quot; min=&quot;0&quot; max=&quot;99&quot; value=&quot;60&quot;&gt;&lt;/div&gt;
+                    
+                    &lt;div class=&quot;btn-group&quot; style=&quot;margin-top: 10px;&quot;&gt;
+                        &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyIntro&quot; data-target=&quot;bot&quot;&gt;복사&lt;/button&gt;
+                        &lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;downloadIntro&quot; data-target=&quot;bot&quot;&gt;다운로드&lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div style=&quot;height: 20px;&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;panel-resizer&quot; id=&quot;panelResizer&quot; title=&quot;끌어서 폭 조절 (더블클릭: 원래 폭)&quot;&gt;&lt;/div&gt;
+
+        &lt;div class=&quot;preview-panel&quot;&gt;
+            &lt;div id=&quot;handoutPreview&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;toast&quot; id=&quot;toast&quot;&gt;완료되었습니다!&lt;/div&gt;
+            &lt;div class=&quot;toast error&quot; id=&quot;toastError&quot;&gt;렌더링 실패. 직접 파일을 첨부해주세요.&lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;style id=&quot;dynamic-font-style&quot;&gt;&lt;/style&gt;
+
+    &lt;script&gt;
+        const Utils = {
+            parseMarkdown(text) {
+                if(!text) return &#x27;&#x27;;
+                return text.replace(/\*\*\*(.*?)\*\*\*/g, &#x27;&lt;b&gt;&lt;i&gt;$1&lt;/i&gt;&lt;/b&gt;&#x27;)
+                           .replace(/\*\*(.*?)\*\*/g, &#x27;&lt;b&gt;$1&lt;/b&gt;&#x27;)
+                           .replace(/\*(.*?)\*/g, &#x27;&lt;i&gt;$1&lt;/i&gt;&#x27;)
+                           .replace(/\n/g, &#x27;&lt;br&gt;&#x27;);
+            },
+            debounce(func, wait) {
+                let timeout;
+                return function(...args) {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() =&gt; func.apply(this, args), wait);
+                };
+            }
+        };
+
+        const CanvasEngine = {
+            async bakeCanvas(options) {
+                const { url, w, h, x, y, gradType, bgColor, isIntro, gradVal } = options;
+                return new Promise((resolve) =&gt; {
+                    if (!url || !url.trim()) { resolve(&#x27;&#x27;); return; }
+                    const width = parseInt(w) || 0, height = parseInt(h) || 0;
+                    if(width &lt;= 0 || height &lt;= 0) { resolve(&#x27;&#x27;); return; }
+
+                    const img = new Image();
+                    img.crossOrigin = &quot;Anonymous&quot;;
+                    
+                    img.onload = () =&gt; {
+                        const canvas = document.createElement(&#x27;canvas&#x27;);
+                        canvas.width = width; canvas.height = height;
+                        const ctx = canvas.getContext(&#x27;2d&#x27;);
+
+                        const scale = Math.max(width / img.width, height / img.height);
+                        const scaledW = img.width * scale;
+                        const scaledH = img.height * scale;
+                        const offsetX = (scaledW - width) * ((parseInt(x) || 0) / 100);
+                        const offsetY = (scaledH - height) * ((parseInt(y) || 0) / 100);
+
+                        ctx.drawImage(img, -offsetX, -offsetY, scaledW, scaledH);
+
+                        if (gradType) {
+                            if (isIntro) {
+                                ctx.globalCompositeOperation = &#x27;destination-out&#x27;;
+                                const grad = ctx.createLinearGradient(0, 0, 0, height);
+                                const v = (parseInt(gradVal) || 60) / 100;
+                                
+                                if (gradType === &#x27;fade-bottom&#x27;) {
+                                    grad.addColorStop(0, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(v, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(1, &#x27;rgba(0,0,0,1)&#x27;); 
+                                } else if (gradType === &#x27;fade-top&#x27;) {
+                                    grad.addColorStop(0, &#x27;rgba(0,0,0,1)&#x27;); 
+                                    grad.addColorStop(1 - v, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(1, &#x27;rgba(0,0,0,0)&#x27;);
+                                } else if (gradType === &#x27;fade-both&#x27;) {
+                                    let edge = (1 - v) / 2;
+                                    grad.addColorStop(0, &#x27;rgba(0,0,0,1)&#x27;);
+                                    grad.addColorStop(edge, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(1 - edge, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(1, &#x27;rgba(0,0,0,1)&#x27;);
+                                }
+                                ctx.fillStyle = grad;
+                                ctx.fillRect(0, 0, width, height);
+                                ctx.globalCompositeOperation = &#x27;source-over&#x27;; 
+                            } else {
+                                const grad = ctx.createLinearGradient(0, 0, 0, height);
+                                let r = parseInt(bgColor.slice(1,3), 16), g = parseInt(bgColor.slice(3,5), 16), b = parseInt(bgColor.slice(5,7), 16);
+                                let rgba0 = `rgba(${r},${g},${b},0)`, rgba1 = `rgba(${r},${g},${b},1)`;
+
+                                if (gradType === &#x27;top&#x27;) { grad.addColorStop(0, rgba0); grad.addColorStop(0.6, rgba0); grad.addColorStop(1, rgba1); } 
+                                else if (gradType === &#x27;mid&#x27;) { grad.addColorStop(0, rgba1); grad.addColorStop(0.15, rgba0); grad.addColorStop(0.85, rgba0); grad.addColorStop(1, rgba1); } 
+                                else if (gradType === &#x27;bot&#x27;) { grad.addColorStop(0, rgba1); grad.addColorStop(0.4, rgba0); grad.addColorStop(1, rgba0); }
+                                
+                                ctx.fillStyle = grad; ctx.fillRect(0, 0, width, height);
+                            }
+                        }
+                        try { resolve(canvas.toDataURL(&#x27;image/png&#x27;)); } catch (e) { UI.showErrorToast(); resolve(url); }
+                    };
+                    img.onerror = () =&gt; { UI.showErrorToast(); resolve(url); };
+                    img.src = url;
+                });
+            }
+        };
+
+        const UI = {
+            currentTab: &#x27;handout&#x27;,
+            currentSubTab: &#x27;basic&#x27;,
+            introDataUrls: { top: &#x27;&#x27;, mid: &#x27;&#x27;, bot: &#x27;&#x27; },
+            
+            showToast(message, isError = false) {
+                const toast = isError ? document.getElementById(&#x27;toastError&#x27;) : document.getElementById(&#x27;toast&#x27;); 
+                toast.innerHTML = message; 
+                toast.classList.add(&#x27;show&#x27;); 
+                setTimeout(() =&gt; toast.classList.remove(&#x27;show&#x27;), 3000);
+            },
+            showErrorToast() { 
+                this.showToast(&quot;외부 이미지 보안 문제로 렌더링에 실패했습니다. 파일을 첨부해주세요.&quot;, true); 
+            },
+
+            switchTab(targetId) {
+                this.currentTab = targetId.replace(&#x27;tab-&#x27;, &#x27;&#x27;);
+                document.querySelectorAll(&#x27;.tab-btn[data-tab-group=&quot;main&quot;]&#x27;).forEach(btn =&gt; btn.classList.remove(&#x27;active&#x27;));
+                document.querySelectorAll(&#x27;.tab-content&#x27;).forEach(content =&gt; content.classList.remove(&#x27;active&#x27;));
+                
+                document.querySelector(`[data-tab-target=&quot;${targetId}&quot;]`).classList.add(&#x27;active&#x27;);
+                document.getElementById(targetId).classList.add(&#x27;active&#x27;);
+                this.renderPreview(); 
+            },
+
+            switchSubTab(targetId) {
+                this.currentSubTab = targetId.replace(&#x27;sub-&#x27;, &#x27;&#x27;).replace(&#x27;-panel&#x27;, &#x27;&#x27;);
+                document.querySelectorAll(&#x27;.sub-tab-btn&#x27;).forEach(btn =&gt; btn.classList.remove(&#x27;active&#x27;));
+                document.querySelectorAll(&#x27;.sub-content&#x27;).forEach(content =&gt; content.classList.remove(&#x27;active&#x27;));
+                
+                document.querySelector(`[data-tab-target=&quot;${targetId}&quot;]`).classList.add(&#x27;active&#x27;);
+                document.getElementById(targetId).classList.add(&#x27;active&#x27;);
+                this.renderPreview();
+            },
+
+            toggleTheme() {
+                const body = document.body;
+                const btn = document.getElementById(&#x27;themeBtn&#x27;);
+                body.classList.toggle(&#x27;light-theme&#x27;);
+                btn.innerText = body.classList.contains(&#x27;light-theme&#x27;) ? &#x27;다크 모드&#x27; : &#x27;라이트 모드&#x27;;
+            },
+
+            clearInput(targets) {
+                const ids = targets.split(&#x27;,&#x27;);
+                ids.forEach(id =&gt; {
+                    const el = document.getElementById(id);
+                    if(el) { el.value = &#x27;&#x27;; el.dispatchEvent(new Event(&#x27;input&#x27;)); }
+                });
+            },
+
+            bindFileInputs() {
+                const fileInputs = document.querySelectorAll(&#x27;input[type=&quot;file&quot;]&#x27;);
+                fileInputs.forEach(fileInput =&gt; {
+                    const urlInputId = fileInput.id.replace(&#x27;File&#x27;, &#x27;Url&#x27;);
+                    fileInput.addEventListener(&#x27;change&#x27;, function(e) {
+                        if(e.target.files &amp;&amp; e.target.files[0]) {
+                            const reader = new FileReader();
+                            reader.onload = function(evt) {
+                                document.getElementById(urlInputId).value = evt.target.result;
+                                UI.renderPreview();
+                            }
+                            reader.readAsDataURL(e.target.files[0]);
+                        }
+                    });
+                });
+            },
+
+            async renderPreview() {
+                const bg = document.getElementById(&#x27;bgColor&#x27;).value;
+                const fg = document.getElementById(&#x27;fgColor&#x27;).value;
+                
+                if(document.getElementById(&#x27;bgColorTxt&#x27;)) document.getElementById(&#x27;bgColorTxt&#x27;).innerText = bg.toUpperCase();
+                if(document.getElementById(&#x27;fgColorTxt&#x27;)) document.getElementById(&#x27;fgColorTxt&#x27;).innerText = fg.toUpperCase();
+
+                let finalHTML = &#x27;&#x27;;
+
+                if(this.currentTab === &#x27;handout&#x27;) {
+                    const updateTxt = (id) =&gt; { if(document.getElementById(id)) document.getElementById(id+&#x27;Val&#x27;).innerText = document.getElementById(id).value + &#x27;%&#x27;; };
+                    [&#x27;hTopPosX&#x27;, &#x27;hTopPosY&#x27;, &#x27;hMidPosX&#x27;, &#x27;hMidPosY&#x27;, &#x27;hBotPosX&#x27;, &#x27;hBotPosY&#x27;].forEach(updateTxt);
+                    
+                    document.getElementById(&#x27;dynamic-font-style&#x27;).innerHTML = document.getElementById(&#x27;hFontCss&#x27;).value;
+
+                    const userFont = document.getElementById(&#x27;hFontFamily&#x27;).value.trim().replace(/&quot;/g, &quot;&#x27;&quot;);
+                    const titleBaseFont = `&#x27;Georgia&#x27;, serif`;
+                    const baseFont = `&#x27;Pretendard&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Apple SD Gothic Neo&#x27;, sans-serif`;
+
+                    const fontMain = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkMain&#x27;).checked) ? `${userFont}, ${titleBaseFont}` : titleBaseFont;
+                    const fontSub = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkSub&#x27;).checked) ? `${userFont}, ${baseFont}` : baseFont;
+                    const fontDesc = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkDesc&#x27;).checked) ? `${userFont}, ${baseFont}` : baseFont;
+                    const fontText = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkText&#x27;).checked) ? `${userFont}, ${baseFont}` : baseFont;
+
+                    const [topSrc, midSrc, botSrc] = await Promise.all([
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;hTopImgUrl&#x27;).value, w: document.getElementById(&#x27;hTopImgW&#x27;).value, h: document.getElementById(&#x27;hTopImgH&#x27;).value, x: document.getElementById(&#x27;hTopPosX&#x27;).value, y: document.getElementById(&#x27;hTopPosY&#x27;).value, gradType: document.getElementById(&#x27;hTopGradient&#x27;).checked ? &#x27;top&#x27; : &#x27;&#x27;, bgColor: bg, isIntro: false}),
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;hMidImgUrl&#x27;).value, w: document.getElementById(&#x27;hMidImgW&#x27;).value, h: document.getElementById(&#x27;hMidImgH&#x27;).value, x: document.getElementById(&#x27;hMidPosX&#x27;).value, y: document.getElementById(&#x27;hMidPosY&#x27;).value, gradType: document.getElementById(&#x27;hMidGradient&#x27;).checked ? &#x27;mid&#x27; : &#x27;&#x27;, bgColor: bg, isIntro: false}),
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;hBotImgUrl&#x27;).value, w: document.getElementById(&#x27;hBotImgW&#x27;).value, h: document.getElementById(&#x27;hBotImgH&#x27;).value, x: document.getElementById(&#x27;hBotPosX&#x27;).value, y: document.getElementById(&#x27;hBotPosY&#x27;).value, gradType: document.getElementById(&#x27;hBotGradient&#x27;).checked ? &#x27;bot&#x27; : &#x27;&#x27;, bgColor: bg, isIntro: false})
+                    ]);
+
+                    const topHTML = topSrc ? `&lt;img src=&quot;${topSrc}&quot; alt=&quot;상단&quot; style=&quot;display: block; width: 100%; height: auto; margin: 0; padding: 0; border: none; outline: none;&quot;/&gt;` : &#x27;&#x27;;
+                    const midHTML = midSrc ? `&lt;img src=&quot;${midSrc}&quot; alt=&quot;구분선&quot; style=&quot;max-width: 100%; height: auto; display: inline-block; vertical-align: middle; border: none; outline: none;&quot;/&gt;` : &#x27;&#x27;;
+                    const botHTML = botSrc ? `&lt;img src=&quot;${botSrc}&quot; alt=&quot;하단&quot; style=&quot;display: block; width: 100%; height: auto; margin: 0; padding: 0; border: none; outline: none;&quot;/&gt;` : &#x27;&#x27;;
+
+                    let contentHTML = &#x27;&#x27;;
+
+                    if (this.currentSubTab === &#x27;basic&#x27;) {
+                        const align = document.getElementById(&#x27;hTextAlign&#x27;).value || &#x27;center&#x27;;
+                        contentHTML = `
+                            &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 32px; font-style: italic; font-weight: bold; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;hMainTitle&#x27;).value}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontSub}; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: ${fg};&quot;&gt;${document.getElementById(&#x27;hSubTitle&#x27;).value}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 12px 24px 6px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontDesc}; font-size: 13px; opacity: 0.85; color: ${fg}; font-weight: 500;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hDescTitle&#x27;).value)}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 6px 45px 30px 45px; text-align: ${align}; word-break: keep-all; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontText}; font-size: 14px; line-height: 1.7; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hTextContent&#x27;).value)}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                        `;
+                    } else if (this.currentSubTab === &#x27;enemy&#x27;) {
+                        const eAlign = document.getElementById(&#x27;eTextAlign&#x27;).value || &#x27;center&#x27;;
+                        contentHTML = `
+                            &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 28px; font-weight: bold; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;eName&#x27;).value}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
+                                    &lt;span style=&quot;font-family: ${fontDesc}; font-size: 13px; opacity: 0.85; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eSub&#x27;).value)}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 10px 30px; border: none;&quot;&gt;
+                                &lt;table style=&quot;width: 400px; max-width: 100%; margin: 0 auto; border-collapse: collapse; text-align: center; font-family: ${fontText}; color: ${fg}; border: none;&quot;&gt;
+                                    &lt;tbody&gt;
+                                        &lt;tr&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL1&#x27;).value}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL2&#x27;).value}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL3&#x27;).value}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL4&#x27;).value}&lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 20px; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV1&#x27;).value)}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 20px; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV2&#x27;).value)}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 20px; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV3&#x27;).value)}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 20px; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV4&#x27;).value)}&lt;/td&gt;
+                                        &lt;/tr&gt;
+                                    &lt;/tbody&gt;
+                                &lt;/table&gt;
+                                &lt;table style=&quot;width: 400px; max-width: 100%; margin: 10px auto 0 auto; border-collapse: collapse; text-align: center; font-family: ${fontText}; color: ${fg}; border: none;&quot;&gt;
+                                    &lt;tbody&gt;
+                                        &lt;tr&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; width: 50%; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL5&#x27;).value}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; width: 50%; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL6&#x27;).value}&lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 16px; font-weight: bold; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV5&#x27;).value)}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 16px; font-weight: bold; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV6&#x27;).value)}&lt;/td&gt;
+                                        &lt;/tr&gt;
+                                    &lt;/tbody&gt;
+                                &lt;/table&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 20px 30px 5px 30px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontSub}; font-size: 18px; font-weight: bold; color: ${fg};&quot;&gt;${document.getElementById(&#x27;eDataTitle&#x27;).value}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 5px 45px 30px 45px; text-align: ${eAlign}; word-break: keep-all; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontText}; font-size: 13px; line-height: 1.7; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eData&#x27;).value)}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                        `;
+                    } else if (this.currentSubTab === &#x27;ritual&#x27;) {
+                        const headerText = document.getElementById(&#x27;rHeader&#x27;).value || &#x27;&#x27;;
+                        const headerCols = headerText.split(&#x27;|&#x27;).map(c =&gt; c.trim());
+                        const colCount = headerCols.length;
+
+                        const headerRowHTML = `
+                            &lt;tr style=&quot;background-color: ${fg}22;&quot;&gt;
+                                ${headerCols.map((col, idx) =&gt; `
+                                    &lt;th style=&quot;padding: 8px; text-align: center; vertical-align: middle; border-top: 2px solid ${fg}; border-bottom: 2px solid ${fg}; ${idx === 0 ? `border-left: 2px solid ${fg};` : &#x27;border-left: none;&#x27;} ${idx &lt; colCount - 1 ? `border-right: 1px solid ${fg}44;` : `border-right: 2px solid ${fg};`}&quot;&gt;${Utils.parseMarkdown(col)}&lt;/th&gt;
+                                `).join(&#x27;&#x27;)}
+                            &lt;/tr&gt;
+                        `;
+
+                        const rowLines = document.getElementById(&#x27;rData&#x27;).value.split(&#x27;\n&#x27;).filter(row =&gt; row.trim() !== &#x27;&#x27;);
+                        const rows = rowLines.map((row, rIdx) =&gt; {
+                            const isLast = rIdx === rowLines.length - 1;
+                            const cols = row.split(&#x27;|&#x27;).map(c =&gt; c.trim());
+                            if (cols.length &lt; 1 || (cols.length === 1 &amp;&amp; cols[0] === &#x27;&#x27;)) return &#x27;&#x27;;
+                            
+                            let tdHTML = &#x27;&#x27;;
+                            for (let i = 0; i &lt; colCount; i++) {
+                                const cellContent = cols[i] || &#x27;&#x27;;
+                                const hasRightBorder = i &lt; colCount - 1;
+                                tdHTML += `&lt;td style=&quot;padding: 8px; text-align: center; vertical-align: middle; border-top: none; border-bottom: ${isLast ? `2px solid ${fg}` : `1px solid ${fg}44`}; ${i === 0 ? `border-left: 2px solid ${fg};` : &#x27;border-left: none;&#x27;} ${hasRightBorder ? `border-right: 1px solid ${fg}44;` : `border-right: 2px solid ${fg};`}&quot;&gt;${Utils.parseMarkdown(cellContent)}&lt;/td&gt;`;
+                            }
+                            return `&lt;tr&gt;${tdHTML}&lt;/tr&gt;`;
+                        }).join(&#x27;&#x27;);
+
+                        contentHTML = `
+                            &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 10px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 22px; font-weight: bold; color: ${fg};&quot;&gt;
+                                    【의식 시트 : ${document.getElementById(&#x27;rTitle&#x27;).value}】
+                                &lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 10px 24px 30px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;table style=&quot;width: 412px; max-width: 100%; margin: 0 auto; border-collapse: collapse; border: none; font-family: ${fontText}; font-size: 12px; color: ${fg};&quot;&gt;
+                                    &lt;thead&gt;${headerRowHTML}&lt;/thead&gt;
+                                    &lt;tbody&gt;${rows}&lt;/tbody&gt;
+                                &lt;/table&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                        `;
+                    }
+
+                    finalHTML = `&lt;table style=&quot;width: 100%; max-width: 460px; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 8px; overflow: hidden;&quot;&gt;
+                        &lt;tbody&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0; margin: 0; line-height: 0; border: none;&quot;&gt;${topHTML}&lt;/td&gt;&lt;/tr&gt;
+                            ${contentHTML}
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0; margin: 0; line-height: 0; border: none;&quot;&gt;${botHTML}&lt;/td&gt;&lt;/tr&gt;
+                        &lt;/tbody&gt;
+                    &lt;/table&gt;`;
+
+                } else {
+                    const updateTxt = (id) =&gt; { if(document.getElementById(id)) document.getElementById(id+&#x27;Val&#x27;).innerText = document.getElementById(id).value + &#x27;%&#x27;; };
+                    [&#x27;iTopPosX&#x27;, &#x27;iTopPosY&#x27;, &#x27;iMidPosX&#x27;, &#x27;iMidPosY&#x27;, &#x27;iBotPosX&#x27;, &#x27;iBotPosY&#x27;].forEach(updateTxt);
+                    
+                    document.getElementById(&#x27;iTopGradValTxt&#x27;).innerText = document.getElementById(&#x27;iTopGradRange&#x27;).value + &#x27;%&#x27;;
+                    document.getElementById(&#x27;iMidGradValTxt&#x27;).innerText = document.getElementById(&#x27;iMidGradRange&#x27;).value + &#x27;%&#x27;;
+                    document.getElementById(&#x27;iBotGradValTxt&#x27;).innerText = document.getElementById(&#x27;iBotGradRange&#x27;).value + &#x27;%&#x27;;
+
+                    const [topSrc, midSrc, botSrc] = await Promise.all([
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;iTopImgUrl&#x27;).value, w: document.getElementById(&#x27;iTopImgW&#x27;).value, h: document.getElementById(&#x27;iTopImgH&#x27;).value, x: document.getElementById(&#x27;iTopPosX&#x27;).value, y: document.getElementById(&#x27;iTopPosY&#x27;).value, gradType: document.getElementById(&#x27;iTopGradient&#x27;).checked ? &#x27;fade-bottom&#x27; : &#x27;&#x27;, gradVal: document.getElementById(&#x27;iTopGradRange&#x27;).value, isIntro: true}),
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;iMidImgUrl&#x27;).value, w: document.getElementById(&#x27;iMidImgW&#x27;).value, h: document.getElementById(&#x27;iMidImgH&#x27;).value, x: document.getElementById(&#x27;iMidPosX&#x27;).value, y: document.getElementById(&#x27;iMidPosY&#x27;).value, gradType: document.getElementById(&#x27;iMidGradient&#x27;).checked ? &#x27;fade-both&#x27; : &#x27;&#x27;, gradVal: document.getElementById(&#x27;iMidGradRange&#x27;).value, isIntro: true}),
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;iBotImgUrl&#x27;).value, w: document.getElementById(&#x27;iBotImgW&#x27;).value, h: document.getElementById(&#x27;iBotImgH&#x27;).value, x: document.getElementById(&#x27;iBotPosX&#x27;).value, y: document.getElementById(&#x27;iBotPosY&#x27;).value, gradType: document.getElementById(&#x27;iBotGradient&#x27;).checked ? &#x27;fade-top&#x27; : &#x27;&#x27;, gradVal: document.getElementById(&#x27;iBotGradRange&#x27;).value, isIntro: true})
+                    ]);
+
+                    this.introDataUrls.top = topSrc;
+                    this.introDataUrls.mid = midSrc;
+                    this.introDataUrls.bot = botSrc;
+
+                    finalHTML = `&lt;div style=&quot;display:flex; flex-direction:column; gap:20px; width:100%; max-width:600px; align-items:center;&quot;&gt;
+                        ${topSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;상단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${topSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${midSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;중앙 꾸밈 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${midSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${botSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;하단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${botSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                    &lt;/div&gt;`;
+                }
+                document.getElementById(&#x27;handoutPreview&#x27;).innerHTML = finalHTML; 
+            },
+
+            copyHtml() {
+                const previewDiv = document.getElementById(&#x27;handoutPreview&#x27;);
+                const range = document.createRange();
+                range.selectNode(previewDiv);
+                const selection = window.getSelection();
+                selection.removeAllRanges(); selection.addRange(range);
+                try { document.execCommand(&#x27;copy&#x27;); this.showToast(&quot;서식이 복사되었습니다! Roll20 에디터에 붙여넣으세요.&quot;); } 
+                catch (err) { alert(&#x27;복사에 실패했습니다.&#x27;); }
+                selection.removeAllRanges();
+            },
+
+            copyImage() {
+                const element = document.querySelector(&#x27;#handoutPreview &gt; table&#x27;);
+                if (!element) return;
+                const originalBoxShadow = element.style.boxShadow;
+                element.style.boxShadow = &#x27;none&#x27;;
+                html2canvas(element, { backgroundColor: null, scale: 2, useCORS: true }).then(canvas =&gt; {
+                    element.style.boxShadow = originalBoxShadow;
+                    canvas.toBlob(blob =&gt; {
+                        try {
+                            navigator.clipboard.write([new ClipboardItem({ &#x27;image/png&#x27;: blob })]).then(() =&gt; {
+                                this.showToast(&quot;이미지로 클립보드에 복사되었습니다! (Ctrl+V)&quot;);
+                            }).catch(err =&gt; { alert(&#x27;클립보드 권한이 필요합니다.&#x27;); });
+                        } catch (e) { alert(&#x27;클립보드 복사를 지원하지 않는 브라우저입니다.&#x27;); }
+                    }, &#x27;image/png&#x27;);
+                });
+            },
+
+            copyIntroImage(part) {
+                const dataUrl = this.introDataUrls[part];
+                if(!dataUrl) { alert(&quot;생성된 이미지가 없습니다. URL이나 파일을 확인해주세요.&quot;); return; }
+                fetch(dataUrl).then(res =&gt; res.blob()).then(blob =&gt; {
+                    try {
+                        navigator.clipboard.write([new ClipboardItem({&#x27;image/png&#x27;: blob})]).then(() =&gt; {
+                            this.showToast(&quot;해당 구역의 이미지가 클립보드에 복사되었습니다!&quot;);
+                        });
+                    } catch(e) { alert(&#x27;이미지 직접 복사를 지원하지 않는 브라우저입니다. 다운로드 기능을 이용해주세요.&#x27;); }
+                });
+            },
+
+            downloadIntroImage(part) {
+                const dataUrl = this.introDataUrls[part];
+                if(!dataUrl) { alert(&quot;생성된 이미지가 없습니다. URL이나 파일을 확인해주세요.&quot;); return; }
+                const link = document.createElement(&#x27;a&#x27;);
+                link.download = `session_intro_${part}.png`;
+                link.href = dataUrl;
+                link.click();
+                this.showToast(&quot;파일 다운로드가 시작되었습니다.&quot;);
+            }
+        };
+
+        const App = {
+            init() {
+                UI.bindFileInputs();
+
+                const debouncedRender = Utils.debounce(() =&gt; UI.renderPreview(), 150);
+                document.querySelectorAll(&#x27;input, textarea, select&#x27;).forEach(el =&gt; {
+                    el.addEventListener(el.type === &#x27;checkbox&#x27; || el.tagName === &#x27;SELECT&#x27; ? &#x27;change&#x27; : &#x27;input&#x27;, debouncedRender);
+                });
+
+                document.addEventListener(&#x27;click&#x27;, (e) =&gt; {
+                    const actionTarget = e.target.closest(&#x27;[data-action]&#x27;);
+                    const tabTarget = e.target.closest(&#x27;[data-tab-target]&#x27;);
+
+                    if (actionTarget) {
+                        const action = actionTarget.dataset.action;
+                        const target = actionTarget.dataset.target;
+
+                        if (action === &#x27;toggleTheme&#x27;) UI.toggleTheme();
+                        else if (action === &#x27;clear&#x27;) UI.clearInput(target);
+                        else if (action === &#x27;copyHandoutHtml&#x27;) UI.copyHtml();
+                        else if (action === &#x27;copyHandoutImg&#x27;) UI.copyImage();
+                        else if (action === &#x27;copyIntro&#x27;) UI.copyIntroImage(target);
+                        else if (action === &#x27;downloadIntro&#x27;) UI.downloadIntroImage(target);
+                    }
+
+                    if (tabTarget) {
+                        const group = tabTarget.dataset.tabGroup;
+                        const targetId = tabTarget.dataset.tabTarget;
+                        if (group === &#x27;main&#x27;) UI.switchTab(targetId);
+                        else if (group === &#x27;sub&#x27;) UI.switchSubTab(targetId);
+                    }
+                });
+
+                const hTopImgUrl = document.getElementById(&#x27;hTopImgUrl&#x27;);
+                if(hTopImgUrl) {
+                    hTopImgUrl.dispatchEvent(new Event(&#x27;input&#x27;));
+                } else {
+                    UI.renderPreview();
+                }
+            }
+        };
+
+        // 왼쪽 열 폭 조절
+        const PanelResizer = {
+            KEY: &#x27;uyu-maker-panel-width&#x27;,
+            init() {
+                const panel = document.querySelector(&#x27;.control-panel&#x27;);
+                const bar = document.getElementById(&#x27;panelResizer&#x27;);
+                if (!panel || !bar) return;
+                const clamp = w =&gt; Math.max(320, Math.min(w, window.innerWidth - 300));
+                try { const w = parseInt(localStorage.getItem(this.KEY)); if (w) panel.style.width = clamp(w) + &#x27;px&#x27;; } catch (e) {}
+                let startX = 0, startW = 0, dragging = false;
+                bar.addEventListener(&#x27;pointerdown&#x27;, e =&gt; {
+                    dragging = true; startX = e.clientX; startW = panel.offsetWidth;
+                    bar.setPointerCapture(e.pointerId); bar.classList.add(&#x27;dragging&#x27;); document.body.classList.add(&#x27;resizing&#x27;);
+                });
+                bar.addEventListener(&#x27;pointermove&#x27;, e =&gt; {
+                    if (!dragging) return;
+                    panel.style.width = clamp(startW + e.clientX - startX) + &#x27;px&#x27;;
+                });
+                const end = () =&gt; {
+                    if (!dragging) return;
+                    dragging = false; bar.classList.remove(&#x27;dragging&#x27;); document.body.classList.remove(&#x27;resizing&#x27;);
+                    try { localStorage.setItem(this.KEY, parseInt(panel.style.width)); } catch (e) {}
+                };
+                bar.addEventListener(&#x27;pointerup&#x27;, end);
+                bar.addEventListener(&#x27;pointercancel&#x27;, end);
+                bar.addEventListener(&#x27;dblclick&#x27;, () =&gt; {
+                    panel.style.width = &#x27;&#x27;;
+                    try { localStorage.removeItem(this.KEY); } catch (e) {}
+                });
+                window.addEventListener(&#x27;resize&#x27;, () =&gt; { if (panel.style.width) panel.style.width = clamp(parseInt(panel.style.width)) + &#x27;px&#x27;; });
+            }
+        };
+
+        // 입력값 저장 (이 브라우저에만)
+        const FieldStore = {
+            KEY: &#x27;uyu-maker-fields&#x27;,
+            restore() {
+                let data = {};
+                try { data = JSON.parse(localStorage.getItem(this.KEY) || &#x27;{}&#x27;); } catch (e) { return; }
+                Object.keys(data).forEach(id =&gt; {
+                    const el = document.getElementById(id);
+                    if (!el || el.type === &#x27;file&#x27;) return;
+                    if (el.type === &#x27;checkbox&#x27;) el.checked = !!data[id]; else el.value = data[id];
+                });
+            },
+            save() {
+                const data = {};
+                document.querySelectorAll(&#x27;.control-panel input[id], .control-panel textarea[id], .control-panel select[id]&#x27;).forEach(el =&gt; {
+                    if (el.type === &#x27;file&#x27;) return;
+                    if (el.type === &#x27;checkbox&#x27;) { data[el.id] = el.checked; return; }
+                    // 직접 첨부한 이미지(data:)는 용량이 커서 저장하지 않음
+                    if (typeof el.value === &#x27;string&#x27; &amp;&amp; el.value.startsWith(&#x27;data:&#x27;)) return;
+                    data[el.id] = el.value;
+                });
+                try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) {}
+            },
+            bind() {
+                const s = Utils.debounce(() =&gt; this.save(), 300);
+                document.querySelectorAll(&#x27;.control-panel input, .control-panel textarea, .control-panel select&#x27;).forEach(el =&gt; {
+                    el.addEventListener(&#x27;input&#x27;, s); el.addEventListener(&#x27;change&#x27;, s);
+                });
+            }
+        };
+
+        document.addEventListener(&#x27;DOMContentLoaded&#x27;, () =&gt; { FieldStore.restore(); App.init(); PanelResizer.init(); FieldStore.bind(); });
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+</div>
+
+<div id="dataBg">
+  <div class="dlg">
+    <h3>내보내기 · 불러오기<button id="closeData" title="닫기">×</button></h3>
+    <section>
+      <p>저장한 롤꾸, 버튼 매크로, 메이커 입력값, 화면 폭은 <b>지금 쓰는 브라우저에만</b> 저장돼요.<br>다른 컴퓨터로 옮기려면 여기서 내보낸 다음, 그 컴퓨터에서 불러오세요.</p>
+    </section>
+    <section>
+      <h4>내보내기</h4>
+      <div class="row">
+        <button class="b p" id="expFile">파일로 저장</button>
+        <button class="b" id="expCopy">텍스트로 복사</button>
+      </div>
+      <div class="msg" id="expMsg"></div>
+    </section>
+    <section>
+      <h4>불러오기</h4>
+      <p>불러오면 이 브라우저에 저장된 내용이 <b>내보낸 파일의 내용으로 바뀌어요.</b></p>
+      <div class="row">
+        <button class="b p" id="impFileBtn">파일 선택</button>
+        <input type="file" id="impFile" accept=".json,application/json,text/plain" hidden>
+      </div>
+      <textarea id="impText" placeholder="또는 복사해 둔 텍스트를 여기에 붙여넣고 아래 버튼을 누르세요"></textarea>
+      <div class="row" style="margin-top:6px"><button class="b" id="impTextBtn">붙여넣은 텍스트 불러오기</button></div>
+      <div class="msg" id="impMsg"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.apptab');
+  function show(name) {
+    tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.app === name); });
+    document.querySelectorAll('.frames iframe').forEach(function (f) { f.classList.toggle('active', f.id === 'app-' + name); });
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.app); }); });
+  show('rollggu');
+
+  /* ---------- 내보내기 · 불러오기 ---------- */
+  var KEYS = ['r20-rollggu-preview.v1', 'uyu-maker-fields', 'uyu-maker-panel-width'];
+  var $ = function (id) { return document.getElementById(id); };
+  function msg(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  function collect() {
+    var data = {};
+    KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
+    return JSON.stringify({ app: 'uyu-rollggu-tools', version: 1, exported: new Date().toISOString(), data: data }, null, 2);
+  }
+  function stamp() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()); }
+
+  $('openData').onclick = function () { $('expMsg').textContent = ''; $('impMsg').textContent = ''; $('dataBg').classList.add('show'); };
+  $('closeData').onclick = function () { $('dataBg').classList.remove('show'); };
+  $('dataBg').addEventListener('click', function (e) { if (e.target === $('dataBg')) $('dataBg').classList.remove('show'); });
+
+  $('expFile').onclick = function () {
+    try {
+      var blob = new Blob([collect()], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = '롤꾸도구-백업-' + stamp() + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      msg('expMsg', '백업 파일을 저장했어요. 다운로드 폴더를 확인해 보세요.', true);
+    } catch (e) { msg('expMsg', '파일 저장이 막혀 있어요. ‘텍스트로 복사’를 써 주세요.', false); }
+  };
+  $('expCopy').onclick = function () {
+    var text = collect();
+    function fallback() { $('impText').value = text; $('impText').select();
+      msg('expMsg', '자동 복사가 막혀 있어서 아래 칸에 넣어 두었어요. Ctrl+C로 복사하세요.', false); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { msg('expMsg', '복사했어요. 메모장 등에 붙여넣어 보관하세요.', true); }, fallback);
+    } else fallback();
+  };
+
+  function apply(text, msgId) {
+    var obj;
+    try { obj = JSON.parse(text); } catch (e) { msg(msgId, '내용을 읽지 못했어요. 내보낸 파일이나 텍스트가 맞는지 확인해 주세요.', false); return; }
+    if (!obj || obj.app !== 'uyu-rollggu-tools' || typeof obj.data !== 'object') { msg(msgId, '이 도구에서 내보낸 백업이 아니에요.', false); return; }
+    if (!confirm('이 브라우저에 저장된 내용을 백업 내용으로 바꿀까요?')) return;
+    try {
+      KEYS.forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(obj.data, k)) localStorage.setItem(k, obj.data[k]);
+        else localStorage.removeItem(k);
+      });
+    } catch (e) { msg(msgId, '이 브라우저에서는 저장이 막혀 있어서 불러오지 못했어요.', false); return; }
+    document.querySelectorAll('.frames iframe').forEach(function (f) { f.srcdoc = f.srcdoc; });
+    msg(msgId, '불러왔어요!', true);
+    $('impText').value = '';
+  }
+  $('impFileBtn').onclick = function () { $('impFile').value = ''; $('impFile').click(); };
+  $('impFile').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader(); r.onload = function () { apply(String(r.result), 'impMsg'); }; r.readAsText(f);
+  };
+  $('impTextBtn').onclick = function () { var t = $('impText').value.trim(); if (t) apply(t, 'impMsg'); };
+})();
+</script>
+</body>
+</html>
