@@ -68,6 +68,7 @@
   main{flex:1;min-height:0;display:flex;gap:0;padding:14px 20px}
   .snips{flex:none;width:210px;margin-right:12px;display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 10px}
   .snips .edhead{padding:0 4px}
+  #snipNew{padding:3px 8px;font-size:12px}
   #sniplist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
   .snip{display:flex;align-items:center;border-radius:6px;border:1px solid transparent}
   .snip:hover{background:#f3f4f8}
@@ -189,9 +190,9 @@
 &lt;header&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 매크로 미리보기&lt;/h1&gt;&lt;/header&gt;
 &lt;main&gt;
   &lt;aside class=&quot;snips&quot;&gt;
-    &lt;div class=&quot;edhead&quot;&gt;&lt;b&gt;저장한 롤꾸&lt;/b&gt;&lt;/div&gt;
+    &lt;div class=&quot;edhead&quot;&gt;&lt;b&gt;저장한 롤꾸&lt;/b&gt;&lt;button id=&quot;snipNew&quot; title=&quot;빈 칸에서 새 매크로 시작&quot;&gt;＋ 새 매크로&lt;/button&gt;&lt;/div&gt;
     &lt;div id=&quot;sniplist&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;hint&quot;&gt;이름을 누르면 매크로 칸으로 불러와요.&lt;br&gt;⤵ 커서 위치에 끼워 넣기 · ✎ 이름 바꾸기 · × 삭제&lt;/div&gt;
+    &lt;div class=&quot;hint&quot;&gt;이름을 누르면 매크로 칸으로 불러와요.&lt;br&gt;＋ 새 매크로: 저장한 것과 상관없이 빈 칸에서 시작&lt;br&gt;⤵ 커서 위치에 끼워 넣기 · ✎ 이름 바꾸기 · × 삭제&lt;/div&gt;
   &lt;/aside&gt;
   &lt;div class=&quot;leftcol&quot;&gt;
   &lt;section class=&quot;editor&quot;&gt;
@@ -739,6 +740,10 @@ if(typeof document!==&#x27;undefined&#x27;){
   function saveAs(){const n=prompt(&#x27;저장할 이름&#x27;,&#x27;&#x27;);if(!n||!n.trim())return;
     snips.push({name:n.trim(),body:el.macro.value});active=snips.length-1;save();drawSnips();}
   $(&#x27;#snipSaveAs&#x27;).onclick=saveAs;
+  $(&#x27;#snipNew&#x27;).onclick=()=&gt;{
+    if(dirty()&amp;&amp;!confirm(&#x27;저장하지 않은 내용이 사라져요. 새 매크로를 시작할까요?&#x27;))return;
+    active=-1;el.macro.value=&#x27;&#x27;;render();drawSnips();el.macro.focus();
+  };
   $(&#x27;#snipSave&#x27;).onclick=()=&gt;{if(active&lt;0)return saveAs();snips[active].body=el.macro.value;save();drawSnips();};
   el.macro.addEventListener(&#x27;input&#x27;,()=&gt;{curname.textContent=active&gt;=0?` · ${snips[active].name}${dirty()?&#x27; (수정됨)&#x27;:&#x27;&#x27;}`:&#x27;&#x27;;});
   el.macro.addEventListener(&#x27;keydown&#x27;,e=&gt;{if((e.ctrlKey||e.metaKey)&amp;&amp;e.key.toLowerCase()===&#x27;s&#x27;){e.preventDefault();$(&#x27;#snipSave&#x27;).click();}});
