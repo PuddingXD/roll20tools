@@ -9,18 +9,18 @@
 <style>
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { display: flex; flex-direction: column; background: #faf8f8;
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: #3b2a31; }
-  .apptabs { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 12px 0; background: #f5f2f3; border-bottom: 1px solid #ece4e7; }
+  body { display: flex; flex-direction: column; background: #f5f6f7;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: #2b2f33; }
+  .apptabs { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 12px 0; background: #eef0f2; border-bottom: 1px solid #e3e5e8; }
   .apptab { border: 1px solid transparent; border-bottom: none; background: transparent; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 600;
-    color: #a3929a; border-radius: 8px 8px 0 0; cursor: pointer; margin-bottom: -1px; }
-  .apptab:hover { color: #3b2a31; }
-  .apptab.active { background: #fff; color: #ff558f; border-color: #ece4e7; }
-  .apptab[data-app="handout"].active, .apptab[data-app="intro"].active { color: #ff558f; }
-  .apptab[data-app="logbak"].active { color: #ff558f; }
+    color: #8a9098; border-radius: 8px 8px 0 0; cursor: pointer; margin-bottom: -1px; }
+  .apptab:hover { color: #2b2f33; }
+  .apptab.active { background: #fff; color: #3e5c82; border-color: #e3e5e8; }
+  .apptab[data-app="handout"].active, .apptab[data-app="intro"].active { color: #3e5c82; }
+  .apptab[data-app="logbak"].active { color: #3e5c82; }
   .spacer { flex: 1; }
-  .databtn { margin-bottom: 5px; border: 1px solid #ece4e7; background: #fff; border-radius: 6px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; color: #5a4650; }
-  .databtn:hover { border-color: #ff6fa5; color: #ff6fa5; }
+  .databtn { margin-bottom: 5px; border: 1px solid #e3e5e8; background: #fff; border-radius: 6px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; color: #454b53; }
+  .databtn:hover { border-color: #4a6a92; color: #4a6a92; }
   .frames { flex: 1; min-height: 0; position: relative; }
   .frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #fff; }
   .frames iframe.active { display: block; }
@@ -28,17 +28,17 @@
   #dataBg { position: fixed; inset: 0; background: rgba(20,22,30,.35); display: none; align-items: center; justify-content: center; z-index: 100; }
   #dataBg.show { display: flex; }
   .dlg { background: #fff; width: min(480px, 94vw); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.3); overflow: hidden; }
-  .dlg h3 { margin: 0; padding: 14px 18px; font-size: 15px; border-bottom: 1px solid #efe9eb; display: flex; align-items: center; }
-  .dlg h3 button { margin-left: auto; border: 0; background: none; font-size: 18px; cursor: pointer; color: #a3929a; }
-  .dlg section { padding: 14px 18px; border-bottom: 1px solid #efe9eb; }
-  .dlg h4 { margin: 0 0 6px; font-size: 13px; color: #ff6fa5; }
-  .dlg p { margin: 0 0 10px; font-size: 12.5px; color: #9b8b91; line-height: 1.55; }
+  .dlg h3 { margin: 0; padding: 14px 18px; font-size: 15px; border-bottom: 1px solid #e8eaed; display: flex; align-items: center; }
+  .dlg h3 button { margin-left: auto; border: 0; background: none; font-size: 18px; cursor: pointer; color: #8a9098; }
+  .dlg section { padding: 14px 18px; border-bottom: 1px solid #e8eaed; }
+  .dlg h4 { margin: 0 0 6px; font-size: 13px; color: #4a6a92; }
+  .dlg p { margin: 0 0 10px; font-size: 12.5px; color: #868c94; line-height: 1.55; }
   .dlg .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .dlg button.b { border: 1px solid #ece4e7; background: #fff; border-radius: 6px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
-  .dlg button.b:hover { border-color: #ff6fa5; color: #ff6fa5; }
-  .dlg button.p { background: #ffb7d0; border-color: #ffb7d0; color: #fff; }
+  .dlg button.b { border: 1px solid #e3e5e8; background: #fff; border-radius: 6px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .dlg button.b:hover { border-color: #4a6a92; color: #4a6a92; }
+  .dlg button.p { background: #5b7ba3; border-color: #5b7ba3; color: #fff; }
   .dlg button.p:hover { color: #fff; filter: brightness(.93); }
-  .dlg textarea { width: 100%; height: 90px; margin-top: 8px; padding: 8px; border: 1px solid #ece4e7; border-radius: 6px; font: 12px/1.4 Consolas, monospace; resize: vertical; }
+  .dlg textarea { width: 100%; height: 90px; margin-top: 8px; padding: 8px; border: 1px solid #e3e5e8; border-radius: 6px; font: 12px/1.4 Consolas, monospace; resize: vertical; }
   .dlg .msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
   .dlg .msg.ok { color: #15803d; } .dlg .msg.err { color: #b91c1c; }
 </style>
@@ -61,7 +61,7 @@
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Roll20 롤꾸 미리보기&lt;/title&gt;
 &lt;style&gt;
-  :root{--bg:#faf8f8;--panel:#fff;--line:#ece4e7;--text:#3b2a31;--muted:#9b8b91;--accent:#ffb7d0;--accent2:#ff6fa5}
+  :root{--bg:#f5f6f7;--panel:#fff;--line:#e3e5e8;--text:#2b2f33;--muted:#868c94;--accent:#5b7ba3;--accent2:#4a6a92}
   *{box-sizing:border-box}
   input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--accent)}
   html,body{height:100%;margin:0}
@@ -76,8 +76,8 @@
   #snipNew{padding:3px 8px;font-size:12px}
   #sniplist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
   .snip{display:flex;align-items:center;border-radius:6px;border:1px solid transparent}
-  .snip:hover{background:#f8f3f5}
-  .snip.active{background:#fbeff3;border-color:#ffc9dc}
+  .snip:hover{background:#f3f5f7}
+  .snip.active{background:#eef2f7;border-color:#c5d3e4}
   .snip .nm{flex:1;min-width:0;padding:6px 6px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .snip .ic{border:0;background:none;padding:3px 4px;color:var(--muted);font-size:12px;visibility:hidden}
   .snip:hover .ic,.snip.active .ic{visibility:visible}
@@ -95,9 +95,9 @@
   .mbtn{display:inline-flex;align-items:stretch;border:1px solid #b9bcc4;border-radius:5px;overflow:hidden;background:linear-gradient(#fff,#ececf0)}
   .mbtn button{border:0;border-radius:0;background:none;padding:5px 11px;font-weight:600}
   .mbtn button.ic{padding:5px 6px;color:var(--muted);font-weight:normal;border-left:1px solid #d6d8de}
-  .mbtn button:hover{background:#ffe8f0}
+  .mbtn button:hover{background:#e8eef6}
   .form{display:grid;grid-template-columns:120px 1fr auto;gap:6px;align-items:start}
-  .form input,.form textarea{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fcfbfb;font:inherit;font-size:12.5px}
+  .form input,.form textarea{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fafbfc;font:inherit;font-size:12.5px}
   .form textarea{height:58px;resize:vertical;font-family:&quot;D2Coding&quot;,Consolas,monospace}
   .form .acts{display:flex;flex-direction:column;gap:4px}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -114,9 +114,9 @@
   .edhead b{font-size:13px;color:var(--accent2);margin-right:auto}
   button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
   button:hover{border-color:var(--accent2);color:var(--accent2)}
-  textarea{flex:1;width:100%;resize:none;padding:10px;background:#fcfbfb;color:var(--text);border:1px solid var(--line);border-radius:6px;
+  textarea{flex:1;width:100%;resize:none;padding:10px;background:#fafbfc;color:var(--text);border:1px solid var(--line);border-radius:6px;
     font-family:&quot;D2Coding&quot;,&quot;JetBrains Mono&quot;,Consolas,monospace;font-size:13px;line-height:1.55}
-  textarea:focus{outline:2px solid #ffd2e1;border-color:var(--accent2)}
+  textarea:focus{outline:2px solid #cdd9e8;border-color:var(--accent2)}
   .gutter{flex:none;width:16px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;touch-action:none}
   .gutter::after{content:&quot;&quot;;width:4px;height:44px;border-radius:2px;background:#c9ccd3;transition:background .15s}
   .gutter:hover::after,.gutter.drag::after{background:var(--accent2)}
@@ -191,22 +191,22 @@
   #toast.show{opacity:1}
 &lt;/style&gt;
 &lt;style id=&quot;tune&quot;&gt;
-  header h1 span{color:#ff558f}
-  button{border-color:#ffd3e2;color:#ff6fa5;border-radius:999px}
-  button:hover:not(:disabled){border-color:#ff8fb6;color:#ff558f;background:#fff7fa}
-  button.primary{background:#ffb7d0;border-color:#ffb7d0;color:#fff;font-weight:700}
-  button.primary:hover:not(:disabled){background:#ffa3c4;border-color:#ffa3c4;color:#fff;filter:none}
-  input[type=checkbox],input[type=radio],input[type=range]{accent-color:#ff8fb6}
-  input:focus,select:focus,textarea:focus{outline-color:#ffd6e5;border-color:#ff8fb6}
+  header h1 span{color:#3e5c82}
+  button{border-color:#dfe2e6;color:#3d4450;border-radius:6px}
+  button:hover:not(:disabled){border-color:#5b7ba3;color:#3e5c82;background:#f3f6fa}
+  button.primary{background:#5b7ba3;border-color:#5b7ba3;color:#fff;font-weight:700}
+  button.primary:hover:not(:disabled){background:#4e6c93;border-color:#4e6c93;color:#fff;filter:none}
+  input[type=checkbox],input[type=radio],input[type=range]{accent-color:#5b7ba3}
+  input:focus,select:focus,textarea:focus{outline-color:#cdd9e8;border-color:#5b7ba3}
   .mbtn button,.mbtn button:hover:not(:disabled){color:var(--text);border-radius:0;background:none}
   .mbtn button.ic{color:var(--muted)}
-  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #ffc7db;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
-  input[type=checkbox]:hover{border-color:#ff8fb6}
-  input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
-  input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #d3d7dc;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
+  input[type=checkbox]:hover{border-color:#5b7ba3}
+  input[type=checkbox]:checked{background-color:#5b7ba3;border-color:#5b7ba3;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
+  input[type=checkbox]:focus-visible{outline:2px solid #cdd9e8;outline-offset:1px}
   input[type=checkbox]:disabled{opacity:.5;cursor:default}
   .pickgrid .pk{border-radius:8px}
-  .pickgrid .pk:hover{border-color:#ff8fb6}
+  .pickgrid .pk:hover{border-color:#5b7ba3}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -804,6 +804,7 @@ if(typeof document!==&#x27;undefined&#x27;){
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
     &lt;title&gt;핸드아웃&lt;/title&gt;
     &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js&quot;&gt;&lt;/script&gt;
+    &lt;style&gt;@font-face { font-family: &#x27;Paperozi&#x27;; src: url(&#x27;https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2&#x27;) format(&#x27;woff2&#x27;); font-weight: 900; font-display: swap; }&lt;/style&gt;
     &lt;link rel=&quot;stylesheet&quot; as=&quot;style&quot; crossorigin href=&quot;https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css&quot; /&gt;
     &lt;style&gt;
         /* 테마 변수 */
@@ -947,13 +948,13 @@ if(typeof document!==&#x27;undefined&#x27;){
     &lt;/style&gt;
 
 &lt;style id=&quot;tone&quot;&gt;
-  body.light-theme{--bg-main:#faf8f8;--bg-panel:transparent;--bg-preview:#f4f1f2;--bg-input:#fff;--bg-field:#fcfbfb;--bg-disabled:#f3eff1;--bg-btn-clear:#fff;
-    --border-color:#ece4e7;--border-input:#ece4e7;--text-main:#3b2a31;--text-title:#3b2a31;--text-label:#9b8b91;--text-sub:#9b8b91;
-    --primary:#ff3d7f;--primary-hover:#c93a6c;--primary-glow:rgba(79,70,229,.18);--shadow-sm:none;--scrollbar-track:transparent;--scrollbar-thumb:#ddd3d7}
+  body.light-theme{--bg-main:#f5f6f7;--bg-panel:transparent;--bg-preview:#eef0f2;--bg-input:#fff;--bg-field:#fafbfc;--bg-disabled:#eef0f2;--bg-btn-clear:#fff;
+    --border-color:#e3e5e8;--border-input:#e3e5e8;--text-main:#2b2f33;--text-title:#2b2f33;--text-label:#868c94;--text-sub:#868c94;
+    --primary:#ff3d7f;--primary-hover:#c93a6c;--primary-glow:rgba(79,70,229,.18);--shadow-sm:none;--scrollbar-track:transparent;--scrollbar-thumb:#d3d7dc}
   *{font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif}
   body{flex-direction:column;font-size:14px}
-  .appbar{flex:none;background:#fff;padding:10px 16px;border-bottom:1px solid #ece4e7;display:flex;align-items:center;gap:8px;min-height:56px}
-  .appbar h1{margin:0 10px 0 0;font-size:17px;letter-spacing:-.2px;color:#3b2a31}
+  .appbar{flex:none;background:#fff;padding:10px 16px;border-bottom:1px solid #e3e5e8;display:flex;align-items:center;gap:8px;min-height:56px}
+  .appbar h1{margin:0 10px 0 0;font-size:17px;letter-spacing:-.2px;color:#2b2f33}
   .appbar h1 span{color:#ff3d7f}
   .appbar .sp{flex:1}
   .appbar .action-btn{flex:none!important}
@@ -961,66 +962,66 @@ if(typeof document!==&#x27;undefined&#x27;){
   .control-panel{width:340px;padding:0 4px 0 0;border:0;background:transparent;gap:10px;box-shadow:none}
   .header-wrap,.tabs,.control-panel &gt; div[style*=&quot;height: 20px&quot;]{display:none!important}
   .tab-content{gap:10px;animation:none}
-  .input-group{background:#fff!important;border:1px solid #ece4e7!important;border-radius:10px;padding:11px 12px!important;gap:6px;box-shadow:none}
+  .input-group{background:#fff!important;border:1px solid #e3e5e8!important;border-radius:10px;padding:11px 12px!important;gap:6px;box-shadow:none}
   .input-group &gt; label:first-child{font-size:12.5px;color:#f06c9b;font-weight:700;margin-bottom:2px}
   label{font-size:12.5px;font-weight:600}
   .sub-label{font-size:12px}
   .section-desc{font-size:11.5px;margin-bottom:4px}
-  input[type=&quot;text&quot;],input[type=&quot;number&quot;],textarea,select{padding:5px 8px;font-size:12.5px;border-radius:6px;background:#fcfbfb;border:1px solid #ece4e7}
-  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#f06c9b;box-shadow:0 0 0 2px #ffd2e1}
+  input[type=&quot;text&quot;],input[type=&quot;number&quot;],textarea,select{padding:5px 8px;font-size:12.5px;border-radius:6px;background:#fafbfc;border:1px solid #e3e5e8}
+  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#f06c9b;box-shadow:0 0 0 2px #cdd9e8}
   input[type=&quot;file&quot;]{font-size:12px}
-  input[type=&quot;file&quot;]::file-selector-button{background:#fff;border:1px solid #ece4e7;color:#3b2a31;padding:4px 10px;border-radius:6px;font-size:12px;margin-right:8px}
+  input[type=&quot;file&quot;]::file-selector-button{background:#fff;border:1px solid #e3e5e8;color:#2b2f33;padding:4px 10px;border-radius:6px;font-size:12px;margin-right:8px}
   input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#f06c9b;color:#f06c9b;background:#fff}
-  .btn-clear{width:30px;height:30px;background:#fff;color:#9b8b91;border:1px solid #ece4e7;font-size:12px}
+  .btn-clear{width:30px;height:30px;background:#fff;color:#868c94;border:1px solid #e3e5e8;font-size:12px}
   .btn-clear:hover{background:#fff;color:#c0392b;border-color:#ecc4bf}
   .checkbox-group{background:transparent;border:0;padding:2px 0;margin-top:2px}
   .checkbox-group span{font-size:12.5px}
-  .font-chk-box{background:#fbf9fa;border:1px solid #ece4e7;padding:8px 10px;gap:10px}
+  .font-chk-box{background:#fafbfc;border:1px solid #e3e5e8;padding:8px 10px;gap:10px}
   .font-chk-box label{font-size:12.5px}
-  .color-field{background:#fcfbfb;border:1px solid #ece4e7;padding:5px 10px}
-  .sub-tabs{border-bottom:1px solid #ece4e7;margin-bottom:6px}
+  .color-field{background:#fafbfc;border:1px solid #e3e5e8;padding:5px 10px}
+  .sub-tabs{border-bottom:1px solid #e3e5e8;margin-bottom:6px}
   .sub-tab-btn{padding:7px;font-size:12.5px}
   .sub-tab-btn.active{color:#f06c9b;border-bottom-color:#f06c9b}
-  input[type=&quot;range&quot;]::-webkit-slider-runnable-track{height:4px;background:#ece4e7;border:0}
+  input[type=&quot;range&quot;]::-webkit-slider-runnable-track{height:4px;background:#e3e5e8;border:0}
   input[type=&quot;range&quot;]::-webkit-slider-thumb{height:14px;width:14px;margin-top:-5px;background:#ff3d7f;box-shadow:none}
   input[type=&quot;checkbox&quot;]{accent-color:#ff3d7f}
   .btn-group{gap:6px;margin-top:6px}
-  button.action-btn{padding:7px 10px;border-radius:6px;font-weight:600;font-size:12.5px;background:#fff;color:#3b2a31;border:1px solid #ece4e7;box-shadow:none;white-space:nowrap}
+  button.action-btn{padding:7px 10px;border-radius:6px;font-weight:600;font-size:12.5px;background:#fff;color:#2b2f33;border:1px solid #e3e5e8;box-shadow:none;white-space:nowrap}
   button.action-btn:hover{background:#fff;color:#f06c9b;border-color:#f06c9b}
   button.action-btn:active{transform:none}
   button.action-btn.btn-primary{background:#ff3d7f;border-color:#ff3d7f;color:#fff}
   button.action-btn.btn-primary:hover{background:#ff3d7f;color:#fff;filter:brightness(.93)}
-  .preview-panel{border:1px solid #ece4e7;border-radius:10px;background-color:#f4f1f2;background-image:radial-gradient(#e6dde0 1px,transparent 1px);padding:28px}
+  .preview-panel{border:1px solid #e3e5e8;border-radius:10px;background-color:#eef0f2;background-image:radial-gradient(#dfe2e6 1px,transparent 1px);padding:28px}
   .intro-preview-card{background:transparent;border:0;border-radius:0;padding:0;gap:6px}
   .toast{background:#333;border-radius:6px;font-size:13px;font-weight:500;padding:8px 14px;box-shadow:none;bottom:22px}
   .toast.error{background:#c0392b}
   .panel-resizer{margin-left:-10px;margin-right:-10px}
-  .atelier-link{position:fixed;right:28px;bottom:26px;z-index:1000;display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:#fff;color:#ff3d7f;border:1px solid #f1c3d3;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.10);transition:transform .15s,background .15s}
+  .atelier-link{position:fixed;right:28px;bottom:26px;z-index:1000;display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:#fff;color:#ff3d7f;border:1px solid #d3d7dc;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.10);transition:transform .15s,background .15s}
   .atelier-link:hover{background:#ff3d7f;color:#fff;border-color:#ff3d7f;transform:translateY(-2px)}
 
-  .appbar h1 span{color:#ff558f}
+  .appbar h1 span{color:#3e5c82}
   .preview-panel{background-image:none!important}
-  .input-group &gt; label:first-child{color:#ff6fa5}
-  button.action-btn{border-radius:999px;color:#ff6fa5;border-color:#ffd3e2}
-  button.action-btn:hover{color:#ff558f;border-color:#ff8fb6;background:#fff7fa}
-  button.action-btn.btn-primary{background:#ffb7d0;border-color:#ffb7d0;color:#fff;font-weight:700}
-  button.action-btn.btn-primary:hover{background:#ffa3c4;border-color:#ffa3c4;color:#fff;filter:none}
-  .btn-clear{border-radius:999px;border-color:#ffd3e2;color:#ff8fb6}
-  input[type=&quot;file&quot;]::file-selector-button{border-radius:999px;border-color:#ffd3e2;color:#ff6fa5}
-  input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#ff8fb6;color:#ff558f}
-  .sub-tab-btn.active{color:#ff558f;border-bottom-color:#ff8fb6}
-  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#ff8fb6;box-shadow:0 0 0 2px #ffe0ea}
-  input[type=&quot;range&quot;]::-webkit-slider-thumb{background:#ff8fb6}
-  input[type=&quot;checkbox&quot;]{accent-color:#ff8fb6}
-  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #ffc7db;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
-  input[type=checkbox]:hover{border-color:#ff8fb6}
-  input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
-  input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
+  .input-group &gt; label:first-child{color:#4a6a92}
+  button.action-btn{border-radius:6px;color:#3d4450;border-color:#dfe2e6}
+  button.action-btn:hover{color:#3e5c82;border-color:#5b7ba3;background:#f3f6fa}
+  button.action-btn.btn-primary{background:#5b7ba3;border-color:#5b7ba3;color:#fff;font-weight:700}
+  button.action-btn.btn-primary:hover{background:#4e6c93;border-color:#4e6c93;color:#fff;filter:none}
+  .btn-clear{border-radius:6px;border-color:#dfe2e6;color:#5b7ba3}
+  input[type=&quot;file&quot;]::file-selector-button{border-radius:6px;border-color:#dfe2e6;color:#3d4450}
+  input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#5b7ba3;color:#3e5c82}
+  .sub-tab-btn.active{color:#3e5c82;border-bottom-color:#5b7ba3}
+  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#5b7ba3;box-shadow:0 0 0 2px #dde6f1}
+  input[type=&quot;range&quot;]::-webkit-slider-thumb{background:#5b7ba3}
+  input[type=&quot;checkbox&quot;]{accent-color:#5b7ba3}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #d3d7dc;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
+  input[type=checkbox]:hover{border-color:#5b7ba3}
+  input[type=checkbox]:checked{background-color:#5b7ba3;border-color:#5b7ba3;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
+  input[type=checkbox]:focus-visible{outline:2px solid #cdd9e8;outline-offset:1px}
   input[type=checkbox]:disabled{opacity:.5;cursor:default}
-  button.action-btn.btn-reset{color:#c0392b;border-color:#ecc4bf}
-  button.action-btn.btn-reset:hover{background:#c0392b;border-color:#c0392b;color:#fff}
-  .atelier-link{color:#ff6fa5;border-color:#ffc7db}
-  .atelier-link:hover{background:#ffb7d0;border-color:#ffb7d0;color:#fff}
+  button.action-btn.btn-reset{color:#4a6a92;border-color:#c5d3e4;background:#fff}
+  button.action-btn.btn-reset:hover{background:#eef2f7;border-color:#5b7ba3;color:#3e5c82}
+  .atelier-link{color:#4a6a92;border-color:#d3d7dc}
+  .atelier-link:hover{background:#5b7ba3;border-color:#5b7ba3;color:#fff}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body class=&quot;light-theme&quot;&gt;
@@ -1046,12 +1047,12 @@ if(typeof document!==&#x27;undefined&#x27;){
                     &lt;label&gt;테마/폰트 색상 설정&lt;/label&gt;
                     &lt;div class=&quot;color-pickers&quot;&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
-                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#FDFAF9&quot; title=&quot;배경색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#FDFAF9&lt;/span&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#F4F6F9&quot; title=&quot;배경색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#F4F6F9&lt;/span&gt;
                         &lt;/div&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
-                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#FF73A8&quot; title=&quot;글자색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#FF73A8&lt;/span&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#4A6A92&quot; title=&quot;글자색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#4A6A92&lt;/span&gt;
                         &lt;/div&gt;
                     &lt;/div&gt;
                 &lt;/div&gt;
@@ -1089,9 +1090,9 @@ if(typeof document!==&#x27;undefined&#x27;){
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;서식 선택 및 내용 작성&lt;/label&gt;
                     &lt;div class=&quot;sub-tabs&quot;&gt;
+                        &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-ritual-panel&quot;&gt;의식&lt;/button&gt;
                         &lt;button class=&quot;sub-tab-btn active&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-basic-panel&quot;&gt;기본&lt;/button&gt;
                         &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-enemy-panel&quot;&gt;에너미&lt;/button&gt;
-                        &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-ritual-panel&quot;&gt;의식&lt;/button&gt;
                     &lt;/div&gt;
 
                     &lt;div id=&quot;sub-basic-panel&quot; class=&quot;sub-content active&quot;&gt;
@@ -1474,7 +1475,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     document.getElementById(&#x27;dynamic-font-style&#x27;).innerHTML = document.getElementById(&#x27;hFontCss&#x27;).value;
 
                     const userFont = document.getElementById(&#x27;hFontFamily&#x27;).value.trim().replace(/&quot;/g, &quot;&#x27;&quot;);
-                    const titleBaseFont = `&#x27;Georgia&#x27;, serif`;
+                    const titleBaseFont = `&#x27;Paperozi&#x27;, &#x27;Noto Sans CJK KR&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Malgun Gothic&#x27;, sans-serif`;
                     const baseFont = `&#x27;Pretendard&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Apple SD Gothic Neo&#x27;, sans-serif`;
 
                     const fontMain = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkMain&#x27;).checked) ? `${userFont}, ${titleBaseFont}` : titleBaseFont;
@@ -1498,7 +1499,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         const align = document.getElementById(&#x27;hTextAlign&#x27;).value || &#x27;center&#x27;;
                         contentHTML = `
                             &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 32px; font-style: italic; font-weight: bold; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;hMainTitle&#x27;).value}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 32px; font-weight: 900; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;hMainTitle&#x27;).value}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
                                 &lt;span style=&quot;font-family: ${fontSub}; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: ${fg};&quot;&gt;${document.getElementById(&#x27;hSubTitle&#x27;).value}&lt;/span&gt;
@@ -1515,7 +1516,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         const eAlign = document.getElementById(&#x27;eTextAlign&#x27;).value || &#x27;center&#x27;;
                         contentHTML = `
                             &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 28px; font-weight: bold; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;eName&#x27;).value}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 28px; font-weight: 900; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;eName&#x27;).value}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
                                     &lt;span style=&quot;font-family: ${fontDesc}; font-size: 13px; opacity: 0.85; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eSub&#x27;).value)}&lt;/span&gt;
@@ -1588,8 +1589,8 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 
                         contentHTML = `
                             &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 10px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 22px; font-weight: bold; color: ${fg};&quot;&gt;
-                                    【의식 시트 : ${document.getElementById(&#x27;rTitle&#x27;).value}】
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 22px; font-weight: 900; color: ${fg};&quot;&gt;
+                                    【${document.getElementById(&#x27;rTitle&#x27;).value}】
                                 &lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
@@ -1826,6 +1827,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
     &lt;title&gt;인트로&lt;/title&gt;
     &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js&quot;&gt;&lt;/script&gt;
+    &lt;style&gt;@font-face { font-family: &#x27;Paperozi&#x27;; src: url(&#x27;https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2&#x27;) format(&#x27;woff2&#x27;); font-weight: 900; font-display: swap; }&lt;/style&gt;
     &lt;link rel=&quot;stylesheet&quot; as=&quot;style&quot; crossorigin href=&quot;https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css&quot; /&gt;
     &lt;style&gt;
         /* 테마 변수 */
@@ -1969,13 +1971,13 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
     &lt;/style&gt;
 
 &lt;style id=&quot;tone&quot;&gt;
-  body.light-theme{--bg-main:#faf8f8;--bg-panel:transparent;--bg-preview:#f4f1f2;--bg-input:#fff;--bg-field:#fcfbfb;--bg-disabled:#f3eff1;--bg-btn-clear:#fff;
-    --border-color:#ece4e7;--border-input:#ece4e7;--text-main:#3b2a31;--text-title:#3b2a31;--text-label:#9b8b91;--text-sub:#9b8b91;
-    --primary:#ff3d7f;--primary-hover:#c93a6c;--primary-glow:rgba(79,70,229,.18);--shadow-sm:none;--scrollbar-track:transparent;--scrollbar-thumb:#ddd3d7}
+  body.light-theme{--bg-main:#f5f6f7;--bg-panel:transparent;--bg-preview:#eef0f2;--bg-input:#fff;--bg-field:#fafbfc;--bg-disabled:#eef0f2;--bg-btn-clear:#fff;
+    --border-color:#e3e5e8;--border-input:#e3e5e8;--text-main:#2b2f33;--text-title:#2b2f33;--text-label:#868c94;--text-sub:#868c94;
+    --primary:#ff3d7f;--primary-hover:#c93a6c;--primary-glow:rgba(79,70,229,.18);--shadow-sm:none;--scrollbar-track:transparent;--scrollbar-thumb:#d3d7dc}
   *{font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif}
   body{flex-direction:column;font-size:14px}
-  .appbar{flex:none;background:#fff;padding:10px 16px;border-bottom:1px solid #ece4e7;display:flex;align-items:center;gap:8px;min-height:56px}
-  .appbar h1{margin:0 10px 0 0;font-size:17px;letter-spacing:-.2px;color:#3b2a31}
+  .appbar{flex:none;background:#fff;padding:10px 16px;border-bottom:1px solid #e3e5e8;display:flex;align-items:center;gap:8px;min-height:56px}
+  .appbar h1{margin:0 10px 0 0;font-size:17px;letter-spacing:-.2px;color:#2b2f33}
   .appbar h1 span{color:#ff3d7f}
   .appbar .sp{flex:1}
   .appbar .action-btn{flex:none!important}
@@ -1983,66 +1985,66 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .control-panel{width:340px;padding:0 4px 0 0;border:0;background:transparent;gap:10px;box-shadow:none}
   .header-wrap,.tabs,.control-panel &gt; div[style*=&quot;height: 20px&quot;]{display:none!important}
   .tab-content{gap:10px;animation:none}
-  .input-group{background:#fff!important;border:1px solid #ece4e7!important;border-radius:10px;padding:11px 12px!important;gap:6px;box-shadow:none}
+  .input-group{background:#fff!important;border:1px solid #e3e5e8!important;border-radius:10px;padding:11px 12px!important;gap:6px;box-shadow:none}
   .input-group &gt; label:first-child{font-size:12.5px;color:#f06c9b;font-weight:700;margin-bottom:2px}
   label{font-size:12.5px;font-weight:600}
   .sub-label{font-size:12px}
   .section-desc{font-size:11.5px;margin-bottom:4px}
-  input[type=&quot;text&quot;],input[type=&quot;number&quot;],textarea,select{padding:5px 8px;font-size:12.5px;border-radius:6px;background:#fcfbfb;border:1px solid #ece4e7}
-  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#f06c9b;box-shadow:0 0 0 2px #ffd2e1}
+  input[type=&quot;text&quot;],input[type=&quot;number&quot;],textarea,select{padding:5px 8px;font-size:12.5px;border-radius:6px;background:#fafbfc;border:1px solid #e3e5e8}
+  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#f06c9b;box-shadow:0 0 0 2px #cdd9e8}
   input[type=&quot;file&quot;]{font-size:12px}
-  input[type=&quot;file&quot;]::file-selector-button{background:#fff;border:1px solid #ece4e7;color:#3b2a31;padding:4px 10px;border-radius:6px;font-size:12px;margin-right:8px}
+  input[type=&quot;file&quot;]::file-selector-button{background:#fff;border:1px solid #e3e5e8;color:#2b2f33;padding:4px 10px;border-radius:6px;font-size:12px;margin-right:8px}
   input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#f06c9b;color:#f06c9b;background:#fff}
-  .btn-clear{width:30px;height:30px;background:#fff;color:#9b8b91;border:1px solid #ece4e7;font-size:12px}
+  .btn-clear{width:30px;height:30px;background:#fff;color:#868c94;border:1px solid #e3e5e8;font-size:12px}
   .btn-clear:hover{background:#fff;color:#c0392b;border-color:#ecc4bf}
   .checkbox-group{background:transparent;border:0;padding:2px 0;margin-top:2px}
   .checkbox-group span{font-size:12.5px}
-  .font-chk-box{background:#fbf9fa;border:1px solid #ece4e7;padding:8px 10px;gap:10px}
+  .font-chk-box{background:#fafbfc;border:1px solid #e3e5e8;padding:8px 10px;gap:10px}
   .font-chk-box label{font-size:12.5px}
-  .color-field{background:#fcfbfb;border:1px solid #ece4e7;padding:5px 10px}
-  .sub-tabs{border-bottom:1px solid #ece4e7;margin-bottom:6px}
+  .color-field{background:#fafbfc;border:1px solid #e3e5e8;padding:5px 10px}
+  .sub-tabs{border-bottom:1px solid #e3e5e8;margin-bottom:6px}
   .sub-tab-btn{padding:7px;font-size:12.5px}
   .sub-tab-btn.active{color:#f06c9b;border-bottom-color:#f06c9b}
-  input[type=&quot;range&quot;]::-webkit-slider-runnable-track{height:4px;background:#ece4e7;border:0}
+  input[type=&quot;range&quot;]::-webkit-slider-runnable-track{height:4px;background:#e3e5e8;border:0}
   input[type=&quot;range&quot;]::-webkit-slider-thumb{height:14px;width:14px;margin-top:-5px;background:#ff3d7f;box-shadow:none}
   input[type=&quot;checkbox&quot;]{accent-color:#ff3d7f}
   .btn-group{gap:6px;margin-top:6px}
-  button.action-btn{padding:7px 10px;border-radius:6px;font-weight:600;font-size:12.5px;background:#fff;color:#3b2a31;border:1px solid #ece4e7;box-shadow:none;white-space:nowrap}
+  button.action-btn{padding:7px 10px;border-radius:6px;font-weight:600;font-size:12.5px;background:#fff;color:#2b2f33;border:1px solid #e3e5e8;box-shadow:none;white-space:nowrap}
   button.action-btn:hover{background:#fff;color:#f06c9b;border-color:#f06c9b}
   button.action-btn:active{transform:none}
   button.action-btn.btn-primary{background:#ff3d7f;border-color:#ff3d7f;color:#fff}
   button.action-btn.btn-primary:hover{background:#ff3d7f;color:#fff;filter:brightness(.93)}
-  .preview-panel{border:1px solid #ece4e7;border-radius:10px;background-color:#f4f1f2;background-image:radial-gradient(#e6dde0 1px,transparent 1px);padding:28px}
+  .preview-panel{border:1px solid #e3e5e8;border-radius:10px;background-color:#eef0f2;background-image:radial-gradient(#dfe2e6 1px,transparent 1px);padding:28px}
   .intro-preview-card{background:transparent;border:0;border-radius:0;padding:0;gap:6px}
   .toast{background:#333;border-radius:6px;font-size:13px;font-weight:500;padding:8px 14px;box-shadow:none;bottom:22px}
   .toast.error{background:#c0392b}
   .panel-resizer{margin-left:-10px;margin-right:-10px}
-  .atelier-link{position:fixed;right:28px;bottom:26px;z-index:1000;display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:#fff;color:#ff3d7f;border:1px solid #f1c3d3;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.10);transition:transform .15s,background .15s}
+  .atelier-link{position:fixed;right:28px;bottom:26px;z-index:1000;display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:#fff;color:#ff3d7f;border:1px solid #d3d7dc;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.10);transition:transform .15s,background .15s}
   .atelier-link:hover{background:#ff3d7f;color:#fff;border-color:#ff3d7f;transform:translateY(-2px)}
 
-  .appbar h1 span{color:#ff558f}
+  .appbar h1 span{color:#3e5c82}
   .preview-panel{background-image:none!important}
-  .input-group &gt; label:first-child{color:#ff6fa5}
-  button.action-btn{border-radius:999px;color:#ff6fa5;border-color:#ffd3e2}
-  button.action-btn:hover{color:#ff558f;border-color:#ff8fb6;background:#fff7fa}
-  button.action-btn.btn-primary{background:#ffb7d0;border-color:#ffb7d0;color:#fff;font-weight:700}
-  button.action-btn.btn-primary:hover{background:#ffa3c4;border-color:#ffa3c4;color:#fff;filter:none}
-  .btn-clear{border-radius:999px;border-color:#ffd3e2;color:#ff8fb6}
-  input[type=&quot;file&quot;]::file-selector-button{border-radius:999px;border-color:#ffd3e2;color:#ff6fa5}
-  input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#ff8fb6;color:#ff558f}
-  .sub-tab-btn.active{color:#ff558f;border-bottom-color:#ff8fb6}
-  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#ff8fb6;box-shadow:0 0 0 2px #ffe0ea}
-  input[type=&quot;range&quot;]::-webkit-slider-thumb{background:#ff8fb6}
-  input[type=&quot;checkbox&quot;]{accent-color:#ff8fb6}
-  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #ffc7db;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
-  input[type=checkbox]:hover{border-color:#ff8fb6}
-  input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
-  input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
+  .input-group &gt; label:first-child{color:#4a6a92}
+  button.action-btn{border-radius:6px;color:#3d4450;border-color:#dfe2e6}
+  button.action-btn:hover{color:#3e5c82;border-color:#5b7ba3;background:#f3f6fa}
+  button.action-btn.btn-primary{background:#5b7ba3;border-color:#5b7ba3;color:#fff;font-weight:700}
+  button.action-btn.btn-primary:hover{background:#4e6c93;border-color:#4e6c93;color:#fff;filter:none}
+  .btn-clear{border-radius:6px;border-color:#dfe2e6;color:#5b7ba3}
+  input[type=&quot;file&quot;]::file-selector-button{border-radius:6px;border-color:#dfe2e6;color:#3d4450}
+  input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#5b7ba3;color:#3e5c82}
+  .sub-tab-btn.active{color:#3e5c82;border-bottom-color:#5b7ba3}
+  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#5b7ba3;box-shadow:0 0 0 2px #dde6f1}
+  input[type=&quot;range&quot;]::-webkit-slider-thumb{background:#5b7ba3}
+  input[type=&quot;checkbox&quot;]{accent-color:#5b7ba3}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #d3d7dc;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
+  input[type=checkbox]:hover{border-color:#5b7ba3}
+  input[type=checkbox]:checked{background-color:#5b7ba3;border-color:#5b7ba3;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
+  input[type=checkbox]:focus-visible{outline:2px solid #cdd9e8;outline-offset:1px}
   input[type=checkbox]:disabled{opacity:.5;cursor:default}
-  button.action-btn.btn-reset{color:#c0392b;border-color:#ecc4bf}
-  button.action-btn.btn-reset:hover{background:#c0392b;border-color:#c0392b;color:#fff}
-  .atelier-link{color:#ff6fa5;border-color:#ffc7db}
-  .atelier-link:hover{background:#ffb7d0;border-color:#ffb7d0;color:#fff}
+  button.action-btn.btn-reset{color:#4a6a92;border-color:#c5d3e4;background:#fff}
+  button.action-btn.btn-reset:hover{background:#eef2f7;border-color:#5b7ba3;color:#3e5c82}
+  .atelier-link{color:#4a6a92;border-color:#d3d7dc}
+  .atelier-link:hover{background:#5b7ba3;border-color:#5b7ba3;color:#fff}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body class=&quot;light-theme&quot;&gt;
@@ -2066,12 +2068,12 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     &lt;label&gt;테마/폰트 색상 설정&lt;/label&gt;
                     &lt;div class=&quot;color-pickers&quot;&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
-                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#FDFAF9&quot; title=&quot;배경색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#FDFAF9&lt;/span&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#F4F6F9&quot; title=&quot;배경색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#F4F6F9&lt;/span&gt;
                         &lt;/div&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
-                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#FF73A8&quot; title=&quot;글자색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#FF73A8&lt;/span&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#4A6A92&quot; title=&quot;글자색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#4A6A92&lt;/span&gt;
                         &lt;/div&gt;
                     &lt;/div&gt;
                 &lt;/div&gt;
@@ -2109,9 +2111,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;서식 선택 및 내용 작성&lt;/label&gt;
                     &lt;div class=&quot;sub-tabs&quot;&gt;
+                        &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-ritual-panel&quot;&gt;의식&lt;/button&gt;
                         &lt;button class=&quot;sub-tab-btn active&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-basic-panel&quot;&gt;기본&lt;/button&gt;
                         &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-enemy-panel&quot;&gt;에너미&lt;/button&gt;
-                        &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-ritual-panel&quot;&gt;의식&lt;/button&gt;
                     &lt;/div&gt;
 
                     &lt;div id=&quot;sub-basic-panel&quot; class=&quot;sub-content active&quot;&gt;
@@ -2500,7 +2502,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     document.getElementById(&#x27;dynamic-font-style&#x27;).innerHTML = document.getElementById(&#x27;hFontCss&#x27;).value;
 
                     const userFont = document.getElementById(&#x27;hFontFamily&#x27;).value.trim().replace(/&quot;/g, &quot;&#x27;&quot;);
-                    const titleBaseFont = `&#x27;Georgia&#x27;, serif`;
+                    const titleBaseFont = `&#x27;Paperozi&#x27;, &#x27;Noto Sans CJK KR&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Malgun Gothic&#x27;, sans-serif`;
                     const baseFont = `&#x27;Pretendard&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Apple SD Gothic Neo&#x27;, sans-serif`;
 
                     const fontMain = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkMain&#x27;).checked) ? `${userFont}, ${titleBaseFont}` : titleBaseFont;
@@ -2524,7 +2526,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         const align = document.getElementById(&#x27;hTextAlign&#x27;).value || &#x27;center&#x27;;
                         contentHTML = `
                             &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 32px; font-style: italic; font-weight: bold; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;hMainTitle&#x27;).value}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 32px; font-weight: 900; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;hMainTitle&#x27;).value}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
                                 &lt;span style=&quot;font-family: ${fontSub}; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: ${fg};&quot;&gt;${document.getElementById(&#x27;hSubTitle&#x27;).value}&lt;/span&gt;
@@ -2541,7 +2543,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         const eAlign = document.getElementById(&#x27;eTextAlign&#x27;).value || &#x27;center&#x27;;
                         contentHTML = `
                             &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 28px; font-weight: bold; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;eName&#x27;).value}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 28px; font-weight: 900; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;eName&#x27;).value}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
                                     &lt;span style=&quot;font-family: ${fontDesc}; font-size: 13px; opacity: 0.85; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eSub&#x27;).value)}&lt;/span&gt;
@@ -2614,8 +2616,8 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 
                         contentHTML = `
                             &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 10px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 22px; font-weight: bold; color: ${fg};&quot;&gt;
-                                    【의식 시트 : ${document.getElementById(&#x27;rTitle&#x27;).value}】
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 22px; font-weight: 900; color: ${fg};&quot;&gt;
+                                    【${document.getElementById(&#x27;rTitle&#x27;).value}】
                                 &lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
@@ -2853,7 +2855,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Roll20 로그 백업&lt;/title&gt;
 &lt;style&gt;
-  :root{--bg:#faf8f8;--panel:#fff;--line:#ece4e7;--text:#3b2a31;--muted:#9b8b91;--accent:#ffb7d0;--accent2:#ff6fa5;--danger:#c0392b}
+  :root{--bg:#f5f6f7;--panel:#fff;--line:#e3e5e8;--text:#2b2f33;--muted:#868c94;--accent:#5b7ba3;--accent2:#4a6a92;--danger:#c0392b}
   *{box-sizing:border-box}
   input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--accent)}
   html,body{height:100%;margin:0}
@@ -2871,8 +2873,8 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   button.primary:hover:not(:disabled){color:#fff;filter:brightness(.93)}
   button.danger{color:var(--danger);border-color:#ecc4bf}
   button.danger:hover:not(:disabled){background:var(--danger);color:#fff;border-color:var(--danger)}
-  input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fcfbfb;color:var(--text)}
-  input:focus,select:focus,textarea:focus{outline:2px solid #ffd2e1;border-color:var(--accent2)}
+  input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fafbfc;color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #cdd9e8;border-color:var(--accent2)}
   main{flex:1;min-height:0;display:flex;gap:12px;padding:12px 16px}
   aside{flex:none;width:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
@@ -2885,7 +2887,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   #paste{width:100%;height:64px;resize:none;font-size:12px}
   .chk{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;cursor:pointer}
   .chk input{margin-top:2px}
-  .spk{max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fbf9fa}
+  .spk{max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fafbfc}
   .spk label{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:2px 0;cursor:pointer}
   .spk label span.c{margin-left:auto;color:var(--muted);font-size:11.5px}
   .modal.wide{width:min(760px,94vw);max-height:88vh;display:flex;flex-direction:column}
@@ -2894,16 +2896,16 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .sheetrow .nm{flex:1;cursor:pointer;display:flex;gap:6px;align-items:center}
   .sheetrow .slotbtn{padding:2px 7px;font-size:11.5px}
   .imgs{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-  .imgrow{display:grid;grid-template-columns:48px 1fr;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:5px;background:#fbf9fa}
+  .imgrow{display:grid;grid-template-columns:48px 1fr;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:5px;background:#fafbfc}
   .imgrow .th{width:48px;height:48px;border-radius:4px;background:#e9eaee center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:14px;color:#b33}
   .imgrow .u{font-size:11px;color:var(--muted);word-break:break-all;line-height:1.35}
   .imgrow .u b{color:var(--text);font-weight:600}
   .imgrow .ed{grid-column:1/-1;display:flex;gap:4px}
   .imgrow .ed input{flex:1;min-width:0}
   .stage{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .stagebar{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#fbf9fa}
+  .stagebar{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#fafbfc}
   .stagebar .count{color:var(--muted);font-size:12px;margin-right:auto}
-  #view{flex:1;min-height:0;overflow-y:auto;background:#f4f1f2;padding:14px}
+  #view{flex:1;min-height:0;overflow-y:auto;background:#eef0f2;padding:14px}
   .empty{color:var(--muted);text-align:center;padding:80px 20px;line-height:1.8}
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:200}
   #toast.show{opacity:1}
@@ -2925,7 +2927,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .r20log .editbox input,.r20log .editbox select,.r20log .editbox textarea{cursor:auto}
   #tools{position:absolute;right:6px;z-index:20;display:none;gap:2px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
   #tools button{border:0;padding:3px 7px;font-size:13px;line-height:1}
-  #tools button:hover{background:#fbeff3}
+  #tools button:hover{background:#eef2f7}
   .editbox{max-width:760px;margin:0 auto;background:#fff;border:2px solid var(--accent);border-top:0;border-radius:0 0 8px 8px;padding:8px 10px;font-family:&quot;Pretendard&quot;,&quot;Malgun Gothic&quot;,sans-serif;font-size:12.5px;color:var(--text);font-style:normal;font-weight:normal;text-align:left}
   .editbox .row{gap:5px}
   .editbox label{color:var(--muted);font-size:12px}
@@ -2958,22 +2960,24 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   @media (max-width:900px){main{flex-direction:column}aside{width:auto;max-height:40vh}}
 &lt;/style&gt;
 &lt;style id=&quot;tune&quot;&gt;
-  header h1 span{color:#ff558f}
-  button{border-color:#ffd3e2;color:#ff6fa5;border-radius:999px}
-  button:hover:not(:disabled){border-color:#ff8fb6;color:#ff558f;background:#fff7fa}
-  button.primary{background:#ffb7d0;border-color:#ffb7d0;color:#fff;font-weight:700}
-  button.primary:hover:not(:disabled){background:#ffa3c4;border-color:#ffa3c4;color:#fff;filter:none}
-  input[type=checkbox],input[type=radio],input[type=range]{accent-color:#ff8fb6}
-  input:focus,select:focus,textarea:focus{outline-color:#ffd6e5;border-color:#ff8fb6}
+  button.soft{color:#4a6a92;border-color:#c5d3e4}
+  button.soft:hover:not(:disabled){background:#eef2f7;border-color:#5b7ba3;color:#3e5c82}
+  header h1 span{color:#3e5c82}
+  button{border-color:#dfe2e6;color:#3d4450;border-radius:6px}
+  button:hover:not(:disabled){border-color:#5b7ba3;color:#3e5c82;background:#f3f6fa}
+  button.primary{background:#5b7ba3;border-color:#5b7ba3;color:#fff;font-weight:700}
+  button.primary:hover:not(:disabled){background:#4e6c93;border-color:#4e6c93;color:#fff;filter:none}
+  input[type=checkbox],input[type=radio],input[type=range]{accent-color:#5b7ba3}
+  input:focus,select:focus,textarea:focus{outline-color:#cdd9e8;border-color:#5b7ba3}
   .mbtn button,.mbtn button:hover:not(:disabled){color:var(--text);border-radius:0;background:none}
   .mbtn button.ic{color:var(--muted)}
-  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #ffc7db;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
-  input[type=checkbox]:hover{border-color:#ff8fb6}
-  input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
-  input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #d3d7dc;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
+  input[type=checkbox]:hover{border-color:#5b7ba3}
+  input[type=checkbox]:checked{background-color:#5b7ba3;border-color:#5b7ba3;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
+  input[type=checkbox]:focus-visible{outline:2px solid #cdd9e8;outline-offset:1px}
   input[type=checkbox]:disabled{opacity:.5;cursor:default}
   .pickgrid .pk{border-radius:8px}
-  .pickgrid .pk:hover{border-color:#ff8fb6}
+  .pickgrid .pk:hover{border-color:#5b7ba3}
 &lt;/style&gt;
 &lt;style id=&quot;logcss&quot;&gt;&lt;/style&gt;
 &lt;style id=&quot;sheetcss&quot;&gt;&lt;/style&gt;
@@ -3043,7 +3047,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
       &lt;span class=&quot;count&quot; id=&quot;count&quot;&gt;메시지 0개&lt;/span&gt;
       &lt;input type=&quot;search&quot; id=&quot;search&quot; placeholder=&quot;찾기 (엔터: 다음)&quot; style=&quot;width:170px&quot;&gt;
       &lt;button id=&quot;addEnd&quot;&gt;＋ 맨 끝에 메시지 추가&lt;/button&gt;
-      &lt;button class=&quot;danger&quot; id=&quot;resetAll&quot;&gt;새로 시작&lt;/button&gt;
+      &lt;button class=&quot;soft&quot; id=&quot;resetAll&quot;&gt;새로 시작&lt;/button&gt;
     &lt;/div&gt;
     &lt;div id=&quot;view&quot;&gt;&lt;div class=&quot;empty&quot;&gt;왼쪽에서 Roll20 로그를 붙여넣거나 파일을 열어 주세요.&lt;/div&gt;&lt;/div&gt;
   &lt;/section&gt;
