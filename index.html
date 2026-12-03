@@ -991,7 +991,7 @@ if(typeof document!==&#x27;undefined&#x27;){
   button.action-btn.btn-primary{background:#ff3d7f;border-color:#ff3d7f;color:#fff}
   button.action-btn.btn-primary:hover{background:#ff3d7f;color:#fff;filter:brightness(.93)}
   .preview-panel{border:1px solid #ece4e7;border-radius:10px;background-color:#f4f1f2;background-image:radial-gradient(#e6dde0 1px,transparent 1px);padding:28px}
-  .intro-preview-card{background:#fff;border:1px solid #ece4e7;border-radius:10px}
+  .intro-preview-card{background:transparent;border:0;border-radius:0;padding:0;gap:6px}
   .toast{background:#333;border-radius:6px;font-size:13px;font-weight:500;padding:8px 14px;box-shadow:none;bottom:22px}
   .toast.error{background:#c0392b}
   .panel-resizer{margin-left:-10px;margin-right:-10px}
@@ -999,6 +999,7 @@ if(typeof document!==&#x27;undefined&#x27;){
   .atelier-link:hover{background:#ff3d7f;color:#fff;border-color:#ff3d7f;transform:translateY(-2px)}
 
   .appbar h1 span{color:#ff558f}
+  .preview-panel{background-image:none!important}
   .input-group &gt; label:first-child{color:#ff6fa5}
   button.action-btn{border-radius:999px;color:#ff6fa5;border-color:#ffd3e2}
   button.action-btn:hover{color:#ff558f;border-color:#ff8fb6;background:#fff7fa}
@@ -1016,12 +1017,14 @@ if(typeof document!==&#x27;undefined&#x27;){
   input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
   input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
   input[type=checkbox]:disabled{opacity:.5;cursor:default}
+  button.action-btn.btn-reset{color:#c0392b;border-color:#ecc4bf}
+  button.action-btn.btn-reset:hover{background:#c0392b;border-color:#c0392b;color:#fff}
   .atelier-link{color:#ff6fa5;border-color:#ffc7db}
   .atelier-link:hover{background:#ffb7d0;border-color:#ffb7d0;color:#fff}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body class=&quot;light-theme&quot;&gt;
-&lt;header class=&quot;appbar&quot;&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 핸드아웃&lt;/h1&gt;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;copyHandoutHtml&quot;&gt;서식 복사 (Roll20)&lt;/button&gt;
+&lt;header class=&quot;appbar&quot;&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 핸드아웃&lt;/h1&gt;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;button class=&quot;action-btn btn-reset&quot; data-action=&quot;resetTab&quot;&gt;새로 시작&lt;/button&gt;&lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;copyHandoutHtml&quot;&gt;서식 복사 (Roll20)&lt;/button&gt;
                     &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyHandoutImg&quot;&gt;이미지 복사&lt;/button&gt;
                     &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;saveHandoutImg&quot;&gt;이미지 저장&lt;/button&gt;&lt;/header&gt;
 
@@ -1043,12 +1046,12 @@ if(typeof document!==&#x27;undefined&#x27;){
                     &lt;label&gt;테마/폰트 색상 설정&lt;/label&gt;
                     &lt;div class=&quot;color-pickers&quot;&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
-                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#E2DFDA&quot; title=&quot;배경색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#E2DFDA&lt;/span&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#FDFAF9&quot; title=&quot;배경색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#FDFAF9&lt;/span&gt;
                         &lt;/div&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
-                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#9A8A70&quot; title=&quot;글자색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#9A8A70&lt;/span&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#FF73A8&quot; title=&quot;글자색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#FF73A8&lt;/span&gt;
                         &lt;/div&gt;
                     &lt;/div&gt;
                 &lt;/div&gt;
@@ -1070,7 +1073,7 @@ if(typeof document!==&#x27;undefined&#x27;){
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;상단 꾸밈 이미지&lt;/label&gt;
                     &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
-                        &lt;input type=&quot;text&quot; id=&quot;hTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
                         &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hTopImgUrl,hTopImgFile&quot;&gt;X&lt;/button&gt;
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;hTopImgFile&quot; accept=&quot;image/*&quot;&gt;
@@ -1190,7 +1193,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;하단 꾸밈 이미지&lt;/label&gt;
                     &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
-                        &lt;input type=&quot;text&quot; id=&quot;hBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
                         &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hBotImgUrl,hBotImgFile&quot;&gt;X&lt;/button&gt;
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;hBotImgFile&quot; accept=&quot;image/*&quot;&gt;
@@ -1208,7 +1211,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;상단 이미지&lt;/label&gt;
                     &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
-                        &lt;input type=&quot;text&quot; id=&quot;iTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=800&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
                         &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iTopImgUrl,iTopImgFile&quot;&gt;✕&lt;/button&gt;
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;iTopImgFile&quot; accept=&quot;image/*&quot;&gt;
@@ -1253,7 +1256,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;하단 이미지&lt;/label&gt;
                     &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
-                        &lt;input type=&quot;text&quot; id=&quot;iBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
                         &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iBotImgUrl,iBotImgFile&quot;&gt;✕&lt;/button&gt;
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;iBotImgFile&quot; accept=&quot;image/*&quot;&gt;
@@ -1412,6 +1415,22 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 const btn = document.getElementById(&#x27;themeBtn&#x27;);
                 body.classList.toggle(&#x27;light-theme&#x27;);
                 btn.innerText = body.classList.contains(&#x27;light-theme&#x27;) ? &#x27;다크 모드&#x27; : &#x27;라이트 모드&#x27;;
+            },
+
+            resetTab() {
+                const tab = document.querySelector(&#x27;.tab-content.active&#x27;);
+                if (!tab) return;
+                if (!confirm(&#x27;입력한 내용을 모두 지우고 처음 상태로 되돌릴까요?&#x27;)) return;
+                tab.querySelectorAll(&#x27;input, textarea, select&#x27;).forEach(el =&gt; {
+                    if (el.type === &#x27;file&#x27;) el.value = &#x27;&#x27;;
+                    else if (el.type === &#x27;checkbox&#x27; || el.type === &#x27;radio&#x27;) el.checked = el.defaultChecked;
+                    else if (el.tagName === &#x27;SELECT&#x27;) [...el.options].forEach(o =&gt; o.selected = o.defaultSelected);
+                    else el.value = el.defaultValue;
+                });
+                if (tab.id === &#x27;tab-handout&#x27;) this.switchSubTab(&#x27;sub-basic-panel&#x27;);
+                this.renderPreview();
+                if (typeof FieldStore !== &#x27;undefined&#x27;) FieldStore.save();
+                this.showToast(&#x27;처음 상태로 되돌렸어요.&#x27;);
             },
 
             clearInput(targets) {
@@ -1583,7 +1602,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         `;
                     }
 
-                    finalHTML = `&lt;table style=&quot;width: 100%; max-width: 460px; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 8px; overflow: hidden;&quot;&gt;
+                    finalHTML = `&lt;table style=&quot;width: 100%; max-width: 460px; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;&quot;&gt;
                         &lt;tbody&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 0; margin: 0; line-height: 0; border: none;&quot;&gt;${topHTML}&lt;/td&gt;&lt;/tr&gt;
                             ${contentHTML}
@@ -1610,9 +1629,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     this.introDataUrls.bot = botSrc;
 
                     finalHTML = `&lt;div style=&quot;display:flex; flex-direction:column; gap:20px; width:100%; max-width:600px; align-items:center;&quot;&gt;
-                        ${topSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;상단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${topSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
-                        ${midSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;중앙 꾸밈 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${midSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
-                        ${botSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;하단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${botSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${topSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;상단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${topSrc}&quot; style=&quot;max-width:100%; display:block;&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${midSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;중앙 꾸밈 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${midSrc}&quot; style=&quot;max-width:100%; display:block;&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${botSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;하단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${botSrc}&quot; style=&quot;max-width:100%; display:block;&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
                     &lt;/div&gt;`;
                 }
                 document.getElementById(&#x27;handoutPreview&#x27;).innerHTML = finalHTML; 
@@ -1632,10 +1651,10 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
             copyImage() {
                 const element = document.querySelector(&#x27;#handoutPreview &gt; table&#x27;);
                 if (!element) return;
-                const originalBoxShadow = element.style.boxShadow;
-                element.style.boxShadow = &#x27;none&#x27;;
+                const originalBoxShadow = element.style.boxShadow, originalRadius = element.style.borderRadius;
+                element.style.boxShadow = &#x27;none&#x27;; element.style.borderRadius = &#x27;0&#x27;;
                 html2canvas(element, { backgroundColor: null, scale: 2, useCORS: true }).then(canvas =&gt; {
-                    element.style.boxShadow = originalBoxShadow;
+                    element.style.boxShadow = originalBoxShadow; element.style.borderRadius = originalRadius;
                     canvas.toBlob(blob =&gt; {
                         try {
                             navigator.clipboard.write([new ClipboardItem({ &#x27;image/png&#x27;: blob })]).then(() =&gt; {
@@ -1650,17 +1669,17 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 const element = document.querySelector(&#x27;#handoutPreview &gt; table&#x27;);
                 if (!element) return;
                 if (typeof html2canvas === &#x27;undefined&#x27;) { alert(&#x27;이미지 저장 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.&#x27;); return; }
-                const originalBoxShadow = element.style.boxShadow;
-                element.style.boxShadow = &#x27;none&#x27;;
+                const originalBoxShadow = element.style.boxShadow, originalRadius = element.style.borderRadius;
+                element.style.boxShadow = &#x27;none&#x27;; element.style.borderRadius = &#x27;0&#x27;;
                 html2canvas(element, { backgroundColor: null, scale: 2, useCORS: true }).then(canvas =&gt; {
-                    element.style.boxShadow = originalBoxShadow;
+                    element.style.boxShadow = originalBoxShadow; element.style.borderRadius = originalRadius;
                     const d = new Date(), p = n =&gt; String(n).padStart(2, &#x27;0&#x27;);
                     const link = document.createElement(&#x27;a&#x27;);
                     link.download = `handout_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.png`;
                     link.href = canvas.toDataURL(&#x27;image/png&#x27;);
                     document.body.appendChild(link); link.click(); link.remove();
                     this.showToast(&quot;이미지 파일 저장이 시작되었습니다.&quot;);
-                }).catch(() =&gt; { element.style.boxShadow = originalBoxShadow; alert(&#x27;이미지 저장에 실패했습니다. 다른 사이트의 이미지가 막혀 있을 수 있어요.&#x27;); });
+                }).catch(() =&gt; { element.style.boxShadow = originalBoxShadow; element.style.borderRadius = originalRadius; alert(&#x27;이미지 저장에 실패했습니다. 다른 사이트의 이미지가 막혀 있을 수 있어요.&#x27;); });
             },
 
             copyIntroImage(part) {
@@ -1708,6 +1727,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         else if (action === &#x27;copyHandoutHtml&#x27;) UI.copyHtml();
                         else if (action === &#x27;copyHandoutImg&#x27;) UI.copyImage();
                         else if (action === &#x27;saveHandoutImg&#x27;) UI.saveImage();
+                        else if (action === &#x27;resetTab&#x27;) UI.resetTab();
                         else if (action === &#x27;copyIntro&#x27;) UI.copyIntroImage(target);
                         else if (action === &#x27;downloadIntro&#x27;) UI.downloadIntroImage(target);
                     }
@@ -1993,7 +2013,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   button.action-btn.btn-primary{background:#ff3d7f;border-color:#ff3d7f;color:#fff}
   button.action-btn.btn-primary:hover{background:#ff3d7f;color:#fff;filter:brightness(.93)}
   .preview-panel{border:1px solid #ece4e7;border-radius:10px;background-color:#f4f1f2;background-image:radial-gradient(#e6dde0 1px,transparent 1px);padding:28px}
-  .intro-preview-card{background:#fff;border:1px solid #ece4e7;border-radius:10px}
+  .intro-preview-card{background:transparent;border:0;border-radius:0;padding:0;gap:6px}
   .toast{background:#333;border-radius:6px;font-size:13px;font-weight:500;padding:8px 14px;box-shadow:none;bottom:22px}
   .toast.error{background:#c0392b}
   .panel-resizer{margin-left:-10px;margin-right:-10px}
@@ -2001,6 +2021,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .atelier-link:hover{background:#ff3d7f;color:#fff;border-color:#ff3d7f;transform:translateY(-2px)}
 
   .appbar h1 span{color:#ff558f}
+  .preview-panel{background-image:none!important}
   .input-group &gt; label:first-child{color:#ff6fa5}
   button.action-btn{border-radius:999px;color:#ff6fa5;border-color:#ffd3e2}
   button.action-btn:hover{color:#ff558f;border-color:#ff8fb6;background:#fff7fa}
@@ -2018,12 +2039,14 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
   input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
   input[type=checkbox]:disabled{opacity:.5;cursor:default}
+  button.action-btn.btn-reset{color:#c0392b;border-color:#ecc4bf}
+  button.action-btn.btn-reset:hover{background:#c0392b;border-color:#c0392b;color:#fff}
   .atelier-link{color:#ff6fa5;border-color:#ffc7db}
   .atelier-link:hover{background:#ffb7d0;border-color:#ffb7d0;color:#fff}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body class=&quot;light-theme&quot;&gt;
-&lt;header class=&quot;appbar&quot;&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 인트로&lt;/h1&gt;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;/header&gt;
+&lt;header class=&quot;appbar&quot;&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 인트로&lt;/h1&gt;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;button class=&quot;action-btn btn-reset&quot; data-action=&quot;resetTab&quot;&gt;새로 시작&lt;/button&gt;&lt;/header&gt;
 
 
     &lt;div class=&quot;container&quot;&gt;
@@ -2043,12 +2066,12 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     &lt;label&gt;테마/폰트 색상 설정&lt;/label&gt;
                     &lt;div class=&quot;color-pickers&quot;&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
-                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#E2DFDA&quot; title=&quot;배경색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#E2DFDA&lt;/span&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#FDFAF9&quot; title=&quot;배경색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#FDFAF9&lt;/span&gt;
                         &lt;/div&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
-                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#9A8A70&quot; title=&quot;글자색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#9A8A70&lt;/span&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#FF73A8&quot; title=&quot;글자색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#FF73A8&lt;/span&gt;
                         &lt;/div&gt;
                     &lt;/div&gt;
                 &lt;/div&gt;
@@ -2070,7 +2093,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;상단 꾸밈 이미지&lt;/label&gt;
                     &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
-                        &lt;input type=&quot;text&quot; id=&quot;hTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
                         &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hTopImgUrl,hTopImgFile&quot;&gt;X&lt;/button&gt;
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;hTopImgFile&quot; accept=&quot;image/*&quot;&gt;
@@ -2190,7 +2213,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;하단 꾸밈 이미지&lt;/label&gt;
                     &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
-                        &lt;input type=&quot;text&quot; id=&quot;hBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
                         &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hBotImgUrl,hBotImgFile&quot;&gt;X&lt;/button&gt;
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;hBotImgFile&quot; accept=&quot;image/*&quot;&gt;
@@ -2214,7 +2237,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;상단 이미지&lt;/label&gt;
                     &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
-                        &lt;input type=&quot;text&quot; id=&quot;iTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=800&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
                         &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iTopImgUrl,iTopImgFile&quot;&gt;✕&lt;/button&gt;
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;iTopImgFile&quot; accept=&quot;image/*&quot;&gt;
@@ -2259,7 +2282,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;input-group&quot;&gt;
                     &lt;label&gt;하단 이미지&lt;/label&gt;
                     &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
-                        &lt;input type=&quot;text&quot; id=&quot;iBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
                         &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iBotImgUrl,iBotImgFile&quot;&gt;✕&lt;/button&gt;
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;iBotImgFile&quot; accept=&quot;image/*&quot;&gt;
@@ -2418,6 +2441,22 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 const btn = document.getElementById(&#x27;themeBtn&#x27;);
                 body.classList.toggle(&#x27;light-theme&#x27;);
                 btn.innerText = body.classList.contains(&#x27;light-theme&#x27;) ? &#x27;다크 모드&#x27; : &#x27;라이트 모드&#x27;;
+            },
+
+            resetTab() {
+                const tab = document.querySelector(&#x27;.tab-content.active&#x27;);
+                if (!tab) return;
+                if (!confirm(&#x27;입력한 내용을 모두 지우고 처음 상태로 되돌릴까요?&#x27;)) return;
+                tab.querySelectorAll(&#x27;input, textarea, select&#x27;).forEach(el =&gt; {
+                    if (el.type === &#x27;file&#x27;) el.value = &#x27;&#x27;;
+                    else if (el.type === &#x27;checkbox&#x27; || el.type === &#x27;radio&#x27;) el.checked = el.defaultChecked;
+                    else if (el.tagName === &#x27;SELECT&#x27;) [...el.options].forEach(o =&gt; o.selected = o.defaultSelected);
+                    else el.value = el.defaultValue;
+                });
+                if (tab.id === &#x27;tab-handout&#x27;) this.switchSubTab(&#x27;sub-basic-panel&#x27;);
+                this.renderPreview();
+                if (typeof FieldStore !== &#x27;undefined&#x27;) FieldStore.save();
+                this.showToast(&#x27;처음 상태로 되돌렸어요.&#x27;);
             },
 
             clearInput(targets) {
@@ -2589,7 +2628,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         `;
                     }
 
-                    finalHTML = `&lt;table style=&quot;width: 100%; max-width: 460px; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 8px; overflow: hidden;&quot;&gt;
+                    finalHTML = `&lt;table style=&quot;width: 100%; max-width: 460px; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;&quot;&gt;
                         &lt;tbody&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 0; margin: 0; line-height: 0; border: none;&quot;&gt;${topHTML}&lt;/td&gt;&lt;/tr&gt;
                             ${contentHTML}
@@ -2616,9 +2655,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     this.introDataUrls.bot = botSrc;
 
                     finalHTML = `&lt;div style=&quot;display:flex; flex-direction:column; gap:20px; width:100%; max-width:600px; align-items:center;&quot;&gt;
-                        ${topSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;상단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${topSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
-                        ${midSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;중앙 꾸밈 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${midSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
-                        ${botSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;하단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${botSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${topSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;상단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${topSrc}&quot; style=&quot;max-width:100%; display:block;&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${midSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;중앙 꾸밈 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${midSrc}&quot; style=&quot;max-width:100%; display:block;&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${botSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;하단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${botSrc}&quot; style=&quot;max-width:100%; display:block;&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
                     &lt;/div&gt;`;
                 }
                 document.getElementById(&#x27;handoutPreview&#x27;).innerHTML = finalHTML; 
@@ -2638,10 +2677,10 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
             copyImage() {
                 const element = document.querySelector(&#x27;#handoutPreview &gt; table&#x27;);
                 if (!element) return;
-                const originalBoxShadow = element.style.boxShadow;
-                element.style.boxShadow = &#x27;none&#x27;;
+                const originalBoxShadow = element.style.boxShadow, originalRadius = element.style.borderRadius;
+                element.style.boxShadow = &#x27;none&#x27;; element.style.borderRadius = &#x27;0&#x27;;
                 html2canvas(element, { backgroundColor: null, scale: 2, useCORS: true }).then(canvas =&gt; {
-                    element.style.boxShadow = originalBoxShadow;
+                    element.style.boxShadow = originalBoxShadow; element.style.borderRadius = originalRadius;
                     canvas.toBlob(blob =&gt; {
                         try {
                             navigator.clipboard.write([new ClipboardItem({ &#x27;image/png&#x27;: blob })]).then(() =&gt; {
@@ -2656,17 +2695,17 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 const element = document.querySelector(&#x27;#handoutPreview &gt; table&#x27;);
                 if (!element) return;
                 if (typeof html2canvas === &#x27;undefined&#x27;) { alert(&#x27;이미지 저장 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.&#x27;); return; }
-                const originalBoxShadow = element.style.boxShadow;
-                element.style.boxShadow = &#x27;none&#x27;;
+                const originalBoxShadow = element.style.boxShadow, originalRadius = element.style.borderRadius;
+                element.style.boxShadow = &#x27;none&#x27;; element.style.borderRadius = &#x27;0&#x27;;
                 html2canvas(element, { backgroundColor: null, scale: 2, useCORS: true }).then(canvas =&gt; {
-                    element.style.boxShadow = originalBoxShadow;
+                    element.style.boxShadow = originalBoxShadow; element.style.borderRadius = originalRadius;
                     const d = new Date(), p = n =&gt; String(n).padStart(2, &#x27;0&#x27;);
                     const link = document.createElement(&#x27;a&#x27;);
                     link.download = `handout_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.png`;
                     link.href = canvas.toDataURL(&#x27;image/png&#x27;);
                     document.body.appendChild(link); link.click(); link.remove();
                     this.showToast(&quot;이미지 파일 저장이 시작되었습니다.&quot;);
-                }).catch(() =&gt; { element.style.boxShadow = originalBoxShadow; alert(&#x27;이미지 저장에 실패했습니다. 다른 사이트의 이미지가 막혀 있을 수 있어요.&#x27;); });
+                }).catch(() =&gt; { element.style.boxShadow = originalBoxShadow; element.style.borderRadius = originalRadius; alert(&#x27;이미지 저장에 실패했습니다. 다른 사이트의 이미지가 막혀 있을 수 있어요.&#x27;); });
             },
 
             copyIntroImage(part) {
@@ -2714,6 +2753,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         else if (action === &#x27;copyHandoutHtml&#x27;) UI.copyHtml();
                         else if (action === &#x27;copyHandoutImg&#x27;) UI.copyImage();
                         else if (action === &#x27;saveHandoutImg&#x27;) UI.saveImage();
+                        else if (action === &#x27;resetTab&#x27;) UI.resetTab();
                         else if (action === &#x27;copyIntro&#x27;) UI.copyIntroImage(target);
                         else if (action === &#x27;downloadIntro&#x27;) UI.downloadIntroImage(target);
                     }
