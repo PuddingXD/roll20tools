@@ -1780,6 +1780,13 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .pop .f{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
   .pop .f &gt; span{color:var(--muted);font-size:11.5px}
   .pop input[type=range]{width:100%}
+  .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:min(52vh,460px);overflow:auto;padding:2px}
+  .pickgrid .pk{border:2px solid var(--line);border-radius:8px;padding:0;background:#f4f5f8 center/contain no-repeat;aspect-ratio:1;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;color:#b33;font-size:14px}
+  .pickgrid .pk:hover{border-color:var(--accent)}
+  .pickgrid .pk.cur{border-color:var(--accent2);box-shadow:0 0 0 2px var(--accent2)}
+  .pickgrid .pk small{position:absolute;left:3px;bottom:3px;background:rgba(255,255,255,.88);border-radius:4px;padding:0 4px;font-size:10px;color:var(--muted)}
+  .pickfilter{display:flex;gap:4px;margin:8px 0}
+  .pickfilter button.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
   .modalbg{position:fixed;inset:0;background:rgba(20,22,30,.35);display:none;align-items:center;justify-content:center;z-index:160}
   .modalbg.show{display:flex}
   .modal{background:#fff;border-radius:12px;width:min(520px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 18px}
@@ -1872,9 +1879,18 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
     &lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;scale100&quot;&gt;원본 100%&lt;/button&gt;&lt;button id=&quot;scaleFit&quot;&gt;폭 맞춤(최대 100%)&lt;/button&gt;&lt;/div&gt;
   &lt;/div&gt;
   &lt;div class=&quot;f&quot;&gt;&lt;span&gt;링크 주소 (비우면 링크 없음)&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;imgHref&quot;&gt;&lt;/div&gt;
-  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;이미지 주소&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;imgSrc&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;이미지 주소&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;imgSrc&quot; style=&quot;flex:1&quot;&gt;&lt;button id=&quot;imgPick&quot; title=&quot;이 로그에 있는 이미지에서 고르기&quot;&gt;고르기&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;imgApply&quot;&gt;적용&lt;/button&gt;&lt;button class=&quot;danger&quot; id=&quot;imgDel&quot;&gt;이미지 삭제&lt;/button&gt;&lt;/div&gt;
 &lt;/div&gt;
+
+&lt;!-- 이미지 고르기 --&gt;
+&lt;div class=&quot;modalbg&quot; id=&quot;pickBg&quot;&gt;&lt;div class=&quot;modal&quot; style=&quot;width:min(640px,94vw)&quot;&gt;
+  &lt;h3 id=&quot;pickTitle&quot;&gt;이미지 고르기&lt;/h3&gt;
+  &lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;pickUrl&quot; placeholder=&quot;이미지 주소를 직접 넣어도 돼요&quot; style=&quot;flex:1&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;pickUrlOk&quot;&gt;이 주소로&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;pickfilter&quot;&gt;&lt;button data-f=&quot;all&quot; class=&quot;on&quot;&gt;전체&lt;/button&gt;&lt;button data-f=&quot;아바타&quot;&gt;아바타&lt;/button&gt;&lt;button data-f=&quot;본문&quot;&gt;본문 이미지&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;pickgrid&quot; id=&quot;pickGrid&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;acts&quot; style=&quot;margin-top:12px&quot;&gt;&lt;button id=&quot;pickCancel&quot;&gt;닫기&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;
 
 &lt;!-- 메시지 추가 --&gt;
 &lt;div class=&quot;modalbg&quot; id=&quot;addBg&quot;&gt;&lt;div class=&quot;modal&quot;&gt;
@@ -2171,6 +2187,37 @@ function refreshImgs(){
     im.onload=()=&gt;{t.style.backgroundImage=`url(&quot;${im.src.replace(/&quot;/g,&#x27;%22&#x27;)}&quot;)`;};im.onerror=()=&gt;{t.textContent=&#x27;✕&#x27;;};im.src=t.dataset.src;});
 }
 const decodeAttr=s=&gt;{const t=document.createElement(&#x27;textarea&#x27;);t.innerHTML=s;return t.value;};
+// 로그 안의 이미지 모으기 (주소 → {종류, 개수})
+function logImages(){
+  const imgs=new Map();
+  const add=(u,kind)=&gt;{if(!u)return;const r=imgs.get(u)||{n:0,kinds:new Set()};r.n++;r.kinds.add(kind);imgs.set(u,r);};
+  for(const m of list){
+    if(m.avatar)add(m.avatar,&#x27;아바타&#x27;);
+    if(m.body.includes(&#x27;&lt;img&#x27;)){const re=/&lt;img[^&gt;]*?\ssrc=&quot;([^&quot;]*)&quot;/g;let x;while((x=re.exec(m.body)))add(decodeAttr(x[1]),&#x27;본문&#x27;);}
+  }
+  return imgs;
+}
+let pickCb=null,pickFilter=&#x27;all&#x27;,pickCur=&#x27;&#x27;;
+function pickImage(title,cur,cb,filter=&#x27;all&#x27;){
+  pickCb=cb;pickCur=cur||&#x27;&#x27;;pickFilter=filter;
+  $(&#x27;#pickTitle&#x27;).textContent=title;$(&#x27;#pickUrl&#x27;).value=&#x27;&#x27;;
+  $(&#x27;#pickBg&#x27;).querySelectorAll(&#x27;.pickfilter button&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;on&#x27;,b.dataset.f===pickFilter));
+  drawPick();$(&#x27;#pickBg&#x27;).classList.add(&#x27;show&#x27;);
+}
+function drawPick(){
+  const imgs=[...logImages()].filter(([u,r])=&gt;pickFilter===&#x27;all&#x27;||r.kinds.has(pickFilter));
+  const g=$(&#x27;#pickGrid&#x27;);
+  g.innerHTML=imgs.length?imgs.map(([u,r])=&gt;`&lt;button class=&quot;pk${u===pickCur?&#x27; cur&#x27;:&#x27;&#x27;}&quot; data-u=&quot;${esc(u)}&quot; title=&quot;${esc(u)}&quot;&gt;&lt;small&gt;${[...r.kinds].join(&#x27;·&#x27;)} ${r.n}&lt;/small&gt;&lt;/button&gt;`).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;hint&quot;&gt;이 로그에 이미지가 없어요&lt;/div&gt;&#x27;;
+  g.querySelectorAll(&#x27;.pk&#x27;).forEach(t=&gt;{const im=new Image();im.referrerPolicy=&#x27;no-referrer&#x27;;
+    im.onload=()=&gt;{t.style.backgroundImage=`url(&quot;${im.src.replace(/&quot;/g,&#x27;%22&#x27;)}&quot;)`;};im.onerror=()=&gt;{t.insertAdjacentText(&#x27;afterbegin&#x27;,&#x27;✕&#x27;);};im.src=t.dataset.u;});
+}
+function pickDone(u){$(&#x27;#pickBg&#x27;).classList.remove(&#x27;show&#x27;);const cb=pickCb;pickCb=null;if(u&amp;&amp;cb)cb(u);}
+$(&#x27;#pickGrid&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{const b=e.target.closest(&#x27;.pk&#x27;);if(b)pickDone(b.dataset.u);});
+$(&#x27;#pickUrlOk&#x27;).onclick=()=&gt;{const u=$(&#x27;#pickUrl&#x27;).value.trim();if(u)pickDone(u);};
+$(&#x27;#pickUrl&#x27;).addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Enter&#x27;){e.preventDefault();$(&#x27;#pickUrlOk&#x27;).click();}});
+$(&#x27;#pickCancel&#x27;).onclick=()=&gt;pickDone(null);
+$(&#x27;#pickBg&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target.id===&#x27;pickBg&#x27;)pickDone(null);});
+$(&#x27;#pickBg&#x27;).querySelectorAll(&#x27;.pickfilter button&#x27;).forEach(b=&gt;b.onclick=()=&gt;{pickFilter=b.dataset.f;$(&#x27;#pickBg&#x27;).querySelectorAll(&#x27;.pickfilter button&#x27;).forEach(x=&gt;x.classList.toggle(&#x27;on&#x27;,x===b));drawPick();});
 const isHidden=m=&gt;m.type===&#x27;hidden&#x27;||/^\s*This message has been hidden\.\s*$/.test(m.body.replace(/&lt;[^&gt;]+&gt;/g,&#x27;&#x27;));
 
 /* ================= 불러오기 ================= */
@@ -2422,7 +2469,7 @@ function editBoxHTML(m){
   const k=kindOf(m);
   return `&lt;div class=&quot;editbox&quot;&gt;
     &lt;div class=&quot;row&quot;&gt;&lt;label&gt;종류&lt;/label&gt;&lt;select id=&quot;edKind&quot;&gt;${KINDS.map(([v,l])=&gt;`&lt;option value=&quot;${v}&quot;${v===k?&#x27; selected&#x27;:&#x27;&#x27;}&gt;${l}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;
-      &lt;span id=&quot;edNameRow&quot; style=&quot;display:contents&quot;&gt;&lt;label&gt;이름&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;edName&quot; value=&quot;${esc(m.name)}&quot;&gt;&lt;label&gt;아바타&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;edAvatar&quot; value=&quot;${esc(m.avatar)}&quot; placeholder=&quot;이미지 주소&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;span id=&quot;edNameRow&quot; style=&quot;display:contents&quot;&gt;&lt;label&gt;이름&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;edName&quot; value=&quot;${esc(m.name)}&quot;&gt;&lt;label&gt;아바타&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;edAvatar&quot; value=&quot;${esc(m.avatar)}&quot; placeholder=&quot;이미지 주소&quot;&gt;&lt;button id=&quot;edAvatarPick&quot; title=&quot;이 로그에 있는 이미지에서 고르기&quot;&gt;고르기&lt;/button&gt;&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;row tb&quot; style=&quot;margin-top:6px&quot;&gt;
       &lt;button data-cmd=&quot;bold&quot; title=&quot;굵게&quot;&gt;&lt;b&gt;B&lt;/b&gt;&lt;/button&gt;&lt;button data-cmd=&quot;italic&quot; title=&quot;기울임&quot;&gt;&lt;i&gt;I&lt;/i&gt;&lt;/button&gt;
       &lt;button data-cmd=&quot;link&quot;&gt;링크 넣기&lt;/button&gt;&lt;button data-cmd=&quot;unlink&quot;&gt;링크 빼기&lt;/button&gt;&lt;button data-cmd=&quot;image&quot;&gt;이미지 넣기&lt;/button&gt;
@@ -2469,13 +2516,19 @@ function setupEditing(){
   box.querySelectorAll(&#x27;[data-cmd]&#x27;).forEach(b=&gt;b.onmousedown=ev=&gt;{ev.preventDefault();
     const c=b.dataset.cmd;
     if(c===&#x27;link&#x27;){const u=prompt(&#x27;링크 주소&#x27;);if(u)document.execCommand(&#x27;createLink&#x27;,false,u);}
-    else if(c===&#x27;image&#x27;){const u=prompt(&#x27;이미지 주소&#x27;);if(u)document.execCommand(&#x27;insertHTML&#x27;,false,`&lt;img src=&quot;${esc(u)}&quot;&gt;`);}
+    else if(c===&#x27;image&#x27;){
+      const sel=getSelection();const rg=sel.rangeCount&amp;&amp;editTarget.contains(sel.anchorNode)?sel.getRangeAt(0).cloneRange():null;
+      pickImage(&#x27;넣을 이미지 고르기&#x27;,&#x27;&#x27;,u=&gt;{editTarget.focus();const s2=getSelection();s2.removeAllRanges();
+        if(rg)s2.addRange(rg);else{const r=document.createRange();r.selectNodeContents(editTarget);r.collapse(false);s2.addRange(r);}
+        document.execCommand(&#x27;insertHTML&#x27;,false,`&lt;img src=&quot;${esc(u)}&quot;&gt;`);});}
     else document.execCommand(c);
   });
   const m0=list[idxOf(editing)],k0=kindOf(m0);
   const syncName=()=&gt;{const k=$(&#x27;#edKind&#x27;).value;$(&#x27;#edNameRow&#x27;).style.display=(CHATKIND.has(k)&amp;&amp;(m0.head||k!==k0||!isChat(m0)))?&#x27;contents&#x27;:&#x27;none&#x27;;
     const pv=k===k0?m0:convert(m0,k);$(&#x27;#edName&#x27;).value=pv.name||&#x27;&#x27;;$(&#x27;#edAvatar&#x27;).value=pv.avatar||&#x27;&#x27;;};
   $(&#x27;#edKind&#x27;).onchange=syncName;syncName();
+  $(&#x27;#edAvatarPick&#x27;).onmousedown=ev=&gt;ev.preventDefault();
+  $(&#x27;#edAvatarPick&#x27;).onclick=()=&gt;pickImage(&#x27;아바타 이미지 고르기&#x27;,$(&#x27;#edAvatar&#x27;).value,u=&gt;{$(&#x27;#edAvatar&#x27;).value=u;},&#x27;아바타&#x27;);
   $(&#x27;#edCancel&#x27;).onclick=()=&gt;{editing=null;render();};
   $(&#x27;#edSave&#x27;).onclick=saveEdit;
   editTarget.onkeydown=ev=&gt;{if(ev.key===&#x27;Escape&#x27;){editing=null;render();}if(ev.key===&#x27;Enter&#x27;&amp;&amp;(ev.ctrlKey||ev.metaKey)){ev.preventDefault();saveEdit();}};
@@ -2520,6 +2573,7 @@ function openImg(uid,img){
 }
 // 메시지 본문 안에서 이미지 위치(몇 번째 img)
 function pathOf(img){const body=img.closest(&#x27;.body&#x27;);return [...body.querySelectorAll(&#x27;img&#x27;)].indexOf(img);}
+$(&#x27;#imgPick&#x27;).onclick=()=&gt;pickImage(&#x27;바꿀 이미지 고르기&#x27;,$(&#x27;#imgSrc&#x27;).value,u=&gt;{$(&#x27;#imgSrc&#x27;).value=u;$(&#x27;#imgApply&#x27;).click();});
 $(&#x27;#scaleRange&#x27;).oninput=e=&gt;$(&#x27;#scaleNum&#x27;).value=e.target.value;
 $(&#x27;#scaleNum&#x27;).oninput=e=&gt;$(&#x27;#scaleRange&#x27;).value=e.target.value;
 $(&#x27;#scale100&#x27;).onclick=()=&gt;{$(&#x27;#scaleNum&#x27;).value=100;$(&#x27;#scaleRange&#x27;).value=100;};
