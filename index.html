@@ -1749,7 +1749,6 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 
   /* ----- 편집기 전용 표시 (내보내기에는 안 들어감) ----- */
   .r20log{position:relative;max-width:760px;margin:0 auto;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-  .r20log .message:hover{outline:1px dashed #9aa3c7;outline-offset:-1px}
   .r20log .message.found{animation:foundFlash 1.6s ease-out}
   @keyframes foundFlash{0%,40%{box-shadow:inset 0 0 0 2px var(--accent)}100%{box-shadow:inset 0 0 0 2px transparent}}
   .r20log .spacer{cursor:pointer;position:relative}
@@ -1817,6 +1816,23 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
     &lt;/div&gt;
 
     &lt;div class=&quot;card&quot;&gt;
+      &lt;h3&gt;표시 설정 &lt;small&gt;내보낼 때도 적용&lt;/small&gt;&lt;/h3&gt;
+      &lt;div class=&quot;stack&quot;&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optTopLine&quot; checked&gt;최상단 구분선 넣기&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optUnify&quot; checked&gt;내 메시지 색 통일&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optTable&quot; checked&gt;표 너비 최적화&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optDescLine&quot; checked&gt;/desc 메시지 구분선&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optEmote&quot; checked&gt;/em · /emas 주황색&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optTime&quot;&gt;메시지 시간 표시&lt;/label&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;h3&gt;이미지 주소 바꾸기 &lt;small id=&quot;imgCount&quot;&gt;&lt;/small&gt;&lt;/h3&gt;
+      &lt;button id=&quot;openImgs&quot; style=&quot;width:100%&quot;&gt;목록 보기&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card&quot;&gt;
       &lt;h3&gt;일괄 정리&lt;/h3&gt;
       &lt;div class=&quot;stack&quot;&gt;
         &lt;button class=&quot;danger&quot; id=&quot;delHidden&quot;&gt;숨김 메시지 모두 삭제&lt;/button&gt;
@@ -1829,24 +1845,8 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
     &lt;/div&gt;
 
     &lt;div class=&quot;card&quot;&gt;
-      &lt;h3&gt;표시 설정 &lt;small&gt;내보낼 때도 적용&lt;/small&gt;&lt;/h3&gt;
-      &lt;div class=&quot;stack&quot;&gt;
-        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optUnify&quot; checked&gt;내 메시지 색 통일&lt;/label&gt;
-        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optTable&quot; checked&gt;표 너비 최적화&lt;/label&gt;
-        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optEmote&quot; checked&gt;/em · /emas 주황색&lt;/label&gt;
-        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optDescLine&quot; checked&gt;/desc 메시지 구분선&lt;/label&gt;
-        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optTime&quot;&gt;메시지 시간 표시&lt;/label&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;div class=&quot;card&quot;&gt;
       &lt;h3&gt;시트 템플릿&lt;/h3&gt;
       &lt;div class=&quot;stack&quot; id=&quot;sheetList&quot;&gt;&lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;div class=&quot;card&quot;&gt;
-      &lt;h3&gt;이미지 주소 바꾸기 &lt;small id=&quot;imgCount&quot;&gt;&lt;/small&gt;&lt;/h3&gt;
-      &lt;button id=&quot;openImgs&quot; style=&quot;width:100%&quot;&gt;목록 보기&lt;/button&gt;
     &lt;/div&gt;
     &lt;/div&gt;
 
@@ -2019,7 +2019,7 @@ $(&#x27;#shOk&#x27;).onclick=()=&gt;{
 /* ================= 데이터 ================= */
 // 메시지: {uid,id,type,cls,you,name,avatar,hasAvatar,tstamp,head,noSpacer,body}
 let list=[], undoStack=[], redoStack=[];
-let opts={unify:true,table:true,emote:true,descLine:true,time:false,sheets:{coc7:true}};
+let opts={unify:true,table:true,emote:true,descLine:true,time:false,topLine:true,sheets:{coc7:true}};
 const CHAT=new Set([&#x27;general&#x27;,&#x27;whisper&#x27;,&#x27;rollresult&#x27;,&#x27;hidden&#x27;]);
 const isChat=m=&gt;CHAT.has(m.type)&amp;&amp;!!m.name;
 const spk=m=&gt;m.name+&#x27;\u0000&#x27;+(m.avatar||&#x27;&#x27;);
@@ -2081,7 +2081,7 @@ function parseLog(html){
 
 /* ---- 그리기 ---- */
 const GRAY_BODY=/^&lt;span style=&quot;color:\s*(#a{3}(a{3})?|rgb\(170,\s*170,\s*170\))\s*;?&quot;&gt;[\s\S]*&lt;\/span&gt;$/i;
-function msgHTML(m,view){
+function msgHTML(m,view,first=false){
   const cls=[&#x27;message&#x27;,...m.cls.split(/\s+/).filter(Boolean)];
   if(m.you&amp;&amp;!opts.unify)cls.push(&#x27;you&#x27;);
   if(view&amp;&amp;m.uid===editing)cls.push(&#x27;editing&#x27;);
@@ -2093,6 +2093,7 @@ function msgHTML(m,view){
   if(m.type===&#x27;emote&#x27;)head=avatar+spacer;
   else if(CHAT.has(m.type)&amp;&amp;m.name){ if(m.head)head=spacer+avatar+(m.tstamp?`&lt;span class=&quot;tstamp&quot; aria-hidden=&quot;true&quot;${NE}&gt;${esc(m.tstamp)}&lt;/span&gt;`:&#x27;&#x27;)+`&lt;span class=&quot;by&quot;&gt;${esc(m.name)}:&lt;/span&gt;`; }
   else head=spacer;
+  if(first&amp;&amp;opts.topLine&amp;&amp;!head.includes(&#x27;class=&quot;spacer&quot;&#x27;))head=`&lt;div class=&quot;spacer&quot; data-top${NE}&gt;&lt;/div&gt;`+head;
   const gray=view&amp;&amp;GRAY_BODY.test(m.body.trim());
   const body=view?`&lt;span class=&quot;body&quot;&gt;${m.body}&lt;/span&gt;`:m.body;
   const ce=view&amp;&amp;m.uid===editing?&#x27; contenteditable=&quot;false&quot;&#x27;:&#x27;&#x27;;
@@ -2133,7 +2134,7 @@ function render(keepScroll=true){
   const st=view.scrollTop;
   let h=&#x27;&#x27;;
   for(const m of list){
-    h+=msgHTML(m,true);
+    h+=msgHTML(m,true,m===list[0]);
     if(m.uid===editing)h+=editBoxHTML(m).replace(&#x27;&lt;div class=&quot;editbox&quot;&#x27;,&#x27;&lt;div class=&quot;editbox&quot; contenteditable=&quot;false&quot;&#x27;);
   }
   view.innerHTML=`&lt;div class=&quot;r20log&quot;&gt;&lt;div id=&quot;tools&quot;&gt;&lt;button data-a=&quot;up&quot; title=&quot;위로&quot;&gt;↑&lt;/button&gt;&lt;button data-a=&quot;down&quot; title=&quot;아래로&quot;&gt;↓&lt;/button&gt;&lt;button data-a=&quot;edit&quot; title=&quot;종류 · 이름 · 아바타 · 링크/이미지 넣기&quot;&gt;✎&lt;/button&gt;&lt;button data-a=&quot;add&quot; title=&quot;아래에 메시지 추가&quot;&gt;＋&lt;/button&gt;&lt;button data-a=&quot;del&quot; title=&quot;삭제&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;content&quot; contenteditable=&quot;true&quot; spellcheck=&quot;false&quot;&gt;${h}&lt;/div&gt;&lt;/div&gt;`;
@@ -2201,7 +2202,7 @@ $(&#x27;#delSpk&#x27;).onclick=()=&gt;{
   if(!confirm(`${[...names].join(&#x27;, &#x27;)}\n메시지 ${n}개를 삭제할까요? (되돌리기 가능)`))return;
   commit(list.filter(m=&gt;!(isChat(m)&amp;&amp;names.has(m.name))),`${n}개를 삭제했어요`);
 };
-const OPT={optUnify:&#x27;unify&#x27;,optTable:&#x27;table&#x27;,optEmote:&#x27;emote&#x27;,optDescLine:&#x27;descLine&#x27;,optTime:&#x27;time&#x27;};
+const OPT={optUnify:&#x27;unify&#x27;,optTable:&#x27;table&#x27;,optEmote:&#x27;emote&#x27;,optDescLine:&#x27;descLine&#x27;,optTopLine:&#x27;topLine&#x27;,optTime:&#x27;time&#x27;};
 for(const id in OPT)$(&#x27;#&#x27;+id).onchange=e=&gt;{opts[OPT[id]]=e.target.checked;render();saveSoon();};
 
 /* ---- 이미지·링크 주소 바꾸기 ---- */
@@ -2251,7 +2252,7 @@ view.addEventListener(&#x27;click&#x27;,e=&gt;{
   if(tb){act(tb.dataset.a,hoverUid);return;}
   const msg=e.target.closest(&#x27;.message&#x27;);if(!msg)return;
   const uid=msg.dataset.uid;
-  if(e.target.classList.contains(&#x27;spacer&#x27;)&amp;&amp;uid!==editing){removeSpacer(uid);return;}
+  if(e.target.classList.contains(&#x27;spacer&#x27;)&amp;&amp;!e.target.hasAttribute(&#x27;data-top&#x27;)&amp;&amp;uid!==editing){removeSpacer(uid);return;}
   const img=e.target.closest(&#x27;.body img&#x27;);
   if(img&amp;&amp;uid!==editing){e.preventDefault();openImg(uid,img);return;}
   if(e.target.closest(&#x27;.body a&#x27;)&amp;&amp;uid!==editing)e.preventDefault();
@@ -2611,7 +2612,7 @@ $(&#x27;#resetAll&#x27;).onclick=()=&gt;{if(!list.length)return;if(!confirm(&#x2
 /* ================= 내보내기 ================= */
 function exportHTML(){
   const title=$(&#x27;#title&#x27;).value.trim()||&#x27;Roll20 로그 백업&#x27;;
-  const body=list.map(m=&gt;msgHTML(m,false)).join(&#x27;\n&#x27;);
+  const body=list.map((m,i)=&gt;msgHTML(m,false,i===0)).join(&#x27;\n&#x27;);
   return `&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ko&quot;&gt;
 &lt;head&gt;
