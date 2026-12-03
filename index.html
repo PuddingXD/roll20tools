@@ -191,6 +191,9 @@
   #toast.show{opacity:1}
 &lt;/style&gt;
 &lt;style id=&quot;tune&quot;&gt;
+  header{height:56px;padding:0 16px!important;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box}
+  header h1{font-size:17px!important;font-weight:700;margin:0 10px 0 0!important;letter-spacing:-.2px;line-height:1}
+  main{padding:12px 16px!important}
   header h1 span{color:#3e5c82}
   button{border-color:#dfe2e6;color:#3d4450;border-radius:6px}
   button:hover:not(:disabled){border-color:#5b7ba3;color:#3e5c82;background:#f3f6fa}
@@ -910,6 +913,9 @@ if(typeof document!==&#x27;undefined&#x27;){
         .color-code { font-size: 13px; font-family: monospace; color: var(--text-main); font-weight: 500; }
         input.color-hex { flex: 1; min-width: 0; width: 100% !important; padding: 2px 4px !important; border: 1px solid transparent !important; background: transparent !important; font-family: monospace !important; font-size: 13px !important; text-transform: uppercase; box-shadow: none !important; }
         .color-pickers &gt; .color-field { min-width: 0; }
+        .fs-row { display: flex; align-items: center; gap: 5px; margin: 2px 0 2px; font-size: 11.5px; color: var(--text-sub); }
+        .fs-row input[type=&quot;number&quot;] { width: 58px !important; padding: 3px 6px !important; text-align: right; }
+        .fs-row em { font-style: normal; margin-right: 8px; }
         input.color-hex:focus { border-color: var(--border-input) !important; background: #fff !important; }
         input.color-hex.bad { color: #c0392b; }
         
@@ -1004,6 +1010,13 @@ if(typeof document!==&#x27;undefined&#x27;){
   .atelier-link:hover{background:#ff3d7f;color:#fff;border-color:#ff3d7f;transform:translateY(-2px)}
 
   .appbar h1 span{color:#3e5c82}
+  .content-panel{flex:none;width:380px!important}
+  body.three-col .atelier-link{right:424px}
+  .content-panel #hTextContent{min-height:190px}
+  .content-panel #rData{min-height:190px}
+  .content-panel #eData{min-height:140px}
+  .appbar{height:56px;min-height:0!important;padding:0 16px;box-sizing:border-box}
+  .appbar h1{font-size:17px;font-weight:700;line-height:1}
   .preview-panel{background-image:none!important}
   .input-group &gt; label:first-child{color:#4a6a92}
   button.action-btn{border-radius:6px;color:#3d4450;border-color:#dfe2e6}
@@ -1068,8 +1081,8 @@ if(typeof document!==&#x27;undefined&#x27;){
                     &lt;div class=&quot;font-chk-box&quot;&gt;
                         &lt;span class=&quot;sub-label&quot; style=&quot;width: 100%; margin-bottom: 4px; font-weight: 600;&quot;&gt;적용 구역 선택&lt;/span&gt;
                         &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkMain&quot;&gt; 타이틀&lt;/label&gt;
-                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkSub&quot; checked&gt; 대제목&lt;/label&gt;
-                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkDesc&quot; checked&gt; 소제목&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkSub&quot; checked&gt; 제목&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkDesc&quot; checked&gt; 부연 설명&lt;/label&gt;
                         &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkText&quot; checked&gt; 본문/표&lt;/label&gt;
                     &lt;/div&gt;
                     &lt;div class=&quot;section-desc&quot; style=&quot;margin-top: 4px; font-size: 11px; color: #868c94;&quot;&gt;※ 한글 폰트여도 환경에 따라 안되는 폰트들이 상당히 있습니다.&lt;/div&gt;
@@ -1083,7 +1096,7 @@ if(typeof document!==&#x27;undefined&#x27;){
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;hTopImgFile&quot; accept=&quot;image/*&quot;&gt;
                     &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
-                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgW&quot; value=&quot;460&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgW&quot; value=&quot;476&quot;&gt;&lt;/div&gt;
                         &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgH&quot; value=&quot;140&quot;&gt;&lt;/div&gt;
                     &lt;/div&gt;
                     &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hTopPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hTopPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
@@ -1103,11 +1116,13 @@ if(typeof document!==&#x27;undefined&#x27;){
                         &lt;span class=&quot;sub-label&quot;&gt;영문 메인 타이틀&lt;/span&gt;
                         &lt;input type=&quot;text&quot; id=&quot;hMainTitle&quot; value=&quot;Handout&quot;&gt;
                         
-                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;대제목&lt;/span&gt;
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;제목&lt;/span&gt;
                         &lt;input type=&quot;text&quot; id=&quot;hSubTitle&quot; value=&quot;핸드아웃 이름&quot;&gt;
+                        &lt;div class=&quot;fs-row&quot;&gt;&lt;span&gt;크기&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hSubSize&quot; value=&quot;14&quot; step=&quot;0.5&quot; min=&quot;6&quot; max=&quot;40&quot;&gt;&lt;em&gt;pt&lt;/em&gt;&lt;/div&gt;
                         
-                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;소제목 (마크다운 지원)&lt;/span&gt;
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;부연 설명 (마크다운 지원)&lt;/span&gt;
                         &lt;input type=&quot;text&quot; id=&quot;hDescTitle&quot; value=&quot;핸드아웃 부연 설명&quot;&gt;
+                        &lt;div class=&quot;fs-row&quot;&gt;&lt;span&gt;크기&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hDescSize&quot; value=&quot;11&quot; step=&quot;0.5&quot; min=&quot;6&quot; max=&quot;40&quot;&gt;&lt;em&gt;pt&lt;/em&gt;&lt;span&gt;행간&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hDescLH&quot; value=&quot;1.8&quot; step=&quot;0.1&quot; min=&quot;1&quot; max=&quot;3&quot;&gt;&lt;/div&gt;
                         
                         &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;본문 정렬&lt;/span&gt;
                         &lt;select id=&quot;hTextAlign&quot; style=&quot;margin-bottom: 4px;&quot;&gt;
@@ -1120,6 +1135,7 @@ if(typeof document!==&#x27;undefined&#x27;){
                         &lt;textarea id=&quot;hTextContent&quot; rows=&quot;5&quot;&gt;핸드아웃 내용
 ***볼드기울기***, **볼드**, *기울기*를 지원합니다.
 roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/textarea&gt;
+                        &lt;div class=&quot;fs-row&quot;&gt;&lt;span&gt;크기&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTextSize&quot; value=&quot;10&quot; step=&quot;0.5&quot; min=&quot;6&quot; max=&quot;40&quot;&gt;&lt;em&gt;pt&lt;/em&gt;&lt;span&gt;행간&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTextLH&quot; value=&quot;1.8&quot; step=&quot;0.1&quot; min=&quot;1&quot; max=&quot;3&quot;&gt;&lt;/div&gt;
                     &lt;/div&gt;
 
                     &lt;div id=&quot;sub-enemy-panel&quot; class=&quot;sub-content&quot;&gt;
@@ -1203,7 +1219,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;hBotImgFile&quot; accept=&quot;image/*&quot;&gt;
                     &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
-                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgW&quot; value=&quot;460&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgW&quot; value=&quot;476&quot;&gt;&lt;/div&gt;
                         &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgH&quot; value=&quot;140&quot;&gt;&lt;/div&gt;
                     &lt;/div&gt;
                     &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hBotPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hBotPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
@@ -1292,6 +1308,22 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
         &lt;/div&gt;
     &lt;/div&gt;
 
+    &lt;script&gt;
+    (function () {
+        // 핸드아웃: 꾸밈 설정(왼쪽) / 서식·내용(가운데) / 미리보기(오른쪽)
+        const tab = document.getElementById(&#x27;tab-handout&#x27;);
+        const groups = [...tab.children].filter(e =&gt; e.classList.contains(&#x27;input-group&#x27;));
+        const by = t =&gt; groups.find(g =&gt; { const l = g.querySelector(&#x27;label&#x27;); return l &amp;&amp; l.textContent.trim().startsWith(t); });
+        const fmt = by(&#x27;서식&#x27;);
+        [&#x27;테마&#x27;, &#x27;상단&#x27;, &#x27;중간&#x27;, &#x27;하단&#x27;, &#x27;웹폰트&#x27;].map(by).forEach(g =&gt; g &amp;&amp; tab.appendChild(g));
+        const col = document.createElement(&#x27;div&#x27;); col.className = &#x27;control-panel content-panel&#x27;;
+        const wrap = document.createElement(&#x27;div&#x27;); wrap.className = &#x27;tab-content active&#x27;; wrap.id = &#x27;tab-handout-content&#x27;;
+        if (fmt) wrap.appendChild(fmt);
+        col.appendChild(wrap);
+        document.querySelector(&#x27;.preview-panel&#x27;).after(col);
+        document.body.classList.add(&#x27;three-col&#x27;);
+    })();
+    &lt;/script&gt;
     &lt;style id=&quot;dynamic-font-style&quot;&gt;&lt;/style&gt;
 
     &lt;script&gt;
@@ -1423,10 +1455,11 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
             },
 
             resetTab() {
-                const tab = document.querySelector(&#x27;.tab-content.active&#x27;);
-                if (!tab) return;
+                const tabs = [...document.querySelectorAll(&#x27;.tab-content.active&#x27;)];
+                if (!tabs.length) return;
+                const tab = tabs[0];
                 if (!confirm(&#x27;입력한 내용을 모두 지우고 처음 상태로 되돌릴까요?&#x27;)) return;
-                tab.querySelectorAll(&#x27;input, textarea, select&#x27;).forEach(el =&gt; {
+                tabs.flatMap(t =&gt; [...t.querySelectorAll(&#x27;input, textarea, select&#x27;)]).forEach(el =&gt; {
                     if (el.type === &#x27;file&#x27;) el.value = &#x27;&#x27;;
                     else if (el.type === &#x27;checkbox&#x27; || el.type === &#x27;radio&#x27;) el.checked = el.defaultChecked;
                     else if (el.tagName === &#x27;SELECT&#x27;) [...el.options].forEach(o =&gt; o.selected = o.defaultSelected);
@@ -1501,19 +1534,21 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 
                     if (this.currentSubTab === &#x27;basic&#x27;) {
                         const align = document.getElementById(&#x27;hTextAlign&#x27;).value || &#x27;center&#x27;;
+                        const num = (id, d) =&gt; { const v = parseFloat(document.getElementById(id).value); return isFinite(v) &amp;&amp; v &gt; 0 ? v : d; };
+                        const subSz = num(&#x27;hSubSize&#x27;, 14), descSz = num(&#x27;hDescSize&#x27;, 11), descLH = num(&#x27;hDescLH&#x27;, 1.8), textSz = num(&#x27;hTextSize&#x27;, 10), textLH = num(&#x27;hTextLH&#x27;, 1.8);
                         contentHTML = `
                             &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
                                 &lt;span style=&quot;font-family: ${fontMain}; font-size: 32px; font-weight: 900; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;hMainTitle&#x27;).value}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontSub}; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: ${fg};&quot;&gt;${document.getElementById(&#x27;hSubTitle&#x27;).value}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontSub}; font-size: ${subSz}pt; font-weight: 700; letter-spacing: 0.5px; color: ${fg};&quot;&gt;${document.getElementById(&#x27;hSubTitle&#x27;).value}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 12px 24px 6px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontDesc}; font-size: 13px; opacity: 0.85; color: ${fg}; font-weight: 500;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hDescTitle&#x27;).value)}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontDesc}; font-size: ${descSz}pt; line-height: ${descLH}; opacity: 0.85; color: ${fg}; font-weight: 500;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hDescTitle&#x27;).value)}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 6px 45px 30px 45px; text-align: ${align}; word-break: keep-all; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontText}; font-size: 14px; line-height: 1.7; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hTextContent&#x27;).value)}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontText}; font-size: ${textSz}pt; line-height: ${textLH}; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hTextContent&#x27;).value)}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                         `;
                     } else if (this.currentSubTab === &#x27;enemy&#x27;) {
@@ -1607,7 +1642,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         `;
                     }
 
-                    finalHTML = `&lt;table style=&quot;width: 100%; max-width: 460px; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;&quot;&gt;
+                    finalHTML = `&lt;table style=&quot;width: 476px; max-width: 100%; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;&quot;&gt;
                         &lt;tbody&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 0; margin: 0; line-height: 0; border: none;&quot;&gt;${topHTML}&lt;/td&gt;&lt;/tr&gt;
                             ${contentHTML}
@@ -1818,11 +1853,13 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     hTopImgUrl: [&#x27;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&#x27;],
                     hBotImgUrl: [&#x27;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&#x27;],
                     iTopImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=800&amp;auto=format&amp;fit=crop&#x27;],
-                    iBotImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&#x27;]
+                    iBotImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&#x27;],
+                    hTopImgW: [&#x27;460&#x27;], hBotImgW: [&#x27;460&#x27;]
                 };
                 let changed = false;
                 Object.keys(OLD).forEach(id =&gt; {
-                    if (typeof data[id] === &#x27;string&#x27; &amp;&amp; OLD[id].includes(data[id].trim().toLowerCase().replace(/^(?!#|http)/, &#x27;#&#x27;))) { delete data[id]; changed = true; }
+                    const v = typeof data[id] === &#x27;string&#x27; ? data[id].trim().toLowerCase() : null;
+                    if (v !== null &amp;&amp; (OLD[id].includes(v) || OLD[id].includes(&#x27;#&#x27; + v))) { delete data[id]; changed = true; }
                 });
                 if (changed) { try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) {} }
                 Object.keys(data).forEach(id =&gt; {
@@ -1969,6 +2006,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
         .color-code { font-size: 13px; font-family: monospace; color: var(--text-main); font-weight: 500; }
         input.color-hex { flex: 1; min-width: 0; width: 100% !important; padding: 2px 4px !important; border: 1px solid transparent !important; background: transparent !important; font-family: monospace !important; font-size: 13px !important; text-transform: uppercase; box-shadow: none !important; }
         .color-pickers &gt; .color-field { min-width: 0; }
+        .fs-row { display: flex; align-items: center; gap: 5px; margin: 2px 0 2px; font-size: 11.5px; color: var(--text-sub); }
+        .fs-row input[type=&quot;number&quot;] { width: 58px !important; padding: 3px 6px !important; text-align: right; }
+        .fs-row em { font-style: normal; margin-right: 8px; }
         input.color-hex:focus { border-color: var(--border-input) !important; background: #fff !important; }
         input.color-hex.bad { color: #c0392b; }
         
@@ -2063,6 +2103,13 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .atelier-link:hover{background:#ff3d7f;color:#fff;border-color:#ff3d7f;transform:translateY(-2px)}
 
   .appbar h1 span{color:#3e5c82}
+  .content-panel{flex:none;width:380px!important}
+  body.three-col .atelier-link{right:424px}
+  .content-panel #hTextContent{min-height:190px}
+  .content-panel #rData{min-height:190px}
+  .content-panel #eData{min-height:140px}
+  .appbar{height:56px;min-height:0!important;padding:0 16px;box-sizing:border-box}
+  .appbar h1{font-size:17px;font-weight:700;line-height:1}
   .preview-panel{background-image:none!important}
   .input-group &gt; label:first-child{color:#4a6a92}
   button.action-btn{border-radius:6px;color:#3d4450;border-color:#dfe2e6}
@@ -2125,8 +2172,8 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     &lt;div class=&quot;font-chk-box&quot;&gt;
                         &lt;span class=&quot;sub-label&quot; style=&quot;width: 100%; margin-bottom: 4px; font-weight: 600;&quot;&gt;적용 구역 선택&lt;/span&gt;
                         &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkMain&quot;&gt; 타이틀&lt;/label&gt;
-                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkSub&quot; checked&gt; 대제목&lt;/label&gt;
-                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkDesc&quot; checked&gt; 소제목&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkSub&quot; checked&gt; 제목&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkDesc&quot; checked&gt; 부연 설명&lt;/label&gt;
                         &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkText&quot; checked&gt; 본문/표&lt;/label&gt;
                     &lt;/div&gt;
                     &lt;div class=&quot;section-desc&quot; style=&quot;margin-top: 4px; font-size: 11px; color: #868c94;&quot;&gt;※ 한글 폰트여도 환경에 따라 안되는 폰트들이 상당히 있습니다.&lt;/div&gt;
@@ -2140,7 +2187,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;hTopImgFile&quot; accept=&quot;image/*&quot;&gt;
                     &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
-                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgW&quot; value=&quot;460&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgW&quot; value=&quot;476&quot;&gt;&lt;/div&gt;
                         &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgH&quot; value=&quot;140&quot;&gt;&lt;/div&gt;
                     &lt;/div&gt;
                     &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hTopPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hTopPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
@@ -2160,11 +2207,13 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         &lt;span class=&quot;sub-label&quot;&gt;영문 메인 타이틀&lt;/span&gt;
                         &lt;input type=&quot;text&quot; id=&quot;hMainTitle&quot; value=&quot;Handout&quot;&gt;
                         
-                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;대제목&lt;/span&gt;
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;제목&lt;/span&gt;
                         &lt;input type=&quot;text&quot; id=&quot;hSubTitle&quot; value=&quot;핸드아웃 이름&quot;&gt;
+                        &lt;div class=&quot;fs-row&quot;&gt;&lt;span&gt;크기&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hSubSize&quot; value=&quot;14&quot; step=&quot;0.5&quot; min=&quot;6&quot; max=&quot;40&quot;&gt;&lt;em&gt;pt&lt;/em&gt;&lt;/div&gt;
                         
-                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;소제목 (마크다운 지원)&lt;/span&gt;
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;부연 설명 (마크다운 지원)&lt;/span&gt;
                         &lt;input type=&quot;text&quot; id=&quot;hDescTitle&quot; value=&quot;핸드아웃 부연 설명&quot;&gt;
+                        &lt;div class=&quot;fs-row&quot;&gt;&lt;span&gt;크기&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hDescSize&quot; value=&quot;11&quot; step=&quot;0.5&quot; min=&quot;6&quot; max=&quot;40&quot;&gt;&lt;em&gt;pt&lt;/em&gt;&lt;span&gt;행간&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hDescLH&quot; value=&quot;1.8&quot; step=&quot;0.1&quot; min=&quot;1&quot; max=&quot;3&quot;&gt;&lt;/div&gt;
                         
                         &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;본문 정렬&lt;/span&gt;
                         &lt;select id=&quot;hTextAlign&quot; style=&quot;margin-bottom: 4px;&quot;&gt;
@@ -2177,6 +2226,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         &lt;textarea id=&quot;hTextContent&quot; rows=&quot;5&quot;&gt;핸드아웃 내용
 ***볼드기울기***, **볼드**, *기울기*를 지원합니다.
 roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/textarea&gt;
+                        &lt;div class=&quot;fs-row&quot;&gt;&lt;span&gt;크기&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTextSize&quot; value=&quot;10&quot; step=&quot;0.5&quot; min=&quot;6&quot; max=&quot;40&quot;&gt;&lt;em&gt;pt&lt;/em&gt;&lt;span&gt;행간&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTextLH&quot; value=&quot;1.8&quot; step=&quot;0.1&quot; min=&quot;1&quot; max=&quot;3&quot;&gt;&lt;/div&gt;
                     &lt;/div&gt;
 
                     &lt;div id=&quot;sub-enemy-panel&quot; class=&quot;sub-content&quot;&gt;
@@ -2260,7 +2310,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     &lt;/div&gt;
                     &lt;input type=&quot;file&quot; id=&quot;hBotImgFile&quot; accept=&quot;image/*&quot;&gt;
                     &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
-                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgW&quot; value=&quot;460&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgW&quot; value=&quot;476&quot;&gt;&lt;/div&gt;
                         &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgH&quot; value=&quot;140&quot;&gt;&lt;/div&gt;
                     &lt;/div&gt;
                     &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hBotPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hBotPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
@@ -2486,10 +2536,11 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
             },
 
             resetTab() {
-                const tab = document.querySelector(&#x27;.tab-content.active&#x27;);
-                if (!tab) return;
+                const tabs = [...document.querySelectorAll(&#x27;.tab-content.active&#x27;)];
+                if (!tabs.length) return;
+                const tab = tabs[0];
                 if (!confirm(&#x27;입력한 내용을 모두 지우고 처음 상태로 되돌릴까요?&#x27;)) return;
-                tab.querySelectorAll(&#x27;input, textarea, select&#x27;).forEach(el =&gt; {
+                tabs.flatMap(t =&gt; [...t.querySelectorAll(&#x27;input, textarea, select&#x27;)]).forEach(el =&gt; {
                     if (el.type === &#x27;file&#x27;) el.value = &#x27;&#x27;;
                     else if (el.type === &#x27;checkbox&#x27; || el.type === &#x27;radio&#x27;) el.checked = el.defaultChecked;
                     else if (el.tagName === &#x27;SELECT&#x27;) [...el.options].forEach(o =&gt; o.selected = o.defaultSelected);
@@ -2564,19 +2615,21 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 
                     if (this.currentSubTab === &#x27;basic&#x27;) {
                         const align = document.getElementById(&#x27;hTextAlign&#x27;).value || &#x27;center&#x27;;
+                        const num = (id, d) =&gt; { const v = parseFloat(document.getElementById(id).value); return isFinite(v) &amp;&amp; v &gt; 0 ? v : d; };
+                        const subSz = num(&#x27;hSubSize&#x27;, 14), descSz = num(&#x27;hDescSize&#x27;, 11), descLH = num(&#x27;hDescLH&#x27;, 1.8), textSz = num(&#x27;hTextSize&#x27;, 10), textLH = num(&#x27;hTextLH&#x27;, 1.8);
                         contentHTML = `
                             &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
                                 &lt;span style=&quot;font-family: ${fontMain}; font-size: 32px; font-weight: 900; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;hMainTitle&#x27;).value}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontSub}; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: ${fg};&quot;&gt;${document.getElementById(&#x27;hSubTitle&#x27;).value}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontSub}; font-size: ${subSz}pt; font-weight: 700; letter-spacing: 0.5px; color: ${fg};&quot;&gt;${document.getElementById(&#x27;hSubTitle&#x27;).value}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 12px 24px 6px 24px; text-align: center; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontDesc}; font-size: 13px; opacity: 0.85; color: ${fg}; font-weight: 500;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hDescTitle&#x27;).value)}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontDesc}; font-size: ${descSz}pt; line-height: ${descLH}; opacity: 0.85; color: ${fg}; font-weight: 500;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hDescTitle&#x27;).value)}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 6px 45px 30px 45px; text-align: ${align}; word-break: keep-all; border: none;&quot;&gt;
-                                &lt;span style=&quot;font-family: ${fontText}; font-size: 14px; line-height: 1.7; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hTextContent&#x27;).value)}&lt;/span&gt;
+                                &lt;span style=&quot;font-family: ${fontText}; font-size: ${textSz}pt; line-height: ${textLH}; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hTextContent&#x27;).value)}&lt;/span&gt;
                             &lt;/td&gt;&lt;/tr&gt;
                         `;
                     } else if (this.currentSubTab === &#x27;enemy&#x27;) {
@@ -2670,7 +2723,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         `;
                     }
 
-                    finalHTML = `&lt;table style=&quot;width: 100%; max-width: 460px; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;&quot;&gt;
+                    finalHTML = `&lt;table style=&quot;width: 476px; max-width: 100%; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;&quot;&gt;
                         &lt;tbody&gt;
                             &lt;tr&gt;&lt;td style=&quot;padding: 0; margin: 0; line-height: 0; border: none;&quot;&gt;${topHTML}&lt;/td&gt;&lt;/tr&gt;
                             ${contentHTML}
@@ -2881,11 +2934,13 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     hTopImgUrl: [&#x27;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&#x27;],
                     hBotImgUrl: [&#x27;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&#x27;],
                     iTopImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=800&amp;auto=format&amp;fit=crop&#x27;],
-                    iBotImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&#x27;]
+                    iBotImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&#x27;],
+                    hTopImgW: [&#x27;460&#x27;], hBotImgW: [&#x27;460&#x27;]
                 };
                 let changed = false;
                 Object.keys(OLD).forEach(id =&gt; {
-                    if (typeof data[id] === &#x27;string&#x27; &amp;&amp; OLD[id].includes(data[id].trim().toLowerCase().replace(/^(?!#|http)/, &#x27;#&#x27;))) { delete data[id]; changed = true; }
+                    const v = typeof data[id] === &#x27;string&#x27; ? data[id].trim().toLowerCase() : null;
+                    if (v !== null &amp;&amp; (OLD[id].includes(v) || OLD[id].includes(&#x27;#&#x27; + v))) { delete data[id]; changed = true; }
                 });
                 if (changed) { try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) {} }
                 Object.keys(data).forEach(id =&gt; {
@@ -3036,6 +3091,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   button.danger:hover:not(:disabled){background:#eef2f7;border-color:#5b7ba3;color:#3e5c82}
   button.soft{color:#4a6a92;border-color:#c5d3e4}
   button.soft:hover:not(:disabled){background:#eef2f7;border-color:#5b7ba3;color:#3e5c82}
+  header{height:56px;padding:0 16px!important;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box}
+  header h1{font-size:17px!important;font-weight:700;margin:0 10px 0 0!important;letter-spacing:-.2px;line-height:1}
+  main{padding:12px 16px!important}
   header h1 span{color:#3e5c82}
   button{border-color:#dfe2e6;color:#3d4450;border-radius:6px}
   button:hover:not(:disabled){border-color:#5b7ba3;color:#3e5c82;background:#f3f6fa}
