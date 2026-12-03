@@ -16,6 +16,7 @@
   .apptab:hover { color: #27272a; }
   .apptab.active { background: #fff; color: #e0457b; border-color: #d4d4d8; }
   .apptab[data-app="maker"].active { color: #FFA200; }
+  .apptab[data-app="logbak"].active { color: #4f46e5; }
   .spacer { flex: 1; }
   .databtn { margin-bottom: 5px; border: 1px solid #d4d4d8; background: #fff; border-radius: 6px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; color: #3f3f46; }
   .databtn:hover { border-color: #4f46e5; color: #4f46e5; }
@@ -45,6 +46,7 @@
 <nav class="apptabs">
   <button class="apptab" data-app="rollggu">롤꾸 미리보기</button>
   <button class="apptab" data-app="maker">우유 통합 메이커</button>
+  <button class="apptab" data-app="logbak">로그 백업</button>
   <span class="spacer"></span>
   <button class="databtn" id="openData">내보내기 · 불러오기</button>
 </nav>
@@ -1683,13 +1685,996 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
     &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
+<iframe id="app-logbak" title="Roll20 로그 백업" allow="clipboard-write; clipboard-read" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Roll20 로그 백업&lt;/title&gt;
+&lt;style&gt;
+  :root{--bg:#f3f4f7;--panel:#fff;--line:#dcdfe6;--text:#1f2328;--muted:#6b7280;--accent:#e0457b;--accent2:#4f46e5;--danger:#c0392b}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);
+    font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif;font-size:14px}
+  header{flex:none;background:#fff;padding:10px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  header h1{margin:0 10px 0 0;font-size:17px;letter-spacing:-.2px}
+  header h1 span{color:var(--accent)}
+  header .title{width:260px}
+  header .sp{flex:1}
+  button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  button:hover:not(:disabled){border-color:var(--accent2);color:var(--accent2)}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover:not(:disabled){color:#fff;filter:brightness(.93)}
+  button.danger{color:var(--danger);border-color:#ecc4bf}
+  button.danger:hover:not(:disabled){background:var(--danger);color:#fff;border-color:var(--danger)}
+  input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#f7f8fa;color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #c7c4f5;border-color:var(--accent2)}
+  main{flex:1;min-height:0;display:flex;gap:12px;padding:12px 16px}
+  aside{flex:none;width:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+  .card h3{margin:0 0 8px;font-size:12.5px;color:var(--accent2);display:flex;align-items:center;gap:6px}
+  .card h3 small{color:var(--muted);font-weight:normal;margin-left:auto}
+  .hint{color:var(--muted);font-size:11.5px;line-height:1.55}
+  .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .row+.row{margin-top:6px}
+  .stack{display:flex;flex-direction:column;gap:6px}
+  #paste{width:100%;height:64px;resize:none;font-size:12px}
+  .chk{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;cursor:pointer}
+  .chk input{margin-top:2px}
+  .spk{max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fafafb}
+  .spk label{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:2px 0;cursor:pointer}
+  .spk label span.c{margin-left:auto;color:var(--muted);font-size:11.5px}
+  .modal.wide{width:min(760px,94vw);max-height:88vh;display:flex;flex-direction:column}
+  .modal.wide .imgs{max-height:none;flex:1;min-height:0}
+  .sheetrow{display:flex;gap:6px;align-items:center;font-size:12.5px;line-height:1.35}
+  .sheetrow .nm{flex:1;cursor:pointer;display:flex;gap:6px;align-items:center}
+  .sheetrow .slotbtn{padding:2px 7px;font-size:11.5px}
+  .imgs{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+  .imgrow{display:grid;grid-template-columns:48px 1fr;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:5px;background:#fafafb}
+  .imgrow .th{width:48px;height:48px;border-radius:4px;background:#e9eaee center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:14px;color:#b33}
+  .imgrow .u{font-size:11px;color:var(--muted);word-break:break-all;line-height:1.35}
+  .imgrow .u b{color:var(--text);font-weight:600}
+  .imgrow .ed{grid-column:1/-1;display:flex;gap:4px}
+  .imgrow .ed input{flex:1;min-width:0}
+  .stage{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .stagebar{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#fafafb}
+  .stagebar .count{color:var(--muted);font-size:12px;margin-right:auto}
+  #view{flex:1;min-height:0;overflow-y:auto;background:#e8e8ea;padding:14px}
+  .empty{color:var(--muted);text-align:center;padding:80px 20px;line-height:1.8}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:200}
+  #toast.show{opacity:1}
+
+  /* ----- 편집기 전용 표시 (내보내기에는 안 들어감) ----- */
+  .r20log{position:relative;max-width:760px;margin:0 auto;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+  .r20log .message:hover{outline:1px dashed #9aa3c7;outline-offset:-1px}
+  .r20log .message.found{animation:foundFlash 1.6s ease-out}
+  @keyframes foundFlash{0%,40%{box-shadow:inset 0 0 0 2px var(--accent)}100%{box-shadow:inset 0 0 0 2px transparent}}
+  .r20log .spacer{cursor:pointer;position:relative}
+  .r20log .spacer::after{content:&quot;&quot;;position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+  .r20log .spacer:hover{background:#e05050!important}
+  .r20log .body img{cursor:pointer}
+  .r20log .body img:hover{outline:2px solid var(--accent2)}
+  .r20log .editing .body{outline:2px solid var(--accent);outline-offset:2px;background:#fff;display:inline-block;min-width:60px;color:inherit}
+  .r20log [contenteditable]{outline:none}
+  .r20log .editing [contenteditable]{background:#fffbe6;box-shadow:0 0 0 2px #f5c542}
+  .r20log .content[contenteditable=&quot;true&quot;]{outline:none;cursor:text}
+  .r20log [contenteditable=&quot;false&quot;]{cursor:default}
+  .r20log .editbox input,.r20log .editbox select,.r20log .editbox textarea{cursor:auto}
+  #tools{position:absolute;right:6px;z-index:20;display:none;gap:2px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  #tools button{border:0;padding:3px 7px;font-size:13px;line-height:1}
+  #tools button:hover{background:#eef}
+  .editbox{max-width:760px;margin:0 auto;background:#fff;border:2px solid var(--accent);border-top:0;border-radius:0 0 8px 8px;padding:8px 10px;font-family:&quot;Pretendard&quot;,&quot;Malgun Gothic&quot;,sans-serif;font-size:12.5px;color:var(--text);font-style:normal;font-weight:normal;text-align:left}
+  .editbox .row{gap:5px}
+  .editbox label{color:var(--muted);font-size:12px}
+  .editbox input[type=text]{flex:1;min-width:120px}
+  .editbox .tb button{min-width:30px}
+
+  /* 팝업 */
+  .pop{position:fixed;z-index:150;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px;width:300px;display:none;font-size:12.5px}
+  .pop.show{display:block}
+  .pop h4{margin:0 0 8px;font-size:13px;display:flex;align-items:center}
+  .pop h4 button{margin-left:auto;border:0;font-size:16px;padding:0 4px;color:var(--muted)}
+  .pop .f{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+  .pop .f &gt; span{color:var(--muted);font-size:11.5px}
+  .pop input[type=range]{width:100%}
+  .modalbg{position:fixed;inset:0;background:rgba(20,22,30,.35);display:none;align-items:center;justify-content:center;z-index:160}
+  .modalbg.show{display:flex}
+  .modal{background:#fff;border-radius:12px;width:min(520px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 18px}
+  .modal h3{margin:0 0 12px;font-size:15px}
+  .modal .f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .modal .f &gt; span{color:var(--muted);font-size:12px}
+  .modal textarea{height:110px;resize:vertical}
+  .modal .acts{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+  @media (max-width:900px){main{flex-direction:column}aside{width:auto;max-height:40vh}}
+&lt;/style&gt;
+&lt;style id=&quot;logcss&quot;&gt;&lt;/style&gt;
+&lt;style id=&quot;sheetcss&quot;&gt;&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 로그 백업&lt;/h1&gt;
+  &lt;input type=&quot;text&quot; class=&quot;title&quot; id=&quot;title&quot; placeholder=&quot;백업 제목 (내보낼 때 페이지 제목)&quot;&gt;
+  &lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;
+  &lt;button id=&quot;undo&quot; title=&quot;되돌리기 (Ctrl+Z)&quot;&gt;↶ 되돌리기&lt;/button&gt;
+  &lt;button id=&quot;redo&quot; title=&quot;다시 하기 (Ctrl+Y)&quot;&gt;↷ 다시&lt;/button&gt;
+  &lt;button id=&quot;copyHtml&quot;&gt;HTML 복사&lt;/button&gt;
+  &lt;button class=&quot;primary&quot; id=&quot;exportBtn&quot;&gt;HTML로 내보내기&lt;/button&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+  &lt;aside&gt;
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;h3&gt;로그 불러오기&lt;/h3&gt;
+      &lt;textarea id=&quot;paste&quot; placeholder=&quot;Roll20 채팅 기록 페이지에서 Ctrl+A → Ctrl+C 한 다음, 여기를 누르고 Ctrl+V&quot;&gt;&lt;/textarea&gt;
+      &lt;div class=&quot;row&quot; style=&quot;margin-top:6px&quot;&gt;
+        &lt;button id=&quot;fileBtn&quot;&gt;파일 열기 (.html / .txt)&lt;/button&gt;
+        &lt;input type=&quot;file&quot; id=&quot;file&quot; accept=&quot;.html,.htm,.txt&quot; hidden&gt;
+        &lt;label class=&quot;chk&quot; style=&quot;margin-left:auto&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;append&quot;&gt;뒤에 이어 붙이기&lt;/label&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;h3&gt;일괄 정리&lt;/h3&gt;
+      &lt;div class=&quot;stack&quot;&gt;
+        &lt;button class=&quot;danger&quot; id=&quot;delHidden&quot;&gt;숨김 메시지 모두 삭제&lt;/button&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;hint&quot; style=&quot;margin-bottom:4px&quot;&gt;캐릭터 메시지 일괄 삭제&lt;/div&gt;
+          &lt;div class=&quot;spk&quot; id=&quot;spkList&quot;&gt;&lt;/div&gt;
+          &lt;div class=&quot;row&quot; style=&quot;margin-top:5px&quot;&gt;&lt;button class=&quot;danger&quot; id=&quot;delSpk&quot;&gt;선택한 캐릭터 메시지 삭제&lt;/button&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;h3&gt;표시 설정 &lt;small&gt;내보낼 때도 적용&lt;/small&gt;&lt;/h3&gt;
+      &lt;div class=&quot;stack&quot;&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optUnify&quot; checked&gt;내 메시지 색 통일&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optTable&quot; checked&gt;표 너비 최적화&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optEmote&quot; checked&gt;/em · /emas 주황색&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optDescLine&quot; checked&gt;/desc 메시지 구분선&lt;/label&gt;
+        &lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;optTime&quot;&gt;메시지 시간 표시&lt;/label&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;h3&gt;시트 템플릿&lt;/h3&gt;
+      &lt;div class=&quot;stack&quot; id=&quot;sheetList&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;h3&gt;이미지 주소 바꾸기 &lt;small id=&quot;imgCount&quot;&gt;&lt;/small&gt;&lt;/h3&gt;
+      &lt;button id=&quot;openImgs&quot; style=&quot;width:100%&quot;&gt;목록 보기&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;/div&gt;
+
+  &lt;/aside&gt;
+
+  &lt;section class=&quot;stage&quot;&gt;
+    &lt;div class=&quot;stagebar&quot;&gt;
+      &lt;span class=&quot;count&quot; id=&quot;count&quot;&gt;메시지 0개&lt;/span&gt;
+      &lt;input type=&quot;search&quot; id=&quot;search&quot; placeholder=&quot;찾기 (엔터: 다음)&quot; style=&quot;width:170px&quot;&gt;
+      &lt;button id=&quot;addEnd&quot;&gt;＋ 맨 끝에 메시지 추가&lt;/button&gt;
+      &lt;button class=&quot;danger&quot; id=&quot;resetAll&quot;&gt;새로 시작&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;view&quot;&gt;&lt;div class=&quot;empty&quot;&gt;왼쪽에서 Roll20 로그를 붙여넣거나 파일을 열어 주세요.&lt;/div&gt;&lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+
+&lt;!-- 이미지 팝업 --&gt;
+&lt;div class=&quot;pop&quot; id=&quot;imgPop&quot;&gt;
+  &lt;h4&gt;이미지 설정&lt;button id=&quot;imgPopClose&quot;&gt;×&lt;/button&gt;&lt;/h4&gt;
+  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;크기 (원본 대비 %) &lt;b id=&quot;natSize&quot;&gt;&lt;/b&gt;&lt;/span&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;range&quot; id=&quot;scaleRange&quot; min=&quot;5&quot; max=&quot;300&quot; value=&quot;100&quot;&gt;&lt;input type=&quot;number&quot; id=&quot;scaleNum&quot; min=&quot;1&quot; max=&quot;1000&quot; value=&quot;100&quot; style=&quot;width:70px&quot;&gt;%&lt;/div&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;scale100&quot;&gt;원본 100%&lt;/button&gt;&lt;button id=&quot;scaleFit&quot;&gt;폭 맞춤(최대 100%)&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;링크 주소 (비우면 링크 없음)&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;imgHref&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;이미지 주소&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;imgSrc&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;imgApply&quot;&gt;적용&lt;/button&gt;&lt;button class=&quot;danger&quot; id=&quot;imgDel&quot;&gt;이미지 삭제&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- 메시지 추가 --&gt;
+&lt;div class=&quot;modalbg&quot; id=&quot;addBg&quot;&gt;&lt;div class=&quot;modal&quot;&gt;
+  &lt;h3 id=&quot;addTitle&quot;&gt;메시지 추가&lt;/h3&gt;
+  &lt;div class=&quot;row&quot; style=&quot;gap:10px;align-items:flex-start&quot;&gt;
+    &lt;div class=&quot;f&quot; style=&quot;flex:1&quot;&gt;&lt;span&gt;종류&lt;/span&gt;
+      &lt;select id=&quot;addType&quot;&gt;
+        &lt;option value=&quot;general&quot;&gt;일반&lt;/option&gt;
+        &lt;option value=&quot;api&quot;&gt;오너채팅(API)&lt;/option&gt;
+        &lt;option value=&quot;desc&quot;&gt;/desc&lt;/option&gt;
+        &lt;option value=&quot;emote&quot;&gt;/em&lt;/option&gt;
+        &lt;option value=&quot;whisper&quot;&gt;귓속말&lt;/option&gt;
+      &lt;/select&gt;&lt;/div&gt;
+    &lt;div class=&quot;f&quot; style=&quot;flex:1&quot;&gt;&lt;span&gt;캐릭터 이름&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;addName&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;아바타 이미지 주소 (선택)&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;addAvatar&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;내용 — **굵게**, *기울임*, 엔터 줄바꿈&lt;/span&gt;&lt;textarea id=&quot;addBody&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
+  &lt;div class=&quot;hint&quot; id=&quot;addHint&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;acts&quot;&gt;&lt;button id=&quot;addCancel&quot;&gt;취소&lt;/button&gt;&lt;button class=&quot;primary&quot; id=&quot;addOk&quot;&gt;추가&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;
+
+&lt;!-- 이미지 주소 목록 --&gt;
+&lt;div class=&quot;modalbg&quot; id=&quot;imgsBg&quot;&gt;&lt;div class=&quot;modal wide&quot;&gt;
+  &lt;h3 style=&quot;display:flex;align-items:center&quot;&gt;이미지 주소 바꾸기&lt;button id=&quot;imgsClose&quot; style=&quot;margin-left:auto;border:0;font-size:18px;color:var(--muted)&quot;&gt;×&lt;/button&gt;&lt;/h3&gt;
+  &lt;div class=&quot;imgs&quot; id=&quot;imgList&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;hint&quot; style=&quot;margin:12px 0 5px&quot;&gt;주소 일부를 한꺼번에 바꾸기&lt;/div&gt;
+  &lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;findUrl&quot; placeholder=&quot;찾을 부분&quot; style=&quot;flex:1&quot;&gt;&lt;span&gt;→&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;replUrl&quot; placeholder=&quot;바꿀 내용&quot; style=&quot;flex:1&quot;&gt;&lt;button id=&quot;replUrlBtn&quot;&gt;적용&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;
+
+&lt;!-- 커스텀 시트 CSS --&gt;
+&lt;div class=&quot;modalbg&quot; id=&quot;sheetBg&quot;&gt;&lt;div class=&quot;modal&quot;&gt;
+  &lt;h3 id=&quot;shTitle&quot;&gt;커스텀 시트 CSS&lt;/h3&gt;
+  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;시트 CSS 전체를 붙여넣기 (굴림 템플릿 부분만 자동으로 골라 써요)&lt;/span&gt;&lt;textarea id=&quot;shCss&quot; style=&quot;height:180px;font-family:Consolas,monospace;font-size:11.5px&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
+  &lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;shFileBtn&quot;&gt;CSS 파일 열기&lt;/button&gt;&lt;input type=&quot;file&quot; id=&quot;shFile&quot; accept=&quot;.css,.txt&quot; hidden&gt;&lt;span class=&quot;hint&quot; id=&quot;shInfo&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;acts&quot;&gt;&lt;button class=&quot;danger&quot; id=&quot;shClear&quot; style=&quot;margin-right:auto&quot;&gt;비우기&lt;/button&gt;&lt;button id=&quot;shCancel&quot;&gt;취소&lt;/button&gt;&lt;button class=&quot;primary&quot; id=&quot;shOk&quot;&gt;넣기&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;
+
+&lt;div id=&quot;toast&quot;&gt;&lt;/div&gt;
+
+&lt;script&gt;
+{
+/* ================= 공통 ================= */
+const $=s=&gt;document.querySelector(s);
+const esc=s=&gt;String(s??&#x27;&#x27;).replace(/&amp;/g,&#x27;&amp;amp;&#x27;).replace(/&lt;/g,&#x27;&amp;lt;&#x27;).replace(/&gt;/g,&#x27;&amp;gt;&#x27;).replace(/&quot;/g,&#x27;&amp;quot;&#x27;);
+const toast=t=&gt;{const e=$(&#x27;#toast&#x27;);e.textContent=t;e.classList.add(&#x27;show&#x27;);clearTimeout(toast.t);toast.t=setTimeout(()=&gt;e.classList.remove(&#x27;show&#x27;),2200);};
+let uidSeq=1;const nuid=()=&gt;&#x27;m&#x27;+(uidSeq++);
+
+/* ================= Roll20 채팅 모양 (편집 화면 · 내보내기 공통) ================= */
+function logCSS(o){
+  return `
+.r20log{background:#f1f1f1;color:#333;font-family:&quot;Proxima Nova&quot;,ProximaNova-Regular,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,Oxygen-Sans,Ubuntu,Cantarell,&quot;Helvetica Neue&quot;,sans-serif;font-size:13.65px;line-height:1.42857;text-align:left;word-wrap:break-word;overflow-wrap:anywhere}
+.r20log .message{position:relative;padding:0 16px 7px 45px;background:#f1f1f1;color:#333}
+.r20log .message .spacer{height:2px;background:#e1e1e1;margin:0 -12px 7px -45px}
+.r20log .message .avatar{position:absolute;top:4px;left:5px;width:28px}
+.r20log .message .avatar img{max-width:28px;max-height:28px;height:auto;border:0;vertical-align:middle}
+.r20log .message .by{font-weight:bold;position:relative;left:-5px}
+.r20log .message .tstamp{${o.time?&#x27;float:right;font-size:10px;color:#999;margin-left:6px&#x27;:&#x27;display:none&#x27;}}
+.r20log .message.desc{padding-left:15px;font-style:italic;font-weight:bold;text-align:center}
+.r20log .message.desc .spacer{margin-left:-15px${o.descLine?&#x27;&#x27;:&#x27;;visibility:hidden&#x27;}}
+.r20log .message.emote{font-style:italic;font-weight:bold;text-align:center${o.emote?&#x27;;background:#f5e4d3;color:#653e10&#x27;:&#x27;&#x27;}}
+.r20log .message.emote .spacer{${o.emote?&#x27;background:#f0c392&#x27;:&#x27;&#x27;}}
+.r20log .message.whisper{background:#f2f5d3}
+.r20log .message.whisper .spacer{background:#f0f092}
+.r20log .message.you{background:#dce8f6}
+.r20log .message.hidden-message{font-style:italic;color:#888}
+.r20log .message img{max-width:100%}
+.r20log .message a{color:#07c}
+.r20log .inlinerollresult{background:#fef68e;padding:0 3px;font-weight:bold;cursor:help;font-size:1.1em;border:2px solid #fef68e}
+.r20log .inlinerollresult.fullcrit{border-color:#3fb315}.r20log .inlinerollresult.fullfail{border-color:#b31515}.r20log .inlinerollresult.importantroll{border-color:#4a57ed}
+.r20log .rollresult .formula{display:inline-block;border:1px solid #d1d1d1;border-radius:3px;padding:0 4px;margin-bottom:3px;font-size:11px}
+.r20log .rollresult .dicon{display:inline-block;min-width:18px;text-align:center;border:1px solid #999;border-radius:3px;margin:0 1px;background:#fff}
+.r20log .rollresult .rolled{display:inline-block;font-size:18px;font-weight:bold;padding:2px 6px;border:2px solid #d1d1d1;border-radius:3px;margin-left:4px}
+.r20log .clear{clear:both}
+${o.table?&#x27;.r20log .message table{width:100%!important;max-width:100%!important;table-layout:auto}&#x27;:&#x27;&#x27;}`;
+}
+
+/* ================= 시트 템플릿 CSS ================= */
+// 기본 시트: Roll20 공식 시트 저장소(roll20-character-sheets)에서 굴림 템플릿 부분만 뽑은 CSS
+const SHEETS=[
+  {id:&#x27;coc7&#x27;,name:&#x27;CoC 7판 기본 시트&#x27;,css:&quot;.sheet-rolltemplate-coc-defence table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-defence caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-defence td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-defence td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-defence td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc-defence .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-defence-1 table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-defence-1 caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-defence-1 td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-defence-1 td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-defence-1 td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc-defence-1 .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-vehicleattack table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-vehicleattack caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-vehicleattack td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-vehicleattack td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-vehicleattack td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc-vehicleattack .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-attack table, .sheet-rolltemplate-type-coc-attack table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-attack caption, .sheet-rolltemplate-type-coc-attack caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-attack td, .sheet-rolltemplate-type-coc-attack td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-attack td.sheet-template_label, .sheet-rolltemplate-type-coc-attack td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-attack td.sheet-template_value, .sheet-rolltemplate-type-coc-attack td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc-attack .inlinerollresult, .sheet-rolltemplate-type-coc-attack .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-1 table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-1 caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-1 td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-1 td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-1 td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc-1 .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-attack-1 table, .sheet-rolltemplate-type-coc-attack-1 table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-attack-1 caption, .sheet-rolltemplate-type-coc-attack-1 caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-attack-1 td, .sheet-rolltemplate-type-coc-attack-1 td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-attack-1 td.sheet-template_label, .sheet-rolltemplate-type-coc-attack-1 td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-attack-1 td.sheet-template_value, .sheet-rolltemplate-type-coc-attack-1 td.sheet-template_value { text-align: center; max-width: 170.3px; width: 165.56px; }\n.sheet-rolltemplate-coc-attack-1 .inlinerollresult, .sheet-rolltemplate-type-coc-attack-1 .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-dice-roll table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-dice-roll caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-dice-roll td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-dice-roll td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-dice-roll td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc-dice-roll .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-dice-roll .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-bomadness-da-rt table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-bomadness-da-rt caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-bomadness-da-rt td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-bomadness-da-rt td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-bomadness-da-rt td.sheet-template_value { text-align: center; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-bomadness-da-rt .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-bomadness-da-rt .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-bomadness-rt table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-bomadness-rt caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-bomadness-rt td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-bomadness-rt td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-bomadness-rt td.sheet-template_value { text-align: center; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-bomadness-rt .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-bomadness-rt .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-mixed-bomadness-rt table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-mixed-bomadness-rt caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-mixed-bomadness-rt td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-mixed-bomadness-rt td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-mixed-bomadness-rt td.sheet-template_value { text-align: center; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-mixed-bomadness-rt .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-mixed-bomadness-rt .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-mixed-bomadness-summ table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-mixed-bomadness-summ caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-mixed-bomadness-summ td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-mixed-bomadness-summ td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-mixed-bomadness-summ td.sheet-template_value { text-align: center; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-mixed-bomadness-summ .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-mixed-bomadness-summ .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-pulp-bomadness-rt table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-pulp-bomadness-rt caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-pulp-bomadness-rt td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-pulp-bomadness-rt td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-pulp-bomadness-rt td.sheet-template_value { text-align: center; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-pulp-bomadness-rt .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-pulp-bomadness-rt .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-bomadness-da-summ table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-bomadness-da-summ caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-bomadness-da-summ td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-bomadness-da-summ td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-bomadness-da-summ td.sheet-template_value { text-align: center; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-bomadness-da-summ .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-bomadness-da-summ .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-bomadness-summ table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-bomadness-summ caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-bomadness-summ td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-bomadness-summ td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-bomadness-summ td.sheet-template_value { text-align: center; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-bomadness-summ .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-bomadness-summ .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-pulp-bomadness-summ table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-pulp-bomadness-summ caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-pulp-bomadness-summ td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-pulp-bomadness-summ td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-pulp-bomadness-summ td.sheet-template_value { text-align: center; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-pulp-bomadness-summ .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-pulp-bomadness-summ .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-defence-2 table { width: 100%; border: 1px solid black; color: black; background: rgb(227, 222, 219); }\n.sheet-rolltemplate-coc-defence-2 caption { text-align: center; background-color: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-defence-2 td { padding: 2px; border-bottom: 1px solid black; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-defence-2 td.sheet-template_label { font-weight: bold; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-defence-2 td.sheet-template_value { text-align: center; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-defence-2 .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(195, 201, 189); }\n.sheet-rolltemplate-coc-minionattack table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); }\n.sheet-rolltemplate-coc-minionattack caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-minionattack td { padding: 2px; border-bottom: 1px solid black; }\n.sheet-rolltemplate-coc-minionattack td.sheet-template_label { font-weight: bold; }\n.sheet-rolltemplate-coc-minionattack td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc-minionattack .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc-miniondef table { width: 100%; border: 1px solid black; color: black; background: rgb(227, 222, 219); }\n.sheet-rolltemplate-coc-miniondef caption { text-align: center; background-color: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-miniondef td { padding: 2px; border-bottom: 1px solid black; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-miniondef td.sheet-template_label { font-weight: bold; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-miniondef td.sheet-template_value { text-align: center; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-miniondef .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(195, 201, 189); }\n.sheet-rolltemplate-coc-init-stc table { width: 100%; border: 1px solid black; color: black; background: rgb(227, 222, 219); }\n.sheet-rolltemplate-coc-init-stc caption { text-align: center; background-color: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-init-stc td { padding: 2px; border-bottom: 1px solid black; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-init-stc td.sheet-template_label { font-weight: bold; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-init-stc td.sheet-template_value { text-align: center; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-init-stc .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(195, 201, 189); }\n.sheet-rolltemplate-coc-init-reroll table { width: 100%; border: 1px solid black; color: black; background: rgb(227, 222, 219); }\n.sheet-rolltemplate-coc-init-reroll caption { text-align: center; background-color: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-init-reroll td { padding: 2px; border-bottom: 1px solid black; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-init-reroll td.sheet-template_label { font-weight: bold; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-init-reroll td.sheet-template_value { text-align: center; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-init-reroll .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(195, 201, 189); }\n.sheet-rolltemplate-coc-one-row-center table { width: 100%; border: 1px solid black; color: black; background: rgb(227, 222, 219); }\n.sheet-rolltemplate-coc-one-row-center caption { text-align: center; background-color: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-one-row-center td { padding: 2px; background: rgb(239, 239, 239); }\n.sheet-rolltemplate-coc-one-row-center td.sheet-ammo_td { font-weight: bold; background: rgb(239, 239, 239); text-align: center; }\n.sheet-rolltemplate-coc-body-hit-loc table { width: 100%; border: 1px solid black; color: black; background: rgb(255, 255, 255); text-align: center; }\n.sheet-rolltemplate-coc-body-hit-loc caption { text-align: center; background: black; color: white; font-weight: bold; padding: 2px; border: 1px solid black; line-height: 1.6em; }\n.sheet-rolltemplate-coc-body-hit-loc td { padding: 2px; border-bottom: 1px solid black; text-align: center; }\n.sheet-rolltemplate-coc-body-hit-loc td.sheet-template_label { font-weight: bold; text-align: center; }\n.sheet-rolltemplate-coc-body-hit-loc td.sheet-template_value { text-align: center; }\n.sheet-rolltemplate-coc-body-hit-loc .inlinerollresult { display: inline-block; min-width: 1.5em; text-align: center; border: 2px solid black; background: rgb(190, 190, 190); }\n.sheet-rolltemplate-coc--body-hit-loc .inlinerollresult.importantroll { border: 2px solid black; background: rgb(190, 190, 190); text-align: center; }&quot;},
+  {id:&#x27;insane&#x27;,name:&#x27;인세인 기본 시트&#x27;,css:&quot;@font-face { font-family: HeirofLight; src: url(\&quot;https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-07@1.0/HeirofLightBold.woff\&quot;) format(\&quot;woff\&quot;); font-weight: 800; font-style: normal; }\n@font-face { font-family: Pretendard-Regular; src: url(\&quot;https://fastly.jsdelivr.net/gh/Project-Noonnu/noonfonts_2107@1.1/Pretendard-Regular.woff\&quot;) format(\&quot;woff\&quot;); font-weight: 400; font-style: normal; }\n:root { --custom-red-color: #9c4a4c; --custom-default-color: #212128; --custom-default-opacity0-color: rgba(33,33,40,0); --custom-default-opacity10-color: rgba(33,33,40,.1); --custom-default-opacity20-color: rgba(33,33,40,.2); --custom-default-opacity30-color: rgba(33,33,40,.3); --custom-default-opacity40-color: rgba(33,33,40,.4); --custom-default-opacity50-color: rgba(33,33,40,.5); --custom-default-opacity60-color: rgba(33,33,40,.6); --custom-default-opacity70-color: rgba(33,33,40,.7); --custom-default-opacity80-color: rgba(33,33,40,.8); --custom-point-color: #ff000c; --custom-point-opacity0-color: rgba(255,34,44,0); --custom-point-opacity10-color: rgba(255,34,44,.1); --custom-point-opacity20-color: rgba(255,34,44,.2); --custom-point-opacity30-color: rgba(255,34,44,.3); --custom-point-opacity40-color: rgba(255,34,44,.4); --custom-point-opacity50-color: rgba(255,34,44,.5); --custom-point-opacity60-color: rgba(255,34,44,.6); --custom-point-opacity70-color: rgba(255,34,44,.7); --custom-point-opacity80-color: rgba(255,34,44,.8); --custom-back-color: #fff; --custom-back-opacity0-color: rgba(255,255,255,0); --custom-back-opacity10-color: rgba(255,255,255,.1); --custom-back-opacity20-color: rgba(255,255,255,.2); --custom-back-opacity30-color: rgba(255,255,255,.3); --custom-back-opacity40-color: rgba(255,255,255,.4); --custom-back-opacity50-color: rgba(255,255,255,.5); --custom-back-opacity60-color: rgba(255,255,255,.6); --custom-back-opacity70-color: rgba(255,255,255,.7); --custom-back-opacity80-color: rgba(255,255,255,.8); }\n.sheet-rolltemplate-InsDesc { display: block; position: relative; padding: 1px; font-size: 12px; overflow: hidden; color: rgb(51, 51, 51) !important; }\n.sheet-rolltemplate-InsDesc * { font-family: \&quot;Malgun Gothic\&quot;, Arial, sans-serif; font-size: inherit; word-break: keep-all; line-height: 1.4; box-sizing: border-box; color: inherit !important; }\n.sheet-rolltemplate-InsDesc .inlinerollresult { display: inline !important; color: inherit !important; font-weight: inherit !important; font-size: inherit !important; opacity: 1 !important; padding: 0px !important; background: transparent !important; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; vertical-align: baseline !important; }\n.sheet-rolltemplate-InsDesc .sheet-template { display: block; border: 1px solid rgb(153, 153, 153); background: rgb(255, 255, 255); padding: 15px 10px; }\n.sheet-rolltemplate-InsDesc .sheet-mad-state ~ .sheet-template { border-color: rgb(255, 0, 12); box-shadow: rgba(255, 0, 12, 0.3) 0px 0px 10px 0px inset; }\n.sheet-rolltemplate-InsDesc .sheet-mad-state { position: absolute; top: 10px; left: -31px; height: 20px; width: 100px; line-height: 20px; z-index: 1; font-size: 11px; background: rgb(187, 59, 65); text-align: center; transform-origin: 50% 50%; transform: rotate(-45deg); color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsDesc::before, .sheet-rolltemplate-InsDesc::after, .sheet-rolltemplate-InsDesc .sheet-template::before, .sheet-rolltemplate-InsDesc .sheet-template::after { content: \&quot;\&quot;; display: block; position: absolute; width: 15px; height: 15px; border: 3px solid rgb(51, 51, 51); z-index: 1; }\n.sheet-rolltemplate-InsDesc::before { top: 0px; left: 0px; border-right-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsDesc::after { top: 0px; right: 0px; border-left-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsDesc .sheet-template::before { bottom: 0px; left: 0px; border-right-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsDesc .sheet-template::after { bottom: 0px; right: 0px; border-left-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsDesc .sheet-ch-name { text-align: center; font-size: 11px; margin-bottom: 5px; opacity: 0.5; }\n.sheet-rolltemplate-InsDesc .sheet-subj { display: block; position: relative; font-size: 15px; font-weight: 800; text-align: center; margin-bottom: 10px; }\n.sheet-rolltemplate-InsDesc .sheet-subj span { display: block; position: relative; font-size: 13px; font-weight: 400; opacity: 0.7; color: rgb(255, 0, 12) !important; }\n.sheet-rolltemplate-InsDesc .sheet-desc { text-align: center; }\n.sheet-rolltemplate-InsDesc .sheet-desc.sheet-emot { font-size: 15px; font-weight: 800; }\n.sheet-rolltemplate-InsPlot { display: block; position: relative; padding: 1px; font-size: 12px; overflow: hidden; color: rgb(51, 51, 51) !important; }\n.sheet-rolltemplate-InsPlot * { font-size: inherit; word-break: keep-all; line-height: 1.4; box-sizing: border-box; color: inherit !important; }\n.sheet-rolltemplate-InsPlot .inlinerollresult { display: inline !important; color: inherit !important; font-weight: inherit !important; font-size: inherit !important; opacity: 1 !important; padding: 0px !important; background: transparent !important; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; vertical-align: baseline !important; }\n.sheet-rolltemplate-InsPlot .sheet-template { display: block; border: 1px solid rgb(153, 153, 153); background: rgb(255, 255, 255); padding: 15px 40px; }\n.sheet-rolltemplate-InsPlot .sheet-mad-state ~ .sheet-template { box-shadow: rgba(255, 0, 12, 0.3) 0px 0px 10px 0px inset; border-color: rgb(255, 0, 12) !important; }\n.sheet-rolltemplate-InsPlot .sheet-mad-state { position: absolute; top: 10px; left: -31px; height: 20px; width: 100px; line-height: 20px; z-index: 1; font-size: 11px; background: rgb(187, 59, 65); text-align: center; transform-origin: 50% 50%; transform: rotate(-45deg); color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsPlot::before, .sheet-rolltemplate-InsPlot::after, .sheet-rolltemplate-InsPlot .sheet-template::before, .sheet-rolltemplate-InsPlot .sheet-template::after { content: \&quot;\&quot;; display: block; position: absolute; width: 15px; height: 15px; border: 3px solid rgb(51, 51, 51); z-index: 1; }\n.sheet-rolltemplate-InsPlot::before { top: 0px; left: 0px; border-right-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsPlot::after { top: 0px; right: 0px; border-left-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsPlot .sheet-template::before { bottom: 0px; left: 0px; border-right-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsPlot .sheet-template::after { bottom: 0px; right: 0px; border-left-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsPlot .sheet-template { display: block; position: relative; }\n.sheet-rolltemplate-InsPlot .sheet-template &gt; * { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; }\n.sheet-rolltemplate-InsPlot .sheet-template &gt; * &gt; * { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; }\n.sheet-rolltemplate-InsPlot .sheet-template .sheet-evas em { font-size: 1.2em; font-weight: 800; font-style: normal; display: inline-block; vertical-align: middle; background: rgb(0, 0, 0); padding: 0.2em 0.5em; border-radius: 5px; color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsPlot .sheet-template .sheet-evas .sheet-tit em { background: rgba(0, 0, 0, 0.6); }\n.sheet-rolltemplate-InsPlot .sheet-template .sheet-random em { font-weight: 800; }\n.sheet-rolltemplate-InsPlot .sheet-template .sheet-random * { font-style: normal; }\n.sheet-rolltemplate-InsPlot .sheet-template .sheet-random i { font-size: 0.9em; font-weight: 800; font-style: normal; display: inline-block; vertical-align: middle; background: rgb(0, 0, 0); padding: 0.2em 0.5em; border-radius: 5px; color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsPlot .sheet-template .sheet-random span { flex-direction: row-reverse; }\n.sheet-rolltemplate-InsPlot .sheet-template .sheet-random span i { background: rgb(153, 153, 153); }\n.sheet-rolltemplate-InsDice { display: block; position: relative; padding: 1px; font-size: 12px; overflow: hidden; color: rgb(51, 51, 51) !important; }\n.sheet-rolltemplate-InsDice * { font-size: inherit; word-break: keep-all; line-height: 1.4; box-sizing: border-box; color: inherit !important; }\n.sheet-rolltemplate-InsDice .inlinerollresult { display: inline !important; color: inherit !important; font-weight: inherit !important; font-size: inherit !important; opacity: 1 !important; padding: 0px !important; background: transparent !important; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; vertical-align: baseline !important; }\n.sheet-rolltemplate-InsDice .sheet-template { display: block; border: 1px solid rgb(153, 153, 153); background: rgb(255, 255, 255); padding: 10px 5px; }\n.sheet-rolltemplate-InsDice .sheet-mad-state ~ .sheet-template { border-color: rgb(255, 0, 12); box-shadow: rgba(255, 0, 12, 0.3) 0px 0px 10px 0px inset; }\n.sheet-rolltemplate-InsDice .sheet-mad-state { position: absolute; top: 10px; left: -31px; height: 20px; width: 100px; line-height: 20px; z-index: 1; font-size: 11px; background: rgb(187, 59, 65); text-align: center; transform-origin: 50% 50%; transform: rotate(-45deg); color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsDice::before, .sheet-rolltemplate-InsDice::after, .sheet-rolltemplate-InsDice .sheet-template::before, .sheet-rolltemplate-InsDice .sheet-template::after { content: \&quot;\&quot;; display: block; position: absolute; width: 15px; height: 15px; border: 3px solid rgb(51, 51, 51); z-index: 1; }\n.sheet-rolltemplate-InsDice::before { top: 0px; left: 0px; border-right-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsDice::after { top: 0px; right: 0px; border-left-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsDice .sheet-template::before { bottom: 0px; left: 0px; border-right-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsDice .sheet-template::after { bottom: 0px; right: 0px; border-left-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsDice .sheet-template { display: block; position: relative; }\n.sheet-rolltemplate-InsDice .sheet-ch-name { text-align: center; font-size: 11px; margin-bottom: 5px; opacity: 0.5; }\n.sheet-rolltemplate-InsDice .sheet-dice-area { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total { width: 80px; text-align: center; position: relative; }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-roll { position: relative; }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-dice-val { display: block; position: relative; font-size: 25px; font-weight: 800; z-index: 0; line-height: 35px; margin-bottom: 5px; }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-dice-val::before { content: \&quot;t\&quot;; font-family: dicefontd20; font-size: 2em; display: block; position: absolute; top: 50%; left: 50%; opacity: 0.3; z-index: -1; transform: translate(-50%, -50%); }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-mod { display: block; position: absolute; right: 0px; bottom: 0px; text-shadow: rgb(0, 0, 0) 1px 0px 0px, rgb(0, 0, 0) 0.540302px 0.841471px 0px, rgb(0, 0, 0) -0.416147px 0.909297px 0px, rgb(0, 0, 0) -0.989992px 0.14112px 0px, rgb(0, 0, 0) -0.653644px -0.756802px 0px, rgb(0, 0, 0) 0.283662px -0.958924px 0px, rgb(0, 0, 0) 0.96017px -0.279415px 0px; color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-detail-dice { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-detail-dice &gt; * { display: block; position: relative; font-size: 11px; z-index: 1; }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-detail-dice &gt; ::before { content: \&quot;t\&quot;; font-family: dicefontd20; display: block; position: absolute; top: 50%; left: 50%; font-size: 1.5em; opacity: 0.5; z-index: -1; transform: translate(-50%, -50%); }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-detail-dice .fullfail { color: rgb(255, 0, 12) !important; }\n.sheet-rolltemplate-InsDice .sheet-dice-area .sheet-total .sheet-detail-dice .fullcrit { color: rgb(209, 187, 31) !important; }\n.sheet-rolltemplate-InsDice .sheet-data { width: calc(100% - 90px); text-align: right; }\n.sheet-rolltemplate-InsDice .sheet-data &gt; * { display: block; padding-right: 10px; }\n.sheet-rolltemplate-InsDice .sheet-data .sheet-subj { display: block; position: relative; font-size: 15px; font-weight: 800; }\n.sheet-rolltemplate-InsDice .sheet-data .sheet-target-result { margin: 5px -5px 5px 0px; padding: 0px; }\n.sheet-rolltemplate-InsDice .sheet-data .sheet-target-result &gt; * { display: block; position: relative; padding: 5px 15px 5px 0px; background: rgb(51, 51, 51); z-index: 0; color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsDice .sheet-data .sheet-target-result &gt; ::before { content: \&quot;\&quot;; display: block; position: absolute; inset: 0px; z-index: -1; background: linear-gradient(90deg, rgb(255, 255, 255) 0%, rgba(255, 255, 255, 0) 100%); }\n.sheet-rolltemplate-InsDice .sheet-data .sheet-target-result .sheet-fumble { background: rgb(209, 27, 27); }\n.sheet-rolltemplate-InsDice .sheet-data .sheet-target-result .sheet-fail { background: rgb(114, 114, 127); }\n.sheet-rolltemplate-InsDice .sheet-data .sheet-target-result .sheet-succed { background: rgb(138, 201, 211); }\n.sheet-rolltemplate-InsDice .sheet-data .sheet-target-result .sheet-special { background: rgb(209, 187, 30); }\n.sheet-rolltemplate-InsAfter { display: block; position: relative; padding: 1px; font-size: 12px; overflow: hidden; color: rgb(51, 51, 51) !important; }\n.sheet-rolltemplate-InsAfter * { font-size: inherit; word-break: keep-all; line-height: 1.4; box-sizing: border-box; color: inherit !important; }\n.sheet-rolltemplate-InsAfter .inlinerollresult { display: inline !important; color: inherit !important; font-weight: inherit !important; font-size: inherit !important; opacity: 1 !important; padding: 0px !important; background: transparent !important; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; vertical-align: baseline !important; }\n.sheet-rolltemplate-InsAfter .sheet-template { display: block; border: 1px solid rgb(153, 153, 153); background: rgb(255, 255, 255); padding: 15px 10px; }\n.sheet-rolltemplate-InsAfter .sheet-mad-state ~ .sheet-template { border-color: rgb(255, 0, 12); box-shadow: rgba(255, 0, 12, 0.3) 0px 0px 10px 0px inset; }\n.sheet-rolltemplate-InsAfter .sheet-mad-state { position: absolute; top: 10px; left: -31px; height: 20px; width: 100px; line-height: 20px; z-index: 1; font-size: 11px; background: rgb(187, 59, 65); text-align: center; transform-origin: 50% 50%; transform: rotate(-45deg); color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsAfter::before, .sheet-rolltemplate-InsAfter::after, .sheet-rolltemplate-InsAfter .sheet-template::before, .sheet-rolltemplate-InsAfter .sheet-template::after { content: \&quot;\&quot;; display: block; position: absolute; width: 15px; height: 15px; border: 3px solid rgb(51, 51, 51); z-index: 1; }\n.sheet-rolltemplate-InsAfter::before { top: 0px; left: 0px; border-right-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsAfter::after { top: 0px; right: 0px; border-left-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsAfter .sheet-template::before { bottom: 0px; left: 0px; border-right-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsAfter .sheet-template::after { bottom: 0px; right: 0px; border-left-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsAfter .sheet-ch-name { text-align: center; font-size: 11px; margin-bottom: 5px; opacity: 0.5; }\n.sheet-rolltemplate-InsAfter .sheet-subj { display: block; position: relative; font-size: 15px; font-weight: 800; text-align: center; margin-bottom: 10px; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total { width: 80px; text-align: center; position: relative; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-roll { position: relative; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-dice-val { display: block; position: relative; font-size: 25px; font-weight: 800; z-index: 0; line-height: 35px; margin-bottom: 5px; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-dice-val::before { content: \&quot;t\&quot;; font-family: dicefontd20; font-size: 2em; display: block; position: absolute; top: 50%; left: 50%; opacity: 0.3; z-index: -1; transform: translate(-50%, -50%); }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-mod { display: block; position: absolute; right: 0px; bottom: 0px; text-shadow: rgb(0, 0, 0) 1px 0px 0px, rgb(0, 0, 0) 0.540302px 0.841471px 0px, rgb(0, 0, 0) -0.416147px 0.909297px 0px, rgb(0, 0, 0) -0.989992px 0.14112px 0px, rgb(0, 0, 0) -0.653644px -0.756802px 0px, rgb(0, 0, 0) 0.283662px -0.958924px 0px, rgb(0, 0, 0) 0.96017px -0.279415px 0px; color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-detail-dice { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-detail-dice &gt; * { display: block; position: relative; font-size: 11px; z-index: 1; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-detail-dice &gt; ::before { content: \&quot;t\&quot;; font-family: dicefontd20; display: block; position: absolute; top: 50%; left: 50%; font-size: 1.5em; opacity: 0.5; z-index: -1; transform: translate(-50%, -50%); }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-detail-dice .fullfail { color: rgb(255, 0, 12) !important; }\n.sheet-rolltemplate-InsAfter .sheet-dice-area .sheet-total .sheet-detail-dice .fullcrit { color: rgb(209, 187, 31) !important; }\n.sheet-rolltemplate-InsAfter .sheet-data { width: calc(100% - 90px); text-align: right; }\n.sheet-rolltemplate-InsAfter .sheet-data &gt; * { display: block; padding-right: 10px; }\n.sheet-rolltemplate-InsAfter .sheet-data .sheet-subj { display: block; position: relative; font-size: 15px; font-weight: 800; text-align: right; }\n.sheet-rolltemplate-InsAfter .sheet-data .sheet-target-result { margin: 5px -5px 5px 0px; padding: 0px; }\n.sheet-rolltemplate-InsAfter .sheet-data .sheet-target-result &gt; * { display: block; position: relative; padding: 5px 15px 5px 0px; background: rgb(51, 51, 51); z-index: 0; color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsAfter .sheet-data .sheet-target-result &gt; ::before { content: \&quot;\&quot;; display: block; position: absolute; inset: 0px; z-index: -1; background: linear-gradient(90deg, rgb(255, 255, 255) 0%, rgba(255, 255, 255, 0) 100%); }\n.sheet-rolltemplate-InsAfter .sheet-data .sheet-target-result .sheet-fumble { background: rgb(209, 27, 27); }\n.sheet-rolltemplate-InsAfter .sheet-data .sheet-target-result .sheet-fail { background: rgb(114, 114, 127); }\n.sheet-rolltemplate-InsAfter .sheet-data .sheet-target-result .sheet-succed { background: rgb(138, 201, 211); }\n.sheet-rolltemplate-InsAfter .sheet-data .sheet-target-result .sheet-special { background: rgb(209, 187, 30); }\n.sheet-rolltemplate-InsAfter .sheet-fear-result { border-top: 1px solid rgba(0, 0, 0, 0.2); margin-top: 10px; padding-top: 10px; font-size: 14px; font-weight: 800; text-align: center; }\n.sheet-rolltemplate-InsAfter .sheet-fear-result em { font-style: normal; }\n.sheet-rolltemplate-InsAfter .sheet-sub-subj { display: block; position: relative; font-size: 14px; font-weight: 800; margin-bottom: 10px; }\n.sheet-rolltemplate-InsAfter .sheet-sub-subj::before { content: \&quot;■ \&quot;; }\n.sheet-rolltemplate-InsAfter .sheet-respect-total, .sheet-rolltemplate-InsAfter .sheet-respect-result &gt; * { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; padding: 5px; }\n.sheet-rolltemplate-InsAfter .sheet-respect-total { border-top: 2px solid rgb(51, 51, 51); border-bottom: 1px solid rgb(51, 51, 51); }\n.sheet-rolltemplate-InsAfter .sheet-respect-result { border-bottom: 1px solid rgb(51, 51, 51); padding: 5px 0px; }\n.sheet-rolltemplate-InsSkill { display: block; position: relative; padding: 1px; font-size: 12px; overflow: hidden; color: rgb(51, 51, 51) !important; }\n.sheet-rolltemplate-InsSkill * { font-size: inherit; word-break: keep-all; line-height: 1.4; box-sizing: border-box; color: inherit !important; }\n.sheet-rolltemplate-InsSkill .inlinerollresult { display: inline !important; color: inherit !important; font-weight: inherit !important; font-size: inherit !important; opacity: 1 !important; padding: 0px !important; background: transparent !important; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; vertical-align: baseline !important; }\n.sheet-rolltemplate-InsSkill .sheet-template { display: block; border: 1px solid rgb(153, 153, 153); background: rgb(255, 255, 255); padding: 15px 10px; }\n.sheet-rolltemplate-InsSkill .sheet-mad-state ~ .sheet-template { border-color: rgb(255, 0, 12); box-shadow: rgba(255, 0, 12, 0.3) 0px 0px 10px 0px inset; }\n.sheet-rolltemplate-InsSkill .sheet-mad-state { position: absolute; top: 10px; left: -31px; height: 20px; width: 100px; line-height: 20px; z-index: 1; font-size: 11px; background: rgb(187, 59, 65); text-align: center; transform-origin: 50% 50%; transform: rotate(-45deg); color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsSkill::before, .sheet-rolltemplate-InsSkill::after, .sheet-rolltemplate-InsSkill .sheet-template::before, .sheet-rolltemplate-InsSkill .sheet-template::after { content: \&quot;\&quot;; display: block; position: absolute; width: 15px; height: 15px; border: 3px solid rgb(51, 51, 51); z-index: 1; }\n.sheet-rolltemplate-InsSkill::before { top: 0px; left: 0px; border-right-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsSkill::after { top: 0px; right: 0px; border-left-width: 0px; border-bottom-width: 0px; }\n.sheet-rolltemplate-InsSkill .sheet-template::before { bottom: 0px; left: 0px; border-right-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsSkill .sheet-template::after { bottom: 0px; right: 0px; border-left-width: 0px; border-top-width: 0px; }\n.sheet-rolltemplate-InsSkill .sheet-ch-name { text-align: center; font-size: 11px; margin-bottom: 5px; opacity: 0.5; }\n.sheet-rolltemplate-InsSkill .sheet-subj { display: block; position: relative; font-size: 15px; font-weight: 800; text-align: center; margin-bottom: 10px; }\n.sheet-rolltemplate-InsSkill .sheet-template &gt; .sheet-subj span { display: block; position: relative; font-size: 13px; font-weight: 400; opacity: 0.7; color: rgb(255, 0, 12) !important; }\n.sheet-rolltemplate-InsSkill .sheet-desc { text-align: center; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; border-top: 1px solid rgba(0, 0, 0, 0.2); border-bottom: 1px solid rgba(0, 0, 0, 0.2); margin: 10px 0px; padding: 10px 0px; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-subj { text-align: right; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total { width: 80px; text-align: center; position: relative; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-roll { position: relative; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-dice-val { display: block; position: relative; font-size: 25px; font-weight: 800; z-index: 0; line-height: 35px; margin-bottom: 5px; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-dice-val::before { content: \&quot;t\&quot;; font-family: dicefontd20; font-size: 2em; display: block; position: absolute; top: 50%; left: 50%; opacity: 0.3; z-index: -1; transform: translate(-50%, -50%); }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-mod { display: block; position: absolute; right: 0px; bottom: 0px; text-shadow: rgb(0, 0, 0) 1px 0px 0px, rgb(0, 0, 0) 0.540302px 0.841471px 0px, rgb(0, 0, 0) -0.416147px 0.909297px 0px, rgb(0, 0, 0) -0.989992px 0.14112px 0px, rgb(0, 0, 0) -0.653644px -0.756802px 0px, rgb(0, 0, 0) 0.283662px -0.958924px 0px, rgb(0, 0, 0) 0.96017px -0.279415px 0px; color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-detail-dice { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-detail-dice &gt; * { display: block; position: relative; font-size: 11px; z-index: 1; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-detail-dice &gt; ::before { content: \&quot;t\&quot;; font-family: dicefontd20; display: block; position: absolute; top: 50%; left: 50%; font-size: 1.5em; opacity: 0.5; z-index: -1; transform: translate(-50%, -50%); }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-detail-dice .fullfail { color: rgb(255, 0, 12) !important; }\n.sheet-rolltemplate-InsSkill .sheet-dice-area .sheet-total .sheet-detail-dice .fullcrit { color: rgb(209, 187, 31) !important; }\n.sheet-rolltemplate-InsSkill .sheet-data { width: calc(100% - 90px); text-align: right; }\n.sheet-rolltemplate-InsSkill .sheet-data &gt; * { display: block; padding-right: 10px; }\n.sheet-rolltemplate-InsSkill .sheet-data .sheet-subj { display: block; position: relative; font-size: 15px; font-weight: 800; }\n.sheet-rolltemplate-InsSkill .sheet-data .sheet-target-result { margin: 5px -5px 5px 0px; padding: 0px; }\n.sheet-rolltemplate-InsSkill .sheet-data .sheet-target-result &gt; * { display: block; position: relative; padding: 5px 15px 5px 0px; background: rgb(51, 51, 51); z-index: 0; color: rgb(255, 255, 255) !important; }\n.sheet-rolltemplate-InsSkill .sheet-data .sheet-target-result &gt; ::before { content: \&quot;\&quot;; display: block; position: absolute; inset: 0px; z-index: -1; background: linear-gradient(90deg, rgb(255, 255, 255) 0%, rgba(255, 255, 255, 0) 100%); }\n.sheet-rolltemplate-InsSkill .sheet-data .sheet-target-result .sheet-fumble { background: rgb(209, 27, 27); }\n.sheet-rolltemplate-InsSkill .sheet-data .sheet-target-result .sheet-fail { background: rgb(114, 114, 127); }\n.sheet-rolltemplate-InsSkill .sheet-data .sheet-target-result .sheet-succed { background: rgb(138, 201, 211); }\n.sheet-rolltemplate-InsSkill .sheet-data .sheet-target-result .sheet-special { background: rgb(209, 187, 30); }\n.sheet-rolltemplate-Ninpo, .sheet-rolltemplate-npc { font-family: sans-serif; }\n.sheet-rolltemplate-Ninpo a[href^=\&quot;~\&quot;] { background-color: transparent; padding: 0px; color: rgb(24, 44, 74); display: inline-block; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; text-align: left; font-family: sans-serif; font-size: 0.95em; line-height: 1em; text-transform: capitalize; white-space: pre; font-weight: bold; }\n.sheet-rolltemplate-Ninpo a:hover { color: rgb(190, 32, 46); }\n.sheet-rolltemplate-Ninpo .inlinerollresult, .sheet-rolltemplate-npc .inlinerollresult { background-color: transparent; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-weight: bold; cursor: help; font-size: 1.25em; padding: 2px; }\n.sheet-rolltemplate-Ninpo .inlinerollresult { color: rgb(24, 44, 74); }\n.sheet-rolltemplate-npc .inlinerollresult { color: rgb(34, 34, 34); }\n.sheet-rolltemplate-Ninpo .sheet-resright .inlinerollresult, .sheet-rolltemplate-npc .sheet-bigres .inlinerollresult { font-size: 1.6em; line-height: 1.45em; }\n.sheet-rolltemplate-Ninpo .sheet-success, .sheet-rolltemplate-npc .sheet-success { color: rgb(36, 115, 5); }\n.sheet-rolltemplate-Ninpo .sheet-failure, .sheet-rolltemplate-npc .sheet-failure { color: rgb(190, 32, 46); }\n.sheet-rolltemplate-Ninpo .inlinerollresult.fullcrit, .sheet-rolltemplate-npc .inlinerollresult.fullcrit { border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: rgb(36, 115, 5); }\n.sheet-rolltemplate-Ninpo .inlinerollresult.importantroll, .sheet-rolltemplate-npc .inlinerollresult.importantroll { border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: rgb(74, 87, 237); }\n.sheet-rolltemplate-Ninpo .inlinerollresult.fullfail, .sheet-rolltemplate-npc .inlinerollresult.fullfail { border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: rgb(190, 32, 46); }\n.sheet-rolltemplate-Ninpo .sheet-flexatk, .sheet-rolltemplate-npc .sheet-flexatk { display: flex; justify-content: space-between; align-items: center; }\n.sheet-rolltemplate-Ninpo .sheet-flexatk { border-top: 1px dotted rgb(24, 44, 74); }\n.sheet-rolltemplate-npc .sheet-flexatk { border-top: 1px dotted rgb(60, 37, 23); }\n.sheet-rolltemplate-Ninpo .sheet-spacer, .sheet-rolltemplate-npc .sheet-spacer { flex-grow: 2; }\n.sheet-rolltemplate-Ninpo .sheet-flexdmg, .sheet-rolltemplate-npc .sheet-flexdmg { display: flex; align-items: center; }\n.sheet-rolltemplate-Ninpo div, .sheet-rolltemplate-Ninpo span, .sheet-rolltemplate-Ninpo img, .sheet-rolltemplate-npc div, .sheet-rolltemplate-npc span, .sheet-rolltemplate-npc img { box-sizing: border-box; }\n.sheet-rolltemplate-Ninpo div, .sheet-rolltemplate-npc div { margin: 0px; padding: 0px; }\n.sheet-rolltemplate-Ninpo img, .sheet-rolltemplate-npc img { margin: 0px; padding: 0px; }\n.sheet-rolltemplate-Ninpo .sheet-center, .sheet-rolltemplate-npc .sheet-center { text-align: center; }\n.sheet-rolltemplate-Ninpo .sheet-right, .sheet-rolltemplate-npc .sheet-right { text-align: right; }\n.sheet-rolltemplate-Ninpo .sheet-ital, .sheet-rolltemplate-npc .sheet-ital { font-style: italic; }\n.sheet-rolltemplate-Ninpo .sheet-inl, .sheet-rolltemplate-npc .sheet-inl { display: inline; }\n.sheet-rolltemplate-Ninpo .sheet-bold, .sheet-rolltemplate-npc .sheet-bold { font-weight: bold; }\n.sheet-rolltemplate-Ninpo .sheet-vtop, .sheet-rolltemplate-npc .sheet-vtop { vertical-align: top; }\n.sheet-rolltemplate-Ninpo .sheet-myrow, .sheet-rolltemplate-npc .sheet-myrow { padding: 0px 1px 0px 2px; }\n.sheet-rolltemplate-Ninpo .sheet-bordered .sheet-myrow:nth-child(2n+1) { background: linear-gradient(to left, white, rgb(216, 219, 230)); }\n.sheet-rolltemplate-npc .sheet-bordered .sheet-myrow:nth-child(2n) { background: linear-gradient(to left, rgba(195, 153, 107, 0.48), white); }\n.sheet-rolltemplate-Ninpo div.sheet-charname { border-style: solid; border-width: 1px 1px 0px; padding: 1px 1px 1px 2px; background-color: white; border-color: rgb(24, 44, 74); }\n.sheet-rolltemplate-npc div.sheet-charname { padding: 4px 0px 1px; background-color: transparent; margin-left: -14px; text-shadow: rgb(253, 253, 253) 1px 1px; font-size: 1em; }\n.sheet-rolltemplate-Ninpo div.sheet-notes, .sheet-rolltemplate-npc div.sheet-notes { max-height: 220px; overflow-y: auto; border-width: 1px; border-style: solid; margin-top: 2px; padding: 1px 1px 1px 2px; background-color: rgb(221, 221, 221); border-color: rgb(187, 187, 187); }\n.sheet-rolltemplate-Ninpo div.sheet-desc, .sheet-rolltemplate-npc div.sheet-desc { max-height: 220px; overflow-y: auto; border-width: 1px; border-style: solid; margin-top: 2px; padding: 1px 1px 1px 2px; }\n.sheet-rolltemplate-Ninpo div.sheet-desc { background-color: white; border-color: rgb(24, 44, 74); }\n.sheet-rolltemplate-npc div.sheet-desc { border-color: rgb(60, 37, 23); background-color: white; }\n.sheet-rolltemplate-Ninpo span.sheet-notes, .sheet-rolltemplate-npc span.sheet-notes { font-family: sans-serif; font-size: 0.9em; color: black; }\n.sheet-rolltemplate-Ninpo .sheet-lbl, .sheet-rolltemplate-npc .sheet-lbl { text-align: left; font-family: sans-serif; font-size: 0.95em; line-height: 1em; text-transform: capitalize; white-space: pre; }\n.sheet-rolltemplate-Ninpo .sheet-lbl { color: rgb(24, 44, 74); }\n.sheet-rolltemplate-npc .sheet-lbl { color: rgb(60, 37, 23); }\n.sheet-rolltemplate-Ninpo .sheet-bordered, .sheet-rolltemplate-npc .sheet-bordered { border-style: solid; border-width: 1px; text-align: left; vertical-align: top; position: relative; }\n.sheet-rolltemplate-Ninpo .sheet-icon, .sheet-rolltemplate-npc .sheet-icon { position: absolute; top: 6px; left: -40px; width: 40px; text-align: center; }\n.sheet-rolltemplate-Ninpo .sheet-icon::after, .sheet-rolltemplate-npc .sheet-icon::after { font-size: 1.55em; }\n.sheet-rolltemplate-Ninpo .sheet-icon::after { color: rgb(24, 44, 74); }\n.sheet-rolltemplate-npc .sheet-icon::after { color: rgb(60, 37, 23); }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-initiative::after, .sheet-rolltemplate-npc .sheet-icon.sheet-initiative::after { font-family: Pictos; content: \&quot;g\&quot;; font-size: 2em; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-skill::after, .sheet-rolltemplate-npc .sheet-icon.sheet-skill::after { font-family: Pictos; content: \&quot;x\&quot;; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-hp::after, .sheet-rolltemplate-npc .sheet-icon.sheet-hp::after { font-family: Pictos; content: \&quot;k\&quot;; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-save::after, .sheet-rolltemplate-npc .sheet-icon.sheet-save::after { font-family: \&quot;Pictos Custom\&quot;; content: \&quot;e\&quot;; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-attackdamage::after, .sheet-rolltemplate-npc .sheet-icon.sheet-attackdamage::after { font-family: \&quot;Pictos Custom\&quot;; font-weight: bold; content: \&quot;⚔t\&quot;; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-attack::after, .sheet-rolltemplate-npc .sheet-icon.sheet-attack::after { font-family: \&quot;Pictos Custom\&quot;; font-weight: bold; content: \&quot;⚔\&quot;; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-damage::after, .sheet-rolltemplate-npc .sheet-icon.sheet-damage::after { font-family: \&quot;Pictos Custom\&quot;; font-weight: bold; content: \&quot;t\&quot;; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-ability::after, .sheet-rolltemplate-npc .sheet-icon.sheet-ability::after { font-family: Pictos; content: \&quot;U\&quot;; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-feat::after, .sheet-rolltemplate-npc .sheet-icon.sheet-feat::after { font-family: Pictos; content: \&quot;E\&quot;; }\n.sheet-rolltemplate-Ninpo .sheet-icon.sheet-spell::after, .sheet-rolltemplate-npc .sheet-icon.sheet-spell::after { font-family: \&quot;Pictos Three\&quot;; content: \&quot;j\&quot;; font-size: 2em; }\n.sheet-rolltemplate-Ninpo .sheet-bordered { background-color: white; border-color: rgb(24, 44, 74); }\n.sheet-rolltemplate-npc .sheet-bordered { background-color: white; border-color: rgb(60, 37, 23); }\n.sheet-rolltemplate-Ninpo .sheet-symbol, .sheet-rolltemplate-npc .sheet-symbol { font-family: \&quot;Pictos Custom\&quot;; font-size: 1.3em; font-weight: bold; line-height: 1em; }\n.sheet-rolltemplate-Ninpo .sheet-smallname, .sheet-rolltemplate-npc .sheet-smallname { font-family: sans-serif; font-size: 0.9em; }\n.sheet-rolltemplate-Ninpo .sheet-smallname { color: rgb(24, 44, 74); }\n.sheet-rolltemplate-npc .sheet-smallname { color: rgb(60, 37, 23); }\n.sheet-rolltemplate-Ninpo img.sheet-brdright, .sheet-rolltemplate-Ninpo img.sheet-brdleft { display: inline-block; position: absolute; vertical-align: top; top: 0px; }\n.sheet-rolltemplate-Ninpo img.sheet-brdleft { left: 0px; }\n.sheet-rolltemplate-Ninpo img.sheet-brdright { right: 0px; }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel, .sheet-rolltemplate-npc .sheet-blacklabel { display: inline-block; vertical-align: top; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; position: relative; font-size: 0.9em; }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel { background-color: rgb(24, 44, 74); color: white; }\n.sheet-rolltemplate-npc .sheet-blacklabel { background-color: transparent; color: rgb(60, 37, 23); font-weight: bold; }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel.sheet-top { height: 36px; width: 85%; max-width: 85%; vertical-align: top; padding-right: 27px; }\n.sheet-rolltemplate-npc .sheet-blacklabel.sheet-top { height: 36px; width: 78%; max-width: 78%; vertical-align: top; padding-right: 27px; }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel.sheet-top img.sheet-brdright, .sheet-rolltemplate-npc .sheet-blacklabel.sheet-top img.sheet-brdright { width: 26px; height: 36px; }\n.sheet-rolltemplate-Ninpo span.sheet-med { font-weight: normal; font-size: 0.9em; }\n.sheet-rolltemplate-npc span.sheet-med { font-style: italic; color: rgb(60, 37, 23); font-size: 0.9em; font-weight: bold; }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel.sheet-med, .sheet-rolltemplate-npc .sheet-blacklabel.sheet-med { height: 20px; vertical-align: top; white-space: nowrap; line-height: 1.5em; font-weight: bold; }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel.sheet-med { min-width: 75px; padding: 0px 20px 0px 2px; }\n.sheet-rolltemplate-npc .sheet-blacklabel.sheet-med { min-width: 70px; padding: 0px 2px; background: linear-gradient(to right, rgba(195, 153, 107, 0.48), white); }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel.sheet-med.sheet-right { padding: 0px 2px 0px 20px; text-align: right; }\n.sheet-rolltemplate-npc .sheet-blacklabel.sheet-med.sheet-right { text-align: right; background: linear-gradient(to left, rgba(195, 153, 107, 0.48), white); }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel.sheet-med.sheet-yellow { color: rgb(230, 221, 148); font-weight: normal; }\n.sheet-rolltemplate-npc .sheet-blacklabel.sheet-med.sheet-yellow { color: rgb(80, 20, 20); font-weight: normal; }\n.sheet-rolltemplate-Ninpo .sheet-blacklabel.sheet-med img.sheet-brdleft, .sheet-rolltemplate-npc .sheet-blacklabel.sheet-med img.sheet-brdleft, .sheet-rolltemplate-Ninpo .sheet-blacklabel.sheet-med img.sheet-brdright, .sheet-rolltemplate-npc .sheet-blacklabel.sheet-med img.sheet-brdright { height: 20px; }&quot;},
+  {id:&#x27;cocCustom&#x27;,name:&#x27;CoC 커스텀 시트&#x27;,custom:true,css:&#x27;&#x27;},
+  {id:&#x27;insaneCustom&#x27;,name:&#x27;인세인 커스텀 시트&#x27;,custom:true,css:&quot;@font-face { font-family: HeirofLight; src: url(\&quot;https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-07@1.0/HeirofLightRegular.woff\&quot;) format(\&quot;woff\&quot;); font-weight: normal; font-style: normal; }\n@font-face { font-family: HeirofLight; src: url(\&quot;https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-07@1.0/HeirofLightBold.woff\&quot;) format(\&quot;woff\&quot;); font-weight: 800; font-style: normal; }\n:root { --sheet-body-back: #fff; --sheet-border-color: rgba(0,0,0,.1); --sheet-main-font: &#x27;Malgun Gothic&#x27;; --sheet-title-font: &#x27;Malgun Gothic&#x27;; --sheet-charactername-font: &#x27;HeirofLight&#x27;; --sheet-text-color: #333; --sheet-text-invert-color: #fff; --sheet-text-title-color: #fff; --sheet-text-point-color: #b13a3a; --sheet-text-max-color: #fb6868; --sheet-input-color: #333; --sheet-input-bak: rgba(0,0,0,.1); --sheet-input-color-dark: #fff; --sheet-input-bak-dark: rgba(255,255,255,.4); --sheet-text-placeholder-color: rgba(0,0,0,.4); --sheet-text-placeholder-color-light: rgba(255,255,255,.4); --sheet-input-check-bak: rgba(0,0,0,.05); --sheet-input-check-text: rgba(0,0,0,.3); --sheet-input-check-bak-on: #333; --sheet-input-check-text-on: #fff; --sheet-input-check-bak-on2: #b13a3a; --sheet-input-check-text-on2: #fff; --sheet-spec-bak: rgba(255,255,255,.7); --sheet-spec-line: #000; --sheet-spec-text: #333; --sheet-spec-header-bak: #000; --sheet-spec-header-line: #fff; --sheet-spec-header-text: #fff; --sheet-spec-sub-line: rgba(0,0,0,.2); --sheet-spec-sub-text: #666; --sheet-spec-fear-bak: #c7a1a1; --sheet-spec-fear-text: #fff; --sheet-spec-fear-line-sub: #fff; --sheet-spec-fear-text-sub: #fff; --sheet-spec-over: rgba(0,0,0,.1); --sheet-repeat-bak: #000; --sheet-repeat-color: #fff; }\n.sheet-rolltemplate-Insane .sheet-template-area { border: 1px solid rgb(0, 0, 0); background: url(\&quot;https://i.imgur.com/nz223p5.png\&quot;) 0px 0px repeat-x rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-name { height: 24px; line-height: 24px; color: rgb(255, 255, 255); background: url(\&quot;https://i.imgur.com/4mlGFtu.png\&quot;) 50% 0px no-repeat; }\n.sheet-rolltemplate-Insane .sheet-dice-result { color: rgb(255, 255, 255); width: 90px; height: 70px; line-height: 70px; background: url(\&quot;https://i.imgur.com/Q4adP4A.png\&quot;) 50% 50% no-repeat; }\n.sheet-rolltemplate-Insane * { font-family: \&quot;Malgun Gothic\&quot;, sans-serif !important; }\n.sheet-rolltemplate-Insane .sheet-item-subj, .sheet-rolltemplate-Insane .sheet-scene-title, .sheet-rolltemplate-Insane .sheet-fight strong, .sheet-rolltemplate-Insane .sheet-fight em, .sheet-rolltemplate-Insane .sheet-fight span, .sheet-rolltemplate-Insane .sheet-plot strong, .sheet-rolltemplate-Insane .sheet-plot span, .sheet-rolltemplate-Insane .sheet-emotion .sheet-p, .sheet-rolltemplate-Insane .sheet-emotion .sheet-m, .sheet-rolltemplate-Insane .sheet-random strong, .sheet-rolltemplate-Insane .sheet-random span { font-family: HeirofLight, sans-serif !important; }\n.sheet-rolltemplate-Insane { display: block; position: relative; max-width: 250px; margin: 0px auto; box-sizing: border-box; }\n.sheet-rolltemplate-Insane * { box-sizing: border-box; font-size: 12px; line-height: 1.2; }\n.sheet-rolltemplate-Insane .inlinerollresult { display: inline !important; font-size: 1em !important; opacity: 1 !important; padding: 0px !important; background: transparent !important; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; vertical-align: baseline !important; }\n.sheet-rolltemplate-Insane .sheet-template-area { display: block; position: relative; }\n.sheet-rolltemplate-Insane .sheet-name { display: block; position: relative; text-align: center; font-size: 12px; margin-bottom: 10px; }\n.sheet-rolltemplate-Insane .sheet-title { text-align: center; background: rgba(0, 0, 0, 0.6); color: rgb(255, 255, 255); padding: 10px 5px; font-size: 15px; font-weight: 800; margin-bottom: 10px; }\n.sheet-rolltemplate-Insane .sheet-item-subj { display: block; text-align: center; font-size: 20px; font-weight: 800; color: rgb(177, 58, 58); padding: 5px 10px 0px; }\n.sheet-rolltemplate-Insane .sheet-item-effect { line-height: 1.3; padding: 15px 10px 10px; }\n.sheet-rolltemplate-Insane .sheet-after-result { display: block; padding: 10px; }\n.sheet-rolltemplate-Insane .sheet-after-result strong { display: block; padding: 5px; font-size: 13px; text-align: center; }\n.sheet-rolltemplate-Insane .sheet-after-result .sheet-fumble { background: rgb(209, 27, 27); color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-after-result .sheet-fail { background: rgb(76, 68, 68); color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-after-result .sheet-succed { background: rgb(30, 184, 209); color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-after-result .sheet-special { background: rgb(0, 235, 94); color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-after-result p { padding-top: 10px; }\n.sheet-rolltemplate-Insane .sheet-after-result p em { font-style: normal; color: rgb(0, 0, 0); font-weight: 800; }\n.sheet-rolltemplate-Insane .sheet-after-result p em.sheet-add { color: rgb(209, 27, 27); }\n.sheet-rolltemplate-Insane .sheet-after-result p em.sheet-del { color: rgb(38, 182, 237); }\n.sheet-rolltemplate-Insane .sheet-people { text-align: center; border-bottom: 1px solid rgba(0, 0, 0, 0.1); padding: 0px 10px 10px; }\n.sheet-rolltemplate-Insane .sheet-people strong { display: inline-block; background: rgb(0, 0, 0); color: rgb(255, 255, 255); padding: 3px 5px; font-size: 11px; vertical-align: middle; }\n.sheet-rolltemplate-Insane .sheet-people span { display: inline-block; font-size: 13px; font-weight: 600; color: rgb(0, 0, 0); padding: 5px 10px; vertical-align: middle; }\n.sheet-rolltemplate-Insane .sheet-scene-title { padding: 10px; color: rgb(177, 58, 58); text-align: center; line-height: 1.3; font-size: 14px; }\n.sheet-rolltemplate-Insane .sheet-scene-text { padding: 0px 10px 10px; line-height: 1.5; }\n.sheet-rolltemplate-Insane .sheet-scene-text .inlinerollresult { font-weight: 400 !important; }\n.sheet-rolltemplate-Insane .sheet-fight { display: block; position: relative; overflow: hidden; padding: 0px 10px; margin-bottom: 15px; }\n.sheet-rolltemplate-Insane .sheet-fight strong { display: block; width: 40%; float: left; text-align: center; font-size: 18px; font-weight: 600; color: rgb(57, 71, 82); }\n.sheet-rolltemplate-Insane .sheet-fight em { display: block; width: 40%; float: right; font-style: normal; text-align: center; font-size: 18px; font-weight: 600; color: rgb(187, 79, 79); }\n.sheet-rolltemplate-Insane .sheet-fight span { display: block; position: absolute; font-size: 15px; font-weight: 600; top: 50%; transform: translateY(-50%); text-align: center; left: 0px; right: 0px; }\n.sheet-rolltemplate-Insane .sheet-plot { display: block; position: relative; padding: 0px 10px 10px; text-align: center; }\n.sheet-rolltemplate-Insane .sheet-plot strong { font-size: 14px; }\n.sheet-rolltemplate-Insane .sheet-plot strong::after { content: \&quot; / \&quot;; }\n.sheet-rolltemplate-Insane .sheet-plot span { color: rgb(177, 58, 58); font-weight: 600; font-size: 16px; }\n.sheet-rolltemplate-Insane .sheet-emotion { text-align: center; padding: 0px 10px 12px; font-size: 20px; font-weight: 600; }\n.sheet-rolltemplate-Insane .sheet-emotion .sheet-p { color: rgb(33, 150, 243); font-size: 1em; }\n.sheet-rolltemplate-Insane .sheet-emotion .sheet-p::before { content: \&quot;+\&quot;; }\n.sheet-rolltemplate-Insane .sheet-emotion .sheet-p::after { content: \&quot; / \&quot;; color: rgb(51, 51, 51); font-weight: 400; }\n.sheet-rolltemplate-Insane .sheet-emotion .sheet-m { color: rgb(220, 0, 0); font-size: 1em; }\n.sheet-rolltemplate-Insane .sheet-emotion .sheet-m::after { content: \&quot;-\&quot;; }\n.sheet-rolltemplate-Insane .sheet-random { display: block; padding: 5px 10px 20px; text-align: center; overflow: hidden; }\n.sheet-rolltemplate-Insane .sheet-random strong, .sheet-rolltemplate-Insane .sheet-random span { display: block; position: relative; width: 50%; float: left; box-sizing: border-box; white-space: nowrap; font-size: 18px; }\n.sheet-rolltemplate-Insane .sheet-random i { display: inline-block; width: 20px; height: 20px; line-height: 20px; background: rgb(0, 0, 0); color: rgb(255, 255, 255); border-radius: 3px; vertical-align: top; font-style: normal; }\n.sheet-rolltemplate-Insane .sheet-random strong::after { content: \&quot;▶\&quot;; display: block; position: absolute; top: 50%; right: 0px; transform: translate(50%, -50%); }\n.sheet-rolltemplate-Insane .sheet-random strong i { margin-right: 5px; }\n.sheet-rolltemplate-Insane .sheet-random span { font-weight: 800; color: rgb(177, 58, 58); }\n.sheet-rolltemplate-Insane .sheet-random span i { margin-left: 5px; background: rgb(177, 58, 58); }\n.sheet-rolltemplate-Insane .sheet-dice-area { display: block; position: relative; text-align: center; height: 70px; margin-left: 90px; padding-top: 10px; margin-right: 10px; }\n.sheet-rolltemplate-Insane .sheet-dice-area strong { display: block; padding-bottom: 5px; border-bottom: 1px solid rgb(0, 0, 0); font-size: 14px; }\n.sheet-rolltemplate-Insane .sheet-dice-area strong em { font-style: normal; font-size: 1em; }\n.sheet-rolltemplate-Insane .sheet-dice-area p { padding-top: 5px; line-height: 25px; }\n.sheet-rolltemplate-Insane .sheet-dice-area p span { display: inline-block; padding: 0px 0.5em; vertical-align: middle; }\n.sheet-rolltemplate-Insane .sheet-dice-area p .sheet-error { height: 20px; color: rgb(255, 255, 255); background: rgb(209, 27, 27); line-height: 20px; }\n.sheet-rolltemplate-Insane .sheet-dice-result { display: block; position: relative; text-align: center; font-size: 25px; font-weight: 800; margin: 0px auto; }\n.sheet-rolltemplate-Insane .sheet-dice-result * { color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-dice-area + .sheet-dice-result { float: left; margin-top: -70px; }\n.sheet-rolltemplate-Insane .sheet-dice-result + * { clear: both; }\n.sheet-rolltemplate-Insane .sheet-dice-result .sheet-mod { display: block; position: absolute; bottom: 0px; right: 0px; border-radius: 4px; color: rgb(255, 255, 255); padding: 4px 8px; font-size: 20px; text-shadow: rgb(0, 0, 0) -1px 0px, rgb(0, 0, 0) 0px 1px, rgb(0, 0, 0) 1px 0px, rgb(0, 0, 0) 0px -1px; }\n.sheet-rolltemplate-Insane .sheet-target-result { display: block; padding: 10px; }\n.sheet-rolltemplate-Insane .sheet-target-result strong { display: block; padding: 5px; font-size: 13px; text-align: center; }\n.sheet-rolltemplate-Insane .sheet-target-result .sheet-fumble { background: rgb(209, 27, 27); color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-target-result .sheet-fail { background: rgb(76, 68, 68); color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-target-result .sheet-succed { background: rgb(30, 184, 209); color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-target-result .sheet-special { background: rgb(0, 235, 94); color: rgb(255, 255, 255); }\n.sheet-rolltemplate-Insane .sheet-text { display: block; margin: 10px; padding: 10px; border: 1px solid rgba(0, 0, 0, 0.1); line-height: 1.5; }\n.sheet-rolltemplate-Insane .sheet-text i { display: inline-block; vertical-align: middle; padding: 2px 5px; font-size: 11px; color: rgb(255, 255, 255); font-style: normal; background: rgb(51, 51, 51); margin-right: 3px; }\n.sheet-rolltemplate-Insane .sheet-text p { padding-top: 5px; }\n.sheet-rolltemplate-Insane .sheet-respect-result { display: block; padding: 10px 0px 0px; }\n.sheet-rolltemplate-Insane .sheet-respect-result &gt; * { display: block; padding: 10px; overflow: hidden; }\n.sheet-rolltemplate-Insane .sheet-respect-result &gt; * + * { border-top: 1px solid rgb(246, 246, 246); }\n.sheet-rolltemplate-Insane .sheet-respect-result strong {  }\n.sheet-rolltemplate-Insane .sheet-respect-result span { color: rgb(177, 58, 58); font-weight: bold; }&quot;}
+];
+// Roll20 주사위 글꼴(dicefontd20)의 d20 아이콘 대체
+const D20FONT=&#x27;@font-face{font-family:&quot;dicefontd20&quot;;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkVURfgAAAEoAAAAYGNtYXAADADHAAABkAAAADRnbHlm7/HSQwAAAcwAAADeaGVhZDFrd1cAAACsAAAANmhoZWEGrAOUAAAA5AAAACRobXR4A/wAAAAAAYgAAAAGbG9jYQBvAAAAAAHEAAAABm1heHAAEAA4AAABCAAAACBuYW1le4YBsQAAAqwAAABscG9zdABbAAAAAAMYAAAAJgABAAAAAQAAyg1uyV8PPPUAAQPoAAAAAOc3GhUAAAAA5zcaFQBD/0EDpQMMAAAAAwACAAAAAAAAAAEAAAMg/zgAAAPoABQAcgN2AAEAAAAAAAAAAAAAAAAAAAABAAEAAAACADYADQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwPoAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAAHQAdAMg/zgAAAMgAMgAAAAAAAAAAAAAAAAAAAAgAAAD6AAAABQAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAIAAAAAQABAABAAAAdP//AAAAdP///40AAQAAAAAAAAAAAG8AAAANAEP/QQOlAwwABQALAA4AEQAVABkAHQAhACUAKQAtADEANQAAAREFJRElFQURBSURAyETFQcFAwUnJTMFByUDAzcTJxMHAyEDJxMHExcDATUzFQMHJzchFwcnA5T+YP5gAaD+lwFpAWmM/kbdjwEejv5gAQGfAgGfAf5g7sIjwwHdIt0B3N0i3QHDI8L+/SjnwxTDAc7DFMMCHP4g8PAB4PBA0P5g0NABoP6wAX9a9wEBPg8oDw8oD/6MAXAS/pEB/qAWAWH+nxYBYAEBbxL+kAGI4eH+cHAicXEicAAAAAAABAA2AAEAAAAAAAEACwAAAAEAAAAAAAIABwALAAMAAQQJAAEAFgASAAMAAQQJAAIADgAoZGljZWZvbnRkMjBSZWd1bGFyAGQAaQBjAGUAZgBvAG4AdABkADIAMABSAGUAZwB1AGwAYQByAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAFcAAA==) format(&quot;truetype&quot;)}&#x27;;
+const SLOT_KEY=&#x27;r20-log-backup.sheetSlots&#x27;;
+let slotCss={};try{slotCss=JSON.parse(localStorage.getItem(SLOT_KEY)||&#x27;{}&#x27;);}catch(e){}
+const sheetCssOf=sh=&gt;sh.custom&amp;&amp;slotCss[sh.id]!=null?slotCss[sh.id]:sh.css;
+const tplNames=css=&gt;[...new Set((css.match(/rolltemplate-[A-Za-z0-9_-]+/g)||[]).map(x=&gt;x.slice(13)))];
+function extractSheetCSS(css){
+  const imports=css.match(/@import[^;]+;/g)||[];
+  const sh=new CSSStyleSheet();
+  try{sh.replaceSync(css.replace(/@import[^;]+;/g,&#x27;&#x27;));}catch(e){return &#x27;&#x27;;}
+  const keep=r=&gt;{
+    if(r instanceof CSSFontFaceRule||r instanceof CSSKeyframesRule)return r.cssText;
+    if(r instanceof CSSStyleRule){const ok=r.selectorText.split(&#x27;,&#x27;).map(x=&gt;x.trim()).filter(x=&gt;/rolltemplate/i.test(x)||x===&#x27;:root&#x27;);return ok.length?ok.join(&#x27;, &#x27;)+&#x27; { &#x27;+r.style.cssText+&#x27; }&#x27;:&#x27;&#x27;;}
+    if(r instanceof CSSMediaRule){const inner=[...r.cssRules].map(keep).filter(Boolean);return inner.length?`@media ${r.conditionText} { ${inner.join(&#x27; &#x27;)} }`:&#x27;&#x27;;}
+    return &#x27;&#x27;;
+  };
+  return [...imports,...[...sh.cssRules].map(keep).filter(Boolean)].join(&#x27;\n&#x27;);
+}
+function usedTemplates(){
+  const used=new Map();
+  for(const m of list){if(!m.body.includes(&#x27;rolltemplate&#x27;))continue;
+    const re=/class=&quot;([^&quot;]*sheet-rolltemplate-([A-Za-z0-9_-]+)[^&quot;]*)&quot;(\s+style=&quot;[^&quot;]*&quot;)?/g;let x;
+    while((x=re.exec(m.body))){const r=used.get(x[2])||{n:0,inline:0};r.n++;if(x[3])r.inline++;used.set(x[2],r);}}
+  return used;
+}
+function autoSheets(){
+  const used=usedTemplates();let on=[];
+  for(const sh of SHEETS){const css=sheetCssOf(sh);if(!css)continue;
+    if(tplNames(css).some(n=&gt;used.has(n)&amp;&amp;used.get(n).inline&lt;used.get(n).n)&amp;&amp;!opts.sheets[sh.id]){opts.sheets[sh.id]=true;on.push(sh.name);}}
+  return on;
+}
+function sheetCSS(){
+  const parts=SHEETS.filter(sh=&gt;opts.sheets[sh.id]&amp;&amp;sheetCssOf(sh)).map(sh=&gt;`/* ${sh.name} */\n${sheetCssOf(sh)}`);
+  const all=parts.join(&#x27;\n&#x27;);
+  return (/dicefontd20/.test(all)?D20FONT+&#x27;\n&#x27;:&#x27;&#x27;)+all;
+}
+function refreshSheets(){
+  $(&#x27;#sheetList&#x27;).innerHTML=SHEETS.map(sh=&gt;{const has=!!sheetCssOf(sh);
+    return `&lt;div class=&quot;sheetrow&quot;&gt;&lt;label class=&quot;nm&quot;&gt;&lt;input type=&quot;checkbox&quot; data-sh=&quot;${sh.id}&quot;${opts.sheets[sh.id]&amp;&amp;has?&#x27; checked&#x27;:&#x27;&#x27;}${has?&#x27;&#x27;:&#x27; disabled&#x27;}&gt; ${esc(sh.name)}&lt;/label&gt;${sh.custom?`&lt;button class=&quot;slotbtn&quot; data-slot=&quot;${sh.id}&quot;&gt;${has?&#x27;CSS 바꾸기&#x27;:&#x27;CSS 넣기&#x27;}&lt;/button&gt;`:&#x27;&#x27;}&lt;/div&gt;`;}).join(&#x27;&#x27;);
+}
+$(&#x27;#sheetList&#x27;).addEventListener(&#x27;change&#x27;,e=&gt;{const id=e.target.dataset.sh;if(!id)return;opts.sheets[id]=e.target.checked;render();saveSoon();});
+let slotId=null;
+$(&#x27;#sheetList&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{const id=e.target.dataset.slot;if(!id)return;slotId=id;
+  const sh=SHEETS.find(x=&gt;x.id===id);$(&#x27;#shTitle&#x27;).textContent=`${sh.name} CSS`;$(&#x27;#shCss&#x27;).value=&#x27;&#x27;;$(&#x27;#shInfo&#x27;).textContent=&#x27;&#x27;;
+  $(&#x27;#shClear&#x27;).style.display=sheetCssOf(sh)?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;#sheetBg&#x27;).classList.add(&#x27;show&#x27;);setTimeout(()=&gt;$(&#x27;#shCss&#x27;).focus(),0);});
+$(&#x27;#shCancel&#x27;).onclick=()=&gt;$(&#x27;#sheetBg&#x27;).classList.remove(&#x27;show&#x27;);
+$(&#x27;#shFileBtn&#x27;).onclick=()=&gt;{$(&#x27;#shFile&#x27;).value=&#x27;&#x27;;$(&#x27;#shFile&#x27;).click();};
+$(&#x27;#shFile&#x27;).onchange=function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=()=&gt;{$(&#x27;#shCss&#x27;).value=String(r.result);$(&#x27;#shCss&#x27;).dispatchEvent(new Event(&#x27;input&#x27;));};r.readAsText(f);};
+$(&#x27;#shCss&#x27;).addEventListener(&#x27;input&#x27;,()=&gt;{const n=tplNames($(&#x27;#shCss&#x27;).value);$(&#x27;#shInfo&#x27;).textContent=n.length?`템플릿 ${n.length}종: ${n.slice(0,5).join(&#x27;, &#x27;)}${n.length&gt;5?&#x27; 외&#x27;:&#x27;&#x27;}`:&#x27;굴림 템플릿(rolltemplate) 규칙이 안 보여요&#x27;;});
+$(&#x27;#shClear&#x27;).onclick=()=&gt;{slotCss[slotId]=&#x27;&#x27;;try{localStorage.setItem(SLOT_KEY,JSON.stringify(slotCss));}catch(e){}opts.sheets[slotId]=false;
+  $(&#x27;#sheetBg&#x27;).classList.remove(&#x27;show&#x27;);render();refreshSheets();saveSoon();toast(&#x27;CSS를 비웠어요&#x27;);};
+$(&#x27;#shOk&#x27;).onclick=()=&gt;{
+  const css=extractSheetCSS($(&#x27;#shCss&#x27;).value);
+  if(!css||!tplNames(css).length){toast(&#x27;굴림 템플릿 규칙을 찾지 못했어요. 시트 CSS가 맞는지 확인해 주세요.&#x27;);return;}
+  slotCss[slotId]=css;try{localStorage.setItem(SLOT_KEY,JSON.stringify(slotCss));}catch(e){}
+  opts.sheets[slotId]=true;$(&#x27;#sheetBg&#x27;).classList.remove(&#x27;show&#x27;);render();refreshSheets();saveSoon();toast(&#x27;시트 CSS를 넣고 켰어요&#x27;);
+};
+
+/* ================= 데이터 ================= */
+// 메시지: {uid,id,type,cls,you,name,avatar,hasAvatar,tstamp,head,noSpacer,body}
+let list=[], undoStack=[], redoStack=[];
+let opts={unify:true,table:true,emote:true,descLine:true,time:false,sheets:{coc7:true}};
+const CHAT=new Set([&#x27;general&#x27;,&#x27;whisper&#x27;,&#x27;rollresult&#x27;,&#x27;hidden&#x27;]);
+const isChat=m=&gt;CHAT.has(m.type)&amp;&amp;!!m.name;
+const spk=m=&gt;m.name+&#x27;\u0000&#x27;+(m.avatar||&#x27;&#x27;);
+
+/* ---- 복사본 HTML의 의미 없는 인라인 스타일 정리 ---- */
+const NOISE=new Set([&#x27;box-sizing&#x27;,&#x27;font-variant-ligatures&#x27;,&#x27;font-variant-caps&#x27;,&#x27;orphans&#x27;,&#x27;widows&#x27;,&#x27;-webkit-text-stroke-width&#x27;,&#x27;text-decoration-thickness&#x27;,&#x27;text-decoration-style&#x27;,&#x27;font-variant-numeric&#x27;,&#x27;font-variant-east-asian&#x27;,&#x27;font-variant-alternates&#x27;,&#x27;font-variant-position&#x27;,&#x27;font-optical-sizing&#x27;,&#x27;font-kerning&#x27;,&#x27;font-feature-settings&#x27;,&#x27;font-variation-settings&#x27;,&#x27;font-stretch&#x27;]);
+const DEFVAL={&#x27;white-space&#x27;:&#x27;normal&#x27;,&#x27;letter-spacing&#x27;:&#x27;normal&#x27;,&#x27;word-spacing&#x27;:&#x27;0px&#x27;,&#x27;text-indent&#x27;:&#x27;0px&#x27;,&#x27;text-transform&#x27;:&#x27;none&#x27;,&#x27;text-align&#x27;:&#x27;start&#x27;,&#x27;text-decoration-color&#x27;:&#x27;initial&#x27;,&#x27;color&#x27;:&#x27;rgb(51, 51, 51)&#x27;,&#x27;background-color&#x27;:&#x27;rgb(241, 241, 241)&#x27;,&#x27;font-size&#x27;:&#x27;13.65px&#x27;};
+function cleanStyle(el){
+  const st=el.getAttribute(&#x27;style&#x27;);if(st==null)return;
+  const out=[];
+  for(const d of st.split(&#x27;;&#x27;)){
+    const k=d.indexOf(&#x27;:&#x27;);if(k&lt;0)continue;
+    const p=d.slice(0,k).trim().toLowerCase(),v=d.slice(k+1).trim();
+    if(!p||NOISE.has(p))continue;
+    if(DEFVAL[p]===v)continue;
+    if(p===&#x27;font-family&#x27;&amp;&amp;/Proxima Nova/i.test(v))continue;
+    out.push(p+&#x27;: &#x27;+v);
+  }
+  if(out.length)el.setAttribute(&#x27;style&#x27;,out.join(&#x27;; &#x27;));else el.removeAttribute(&#x27;style&#x27;);
+}
+
+/* ---- 불러오기 ---- */
+function parseLog(html){
+  const doc=new DOMParser().parseFromString(html,&#x27;text/html&#x27;);
+  const all=[...doc.querySelectorAll(&#x27;div.message&#x27;)].filter(e=&gt;!e.parentElement.closest(&#x27;div.message&#x27;));
+  const res=[];let last=null;
+  for(const el of all){
+    const clip=/box-sizing/.test(el.getAttribute(&#x27;style&#x27;)||&#x27;&#x27;);
+    const classes=el.className.split(/\s+/).filter(Boolean);
+    const has=c=&gt;classes.includes(c);
+    const type=has(&#x27;desc&#x27;)?&#x27;desc&#x27;:has(&#x27;emote&#x27;)?&#x27;emote&#x27;:has(&#x27;whisper&#x27;)?&#x27;whisper&#x27;:has(&#x27;rollresult&#x27;)?&#x27;rollresult&#x27;:has(&#x27;hidden-message&#x27;)?&#x27;hidden&#x27;:has(&#x27;general&#x27;)?&#x27;general&#x27;:&#x27;other&#x27;;
+    const kids=[...el.children];
+    const sp=kids.find(k=&gt;k.classList.contains(&#x27;spacer&#x27;));
+    const av=kids.find(k=&gt;k.classList.contains(&#x27;avatar&#x27;));
+    const ts=kids.find(k=&gt;k.classList.contains(&#x27;tstamp&#x27;));
+    const by=kids.find(k=&gt;k.classList.contains(&#x27;by&#x27;));
+    el.querySelectorAll(&#x27;.flyout&#x27;).forEach(f=&gt;f.remove());
+    [sp,av,ts,by].forEach(k=&gt;k&amp;&amp;k.remove());
+    if(clip)el.querySelectorAll(&#x27;[style]&#x27;).forEach(cleanStyle);
+    el.querySelectorAll(&#x27;[contenteditable]&#x27;).forEach(e=&gt;e.removeAttribute(&#x27;contenteditable&#x27;));
+    let body=el.innerHTML.replace(/^[\s​]*\n/,&#x27;&#x27;).replace(/\s+$/,&#x27;&#x27;);
+    body=body.replace(/^\s+/,&#x27;&#x27;);
+    const img=av&amp;&amp;av.querySelector(&#x27;img&#x27;);
+    const m={uid:nuid(),id:el.getAttribute(&#x27;data-messageid&#x27;)||&#x27;&#x27;,type,
+      cls:classes.filter(c=&gt;c!==&#x27;message&#x27;&amp;&amp;c!==&#x27;you&#x27;).join(&#x27; &#x27;),you:has(&#x27;you&#x27;),
+      name:by?by.textContent.trim().replace(/:$/,&#x27;&#x27;):&#x27;&#x27;,avatar:img?img.getAttribute(&#x27;src&#x27;):&#x27;&#x27;,hasAvatar:!!av,
+      tstamp:ts?ts.textContent.trim():&#x27;&#x27;,head:!!by,noSpacer:!sp,body};
+    if(CHAT.has(type)){
+      if(by)last=m;
+      else if(type!==&#x27;hidden&#x27;&amp;&amp;last&amp;&amp;(last.type===type||(type===&#x27;general&#x27;&amp;&amp;last.type===&#x27;general&#x27;))){
+        // 이어진 메시지: 말한 사람 정보를 앞 메시지에서 이어받음
+        m.name=last.name;m.avatar=last.avatar;m.hasAvatar=last.hasAvatar;m.you=m.you||false;m.head=false;m.noSpacer=true;
+      }
+    }else last=null;
+    res.push(m);
+  }
+  return res;
+}
+
+/* ---- 그리기 ---- */
+const GRAY_BODY=/^&lt;span style=&quot;color:\s*(#a{3}(a{3})?|rgb\(170,\s*170,\s*170\))\s*;?&quot;&gt;[\s\S]*&lt;\/span&gt;$/i;
+function msgHTML(m,view){
+  const cls=[&#x27;message&#x27;,...m.cls.split(/\s+/).filter(Boolean)];
+  if(m.you&amp;&amp;!opts.unify)cls.push(&#x27;you&#x27;);
+  if(view&amp;&amp;m.uid===editing)cls.push(&#x27;editing&#x27;);
+  if(view&amp;&amp;m.uid===selUid)cls.push(&#x27;sel&#x27;);
+  const NE=view?&#x27; contenteditable=&quot;false&quot;&#x27;:&#x27;&#x27;;
+  const spacer=m.noSpacer?&#x27;&#x27;:`&lt;div class=&quot;spacer&quot;${NE}&gt;&lt;/div&gt;`;
+  const avatar=m.hasAvatar?`&lt;div class=&quot;avatar&quot; aria-hidden=&quot;true&quot;${NE}&gt;${m.avatar?`&lt;img src=&quot;${esc(m.avatar)}&quot;&gt;`:&#x27;&#x27;}&lt;/div&gt;`:&#x27;&#x27;;
+  let head=&#x27;&#x27;;
+  if(m.type===&#x27;emote&#x27;)head=avatar+spacer;
+  else if(CHAT.has(m.type)&amp;&amp;m.name){ if(m.head)head=spacer+avatar+(m.tstamp?`&lt;span class=&quot;tstamp&quot; aria-hidden=&quot;true&quot;${NE}&gt;${esc(m.tstamp)}&lt;/span&gt;`:&#x27;&#x27;)+`&lt;span class=&quot;by&quot;&gt;${esc(m.name)}:&lt;/span&gt;`; }
+  else head=spacer;
+  const gray=view&amp;&amp;GRAY_BODY.test(m.body.trim());
+  const body=view?`&lt;span class=&quot;body&quot;&gt;${m.body}&lt;/span&gt;`:m.body;
+  const ce=view&amp;&amp;m.uid===editing?&#x27; contenteditable=&quot;false&quot;&#x27;:&#x27;&#x27;;
+  return `&lt;div class=&quot;${cls.join(&#x27; &#x27;)}&quot;${m.id?` data-messageid=&quot;${esc(m.id)}&quot;`:&#x27;&#x27;}${view?` data-uid=&quot;${m.uid}&quot;`:&#x27;&#x27;}${gray?&#x27; data-gray&#x27;:&#x27;&#x27;}${ce}&gt;${head}${body}&lt;/div&gt;`;
+}
+
+/* 앞 메시지가 바뀐 메시지만 머리(이름·아바타·구분선)를 다시 계산 */
+function fixHeads(newList,before){
+  const prevOf=new Map();before.forEach((m,i)=&gt;prevOf.set(m.uid,i?before[i-1].uid:null));
+  for(let i=0;i&lt;newList.length;i++){
+    const m=newList[i],p=newList[i-1]||null;
+    if(prevOf.has(m.uid)&amp;&amp;prevOf.get(m.uid)===(p?p.uid:null))continue;
+    if(!isChat(m))continue;
+    const same=p&amp;&amp;isChat(p)&amp;&amp;p.type===m.type&amp;&amp;spk(p)===spk(m)&amp;&amp;!!p.you===!!m.you;
+    if(same&amp;&amp;m.head)newList[i]={...m,head:false,noSpacer:true};
+    else if(!same&amp;&amp;!m.head)newList[i]={...m,head:true,noSpacer:false,hasAvatar:true};
+  }
+  return newList;
+}
+
+function commit(newList,label,{noFix=false}={}){
+  undoStack.push(list);if(undoStack.length&gt;60)undoStack.shift();redoStack=[];
+  list=noFix?newList:fixHeads(newList,list);
+  afterChange(label);
+}
+function afterChange(label){render();refreshSide();saveSoon();if(label)toast(label);}
+
+let editing=null,selUid=null;
+const view=$(&#x27;#view&#x27;);
+let logEl=null;
+function render(keepScroll=true){
+  dirty=false;needRender=false;clearTimeout(syncT);
+  $(&#x27;#logcss&#x27;).textContent=logCSS(opts);
+  $(&#x27;#sheetcss&#x27;).textContent=sheetCSS();
+  $(&#x27;#count&#x27;).textContent=`메시지 ${list.length.toLocaleString()}개`;
+  $(&#x27;#undo&#x27;).disabled=!undoStack.length;$(&#x27;#redo&#x27;).disabled=!redoStack.length;
+  if(!list.length){view.innerHTML=&#x27;&lt;div class=&quot;empty&quot;&gt;왼쪽에서 Roll20 로그를 붙여넣거나 파일을 열어 주세요.&lt;/div&gt;&#x27;;logEl=null;return;}
+  const st=view.scrollTop;
+  let h=&#x27;&#x27;;
+  for(const m of list){
+    h+=msgHTML(m,true);
+    if(m.uid===editing)h+=editBoxHTML(m).replace(&#x27;&lt;div class=&quot;editbox&quot;&#x27;,&#x27;&lt;div class=&quot;editbox&quot; contenteditable=&quot;false&quot;&#x27;);
+  }
+  view.innerHTML=`&lt;div class=&quot;r20log&quot;&gt;&lt;div id=&quot;tools&quot;&gt;&lt;button data-a=&quot;up&quot; title=&quot;위로&quot;&gt;↑&lt;/button&gt;&lt;button data-a=&quot;down&quot; title=&quot;아래로&quot;&gt;↓&lt;/button&gt;&lt;button data-a=&quot;edit&quot; title=&quot;종류 · 이름 · 아바타 · 링크/이미지 넣기&quot;&gt;✎&lt;/button&gt;&lt;button data-a=&quot;add&quot; title=&quot;아래에 메시지 추가&quot;&gt;＋&lt;/button&gt;&lt;button data-a=&quot;del&quot; title=&quot;삭제&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;content&quot; contenteditable=&quot;true&quot; spellcheck=&quot;false&quot;&gt;${h}&lt;/div&gt;&lt;/div&gt;`;
+  logEl=view.firstElementChild;
+  if(keepScroll)view.scrollTop=st;
+  if(editing)setupEditing();
+}
+
+/* ================= 옆 패널 ================= */
+function refreshSide(){
+  refreshSheets();
+  // 숨김 메시지
+  const hid=list.filter(isHidden).length;
+  $(&#x27;#delHidden&#x27;).textContent=`숨김 메시지 모두 삭제 (${hid}개)`;$(&#x27;#delHidden&#x27;).disabled=!hid;
+  // 캐릭터 목록
+  const cnt=new Map();
+  for(const m of list)if(isChat(m)&amp;&amp;m.type!==&#x27;hidden&#x27;){const k=m.name;cnt.set(k,(cnt.get(k)||0)+1);}
+  const checked=new Set([...document.querySelectorAll(&#x27;#spkList input:checked&#x27;)].map(i=&gt;i.value));
+  $(&#x27;#spkList&#x27;).innerHTML=cnt.size?[...cnt].sort((a,b)=&gt;b[1]-a[1]).map(([n,c])=&gt;`&lt;label&gt;&lt;input type=&quot;checkbox&quot; value=&quot;${esc(n)}&quot;${checked.has(n)?&#x27; checked&#x27;:&#x27;&#x27;}&gt;${esc(n)}&lt;span class=&quot;c&quot;&gt;${c}&lt;/span&gt;&lt;/label&gt;`).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;hint&quot;&gt;캐릭터가 없어요&lt;/div&gt;&#x27;;
+  refreshImgs();
+}
+function refreshImgs(){
+  const imgs=new Map();
+  const add=(u,kind)=&gt;{if(!u)return;const r=imgs.get(u)||{n:0,kind};r.n++;imgs.set(u,r);};
+  for(const m of list){
+    if(m.avatar)add(m.avatar,&#x27;아바타&#x27;);
+    if(m.body.includes(&#x27;&lt;img&#x27;)){const re=/&lt;img[^&gt;]*?\ssrc=&quot;([^&quot;]*)&quot;/g;let x;while((x=re.exec(m.body)))add(decodeAttr(x[1]),&#x27;본문&#x27;);}
+  }
+  $(&#x27;#imgCount&#x27;).textContent=imgs.size?`${imgs.size}종`:&#x27;&#x27;;
+  if(!$(&#x27;#imgsBg&#x27;).classList.contains(&#x27;show&#x27;)&amp;&amp;!refreshImgs.force){return;}
+  $(&#x27;#imgList&#x27;).innerHTML=imgs.size?[...imgs].map(([u,r],i)=&gt;`&lt;div class=&quot;imgrow&quot; data-u=&quot;${esc(u)}&quot;&gt;&lt;div class=&quot;th&quot; data-src=&quot;${esc(u)}&quot;&gt;&lt;/div&gt;&lt;div class=&quot;u&quot;&gt;&lt;b&gt;${r.kind} · ${r.n}번&lt;/b&gt;&lt;br&gt;${esc(u.length&gt;80?u.slice(0,60)+&#x27;…&#x27;+u.slice(-16):u)}&lt;/div&gt;&lt;div class=&quot;ed&quot;&gt;&lt;input type=&quot;text&quot; placeholder=&quot;새 주소&quot; data-i=&quot;${i}&quot;&gt;&lt;button data-rep=&quot;${i}&quot;&gt;바꾸기&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;hint&quot;&gt;이미지가 없어요&lt;/div&gt;&#x27;;
+  $(&#x27;#imgList&#x27;).querySelectorAll(&#x27;.th&#x27;).forEach(t=&gt;{const im=new Image();im.referrerPolicy=&#x27;no-referrer&#x27;;
+    im.onload=()=&gt;{t.style.backgroundImage=`url(&quot;${im.src.replace(/&quot;/g,&#x27;%22&#x27;)}&quot;)`;};im.onerror=()=&gt;{t.textContent=&#x27;✕&#x27;;};im.src=t.dataset.src;});
+}
+const decodeAttr=s=&gt;{const t=document.createElement(&#x27;textarea&#x27;);t.innerHTML=s;return t.value;};
+const isHidden=m=&gt;m.type===&#x27;hidden&#x27;||/^\s*This message has been hidden\.\s*$/.test(m.body.replace(/&lt;[^&gt;]+&gt;/g,&#x27;&#x27;));
+
+/* ================= 불러오기 ================= */
+function load(html,source){
+  const msgs=parseLog(html);
+  if(!msgs.length){toast(&#x27;메시지를 찾지 못했어요. Roll20 채팅 기록을 복사했는지 확인해 주세요.&#x27;);return;}
+  const t=/&lt;title&gt;([^&lt;]*)&lt;\/title&gt;/i.exec(html);
+  const replacing=!($(&#x27;#append&#x27;).checked&amp;&amp;list.length);
+  if(t&amp;&amp;(replacing||!$(&#x27;#title&#x27;).value))$(&#x27;#title&#x27;).value=decodeAttr(t[1]).replace(/^Chat Log for /,&#x27;&#x27;);
+  else if(replacing&amp;&amp;!t)$(&#x27;#title&#x27;).value=&#x27;&#x27;;
+  editing=null;selUid=null;
+  const _load=()=&gt;{const on=autoSheets();if(on.length){render();refreshSheets();saveSoon();}if(on.length)setTimeout(()=&gt;toast(`시트 템플릿을 켰어요: ${on.join(&#x27;, &#x27;)}`),2300);};setTimeout(_load,0);
+  if($(&#x27;#append&#x27;).checked&amp;&amp;list.length)commit([...list,...msgs],`${msgs.length.toLocaleString()}개를 뒤에 붙였어요`);
+  else{undoStack.push(list);redoStack=[];list=msgs;afterChange(`${msgs.length.toLocaleString()}개 메시지를 불러왔어요 (${source})`);view.scrollTop=0;}
+}
+$(&#x27;#paste&#x27;).addEventListener(&#x27;paste&#x27;,e=&gt;{
+  const h=e.clipboardData.getData(&#x27;text/html&#x27;)||e.clipboardData.getData(&#x27;text/plain&#x27;);
+  e.preventDefault();if(h)load(h,&#x27;붙여넣기&#x27;);$(&#x27;#paste&#x27;).value=&#x27;&#x27;;
+});
+$(&#x27;#fileBtn&#x27;).onclick=()=&gt;{$(&#x27;#file&#x27;).value=&#x27;&#x27;;$(&#x27;#file&#x27;).click();};
+$(&#x27;#file&#x27;).onchange=function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=()=&gt;load(String(r.result),f.name);r.readAsText(f);};
+
+/* ================= 일괄 정리 ================= */
+$(&#x27;#delHidden&#x27;).onclick=()=&gt;{const n=list.filter(isHidden).length;if(!n)return;
+  commit(list.filter(m=&gt;!isHidden(m)),`숨김 메시지 ${n}개를 삭제했어요`);};
+$(&#x27;#delSpk&#x27;).onclick=()=&gt;{
+  const names=new Set([...document.querySelectorAll(&#x27;#spkList input:checked&#x27;)].map(i=&gt;i.value));
+  if(!names.size){toast(&#x27;삭제할 캐릭터를 먼저 골라 주세요&#x27;);return;}
+  const n=list.filter(m=&gt;isChat(m)&amp;&amp;names.has(m.name)).length;
+  if(!confirm(`${[...names].join(&#x27;, &#x27;)}\n메시지 ${n}개를 삭제할까요? (되돌리기 가능)`))return;
+  commit(list.filter(m=&gt;!(isChat(m)&amp;&amp;names.has(m.name))),`${n}개를 삭제했어요`);
+};
+const OPT={optUnify:&#x27;unify&#x27;,optTable:&#x27;table&#x27;,optEmote:&#x27;emote&#x27;,optDescLine:&#x27;descLine&#x27;,optTime:&#x27;time&#x27;};
+for(const id in OPT)$(&#x27;#&#x27;+id).onchange=e=&gt;{opts[OPT[id]]=e.target.checked;render();saveSoon();};
+
+/* ---- 이미지·링크 주소 바꾸기 ---- */
+function replaceUrls(test,map){
+  let changed=0;
+  const nl=list.map(m=&gt;{
+    let nm=m;
+    if(m.avatar&amp;&amp;test(m.avatar)){nm={...nm,avatar:map(m.avatar)};changed++;}
+    if(/&lt;img|&lt;a /.test(m.body)){
+      const t=document.createElement(&#x27;template&#x27;);t.innerHTML=m.body;let c=0;
+      t.content.querySelectorAll(&#x27;img[src],a[href]&#x27;).forEach(e=&gt;{const at=e.tagName===&#x27;IMG&#x27;?&#x27;src&#x27;:&#x27;href&#x27;;const v=e.getAttribute(at);if(test(v)){e.setAttribute(at,map(v));c++;}});
+      if(c){nm={...nm,body:t.innerHTML};changed+=c;}
+    }
+    return nm;
+  });
+  return {nl,changed};
+}
+$(&#x27;#openImgs&#x27;).onclick=()=&gt;{refreshImgs.force=true;refreshImgs();refreshImgs.force=false;$(&#x27;#imgsBg&#x27;).classList.add(&#x27;show&#x27;);};
+$(&#x27;#imgsClose&#x27;).onclick=()=&gt;$(&#x27;#imgsBg&#x27;).classList.remove(&#x27;show&#x27;);
+$(&#x27;#imgsBg&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target.id===&#x27;imgsBg&#x27;)$(&#x27;#imgsBg&#x27;).classList.remove(&#x27;show&#x27;);});
+$(&#x27;#imgList&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{
+  const b=e.target.closest(&#x27;[data-rep]&#x27;);if(!b)return;
+  const row=b.closest(&#x27;.imgrow&#x27;),old=row.dataset.u,nu=row.querySelector(&#x27;input&#x27;).value.trim();
+  if(!nu){toast(&#x27;새 주소를 입력해 주세요&#x27;);return;}
+  const {nl,changed}=replaceUrls(v=&gt;v===old,()=&gt;nu);
+  commit(nl,`${changed}곳의 주소를 바꿨어요`,{noFix:true});
+});
+$(&#x27;#replUrlBtn&#x27;).onclick=()=&gt;{
+  const f=$(&#x27;#findUrl&#x27;).value;if(!f){toast(&#x27;찾을 부분을 입력해 주세요&#x27;);return;}
+  const r=$(&#x27;#replUrl&#x27;).value;
+  const {nl,changed}=replaceUrls(v=&gt;v&amp;&amp;v.includes(f),v=&gt;v.split(f).join(r));
+  if(!changed){toast(&#x27;바꿀 주소가 없어요&#x27;);return;}
+  commit(nl,`${changed}곳의 주소를 바꿨어요`,{noFix:true});
+};
+
+/* ================= 메시지 하나씩 다루기 ================= */
+const idxOf=uid=&gt;list.findIndex(m=&gt;m.uid===uid);
+let hoverUid=null;
+view.addEventListener(&#x27;mouseover&#x27;,e=&gt;{
+  if(!logEl)return;const msg=e.target.closest(&#x27;.message&#x27;);const tools=$(&#x27;#tools&#x27;);
+  if(!msg){return;}
+  hoverUid=msg.dataset.uid;tools.style.display=&#x27;flex&#x27;;tools.style.top=(msg.offsetTop+3)+&#x27;px&#x27;;
+});
+view.addEventListener(&#x27;click&#x27;,e=&gt;{
+  if(!logEl)return;
+  const tb=e.target.closest(&#x27;#tools button&#x27;);
+  if(tb){act(tb.dataset.a,hoverUid);return;}
+  const msg=e.target.closest(&#x27;.message&#x27;);if(!msg)return;
+  const uid=msg.dataset.uid;
+  if(e.target.classList.contains(&#x27;spacer&#x27;)&amp;&amp;uid!==editing){removeSpacer(uid);return;}
+  const img=e.target.closest(&#x27;.body img&#x27;);
+  if(img&amp;&amp;uid!==editing){e.preventDefault();openImg(uid,img);return;}
+  if(e.target.closest(&#x27;.body a&#x27;)&amp;&amp;uid!==editing)e.preventDefault();
+  if(uid!==editing){selUid=uid;logEl.querySelectorAll(&#x27;.message.sel&#x27;).forEach(x=&gt;x.classList.remove(&#x27;sel&#x27;));msg.classList.add(&#x27;sel&#x27;);}
+});
+/* ---- 바로 수정: 로그 전체가 하나의 문서 ---- */
+const cleanCE=h=&gt;h.replace(/\s*contenteditable=&quot;(true|false)&quot;/g,&#x27;&#x27;).replace(/\s*spellcheck=&quot;false&quot;/g,&#x27;&#x27;).replace(/\s*style=&quot;&quot;/g,&#x27;&#x27;).replace(/(&lt;br&gt;)+(\s*&lt;\/span&gt;)?\s*$/,&#x27;$2&#x27;);
+let dirty=false,needRender=false,syncT=null,editStart=null;
+const inDocEdit=t=&gt;!!(t&amp;&amp;t.closest&amp;&amp;t.closest(&#x27;.content&#x27;)&amp;&amp;!t.closest(&#x27;.editbox&#x27;)&amp;&amp;!(editing&amp;&amp;t.closest(`[data-uid=&quot;${editing}&quot;]`)));
+view.addEventListener(&#x27;keydown&#x27;,e=&gt;{
+  if(!inDocEdit(e.target))return;
+  if(e.key===&#x27;Escape&#x27;){document.activeElement.blur();return;}
+  if(e.key===&#x27;Enter&#x27;){e.preventDefault();
+    const sel=getSelection();const n=sel.anchorNode;const el=n&amp;&amp;(n.nodeType===1?n:n.parentElement);
+    const by=el&amp;&amp;el.closest(&#x27;.by&#x27;);
+    if(by){ // 이름 안에서 엔터 → 내용 맨 앞에 줄바꿈 (내용이 아래로 내려감)
+      const msg=by.parentElement;let body=msg.querySelector(&#x27;:scope &gt; .body&#x27;);
+      if(!body){body=document.createElement(&#x27;span&#x27;);body.className=&#x27;body&#x27;;msg.appendChild(body);}
+      const br=document.createElement(&#x27;br&#x27;);body.insertBefore(br,body.firstChild);
+      if(!br.nextSibling)body.appendChild(document.createElement(&#x27;br&#x27;));
+      const r=document.createRange();r.setStartAfter(br);r.collapse(true);sel.removeAllRanges();sel.addRange(r);
+      markDirty();return;}
+    document.execCommand(&#x27;insertLineBreak&#x27;);
+  }
+});
+// 이름(굵은 글씨) 뒤에 붙어버린 글자는 바로 내용 쪽으로 옮김
+function splitBy(by){
+  const tw=document.createTreeWalker(by,NodeFilter.SHOW_TEXT);let t,found=null;
+  while(t=tw.nextNode()){const k=t.textContent.indexOf(&#x27;:&#x27;);if(k&gt;=0){found=[t,k];break;}}
+  if(!found)return null;
+  const r=document.createRange();r.setStart(found[0],found[1]+1);r.setEnd(by,by.childNodes.length);
+  const frag=r.extractContents();
+  return frag.textContent.length||frag.querySelector&amp;&amp;frag.querySelector(&#x27;*&#x27;)?frag:null;
+}
+function fixBy(msg){
+  const by=msg&amp;&amp;msg.querySelector(&#x27;:scope &gt; .by&#x27;);if(!by)return;
+  const frag=splitBy(by);if(!frag)return;
+  let body=msg.querySelector(&#x27;:scope &gt; .body&#x27;);
+  if(!body){body=document.createElement(&#x27;span&#x27;);body.className=&#x27;body&#x27;;msg.appendChild(body);}
+  const last=frag.lastChild;body.insertBefore(frag,body.firstChild);
+  const r=document.createRange();if(last.nodeType===3)r.setStart(last,last.textContent.length);else r.setStartAfter(last);
+  r.collapse(true);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+}
+function markDirty(){if(!dirty){dirty=true;editStart=list;}clearTimeout(syncT);syncT=setTimeout(syncFromDOM,700);}
+view.addEventListener(&#x27;paste&#x27;,e=&gt;{
+  if(!inDocEdit(e.target))return;
+  e.preventDefault();const t=e.clipboardData.getData(&#x27;text/plain&#x27;);
+  document.execCommand(&#x27;insertHTML&#x27;,false,esc(t).replace(/\r?\n/g,&#x27;&lt;br&gt;&#x27;));
+});
+view.addEventListener(&#x27;input&#x27;,e=&gt;{
+  if(!inDocEdit(e.target))return;
+  if(!e.isComposing){const n=getSelection().anchorNode;const el=n&amp;&amp;(n.nodeType===1?n:n.parentElement);const by=el&amp;&amp;el.closest(&#x27;.by&#x27;);if(by)fixBy(by.parentElement);}
+  markDirty();
+});
+view.addEventListener(&#x27;compositionend&#x27;,e=&gt;{
+  if(!inDocEdit(e.target))return;
+  const n=getSelection().anchorNode;const el=n&amp;&amp;(n.nodeType===1?n:n.parentElement);const by=el&amp;&amp;el.closest(&#x27;.by&#x27;);if(by)setTimeout(()=&gt;fixBy(by.parentElement),0);
+});
+view.addEventListener(&#x27;focusout&#x27;,e=&gt;{
+  if(!inDocEdit(e.target))return;
+  setTimeout(()=&gt;{if(document.activeElement&amp;&amp;inDocEdit(document.activeElement))return;syncFromDOM();if(needRender){needRender=false;render();}},0);
+});
+// 화면(문서) → 데이터
+function syncFromDOM(){
+  clearTimeout(syncT);
+  if(!dirty)return;dirty=false;
+  const content=logEl&amp;&amp;logEl.querySelector(&#x27;.content&#x27;);if(!content)return;
+  const byUid=new Map(list.map(m=&gt;[m.uid,m]));const seen=new Set();const out=[];
+  for(const node of [...content.childNodes]){
+    if(node.nodeType===1&amp;&amp;node.classList.contains(&#x27;editbox&#x27;)){continue;}
+    if(node.nodeType===1&amp;&amp;node.classList.contains(&#x27;message&#x27;)){
+      let uid=node.dataset.uid;let base=byUid.get(uid);
+      if(!base||seen.has(uid)){
+        base={...(base||{type:&#x27;general&#x27;,cls:&#x27;general&#x27;,you:false,name:&#x27;&#x27;,avatar:&#x27;&#x27;,hasAvatar:false,tstamp:&#x27;&#x27;,head:false,noSpacer:true,body:&#x27;&#x27;})};
+        uid=nuid();node.dataset.uid=uid;base.uid=uid;base.id=&#x27;&#x27;;
+      }
+      seen.add(uid);
+      if(uid===editing){out.push(base);continue;}
+      const c=node.cloneNode(true);
+      const by=c.querySelector(&#x27;:scope &gt; .by&#x27;);const sp=c.querySelector(&#x27;:scope &gt; .spacer&#x27;);
+      let name=base.name,head=base.head;
+      if(isChat(base)&amp;&amp;base.head){
+        let nn=&#x27;&#x27;;
+        if(by){const rest=splitBy(by);if(rest){const bd=c.querySelector(&#x27;:scope &gt; .body&#x27;);const tmp=document.createElement(&#x27;span&#x27;);tmp.appendChild(rest);if(bd)bd.insertAdjacentHTML(&#x27;afterbegin&#x27;,tmp.innerHTML);else c.appendChild(tmp);}
+          nn=by.textContent.replace(/\s+/g,&#x27; &#x27;).trim().replace(/:$/,&#x27;&#x27;).trim();}
+        if(nn)name=nn;else head=false;
+      }
+      c.querySelectorAll(&#x27;:scope &gt; .spacer, :scope &gt; .avatar, :scope &gt; .tstamp, :scope &gt; .by&#x27;).forEach(x=&gt;x.remove());
+      const bodyEl=c.querySelector(&#x27;:scope &gt; .body&#x27;);
+      let body=&#x27;&#x27;;
+      for(const n of c.childNodes){if(n===bodyEl)body+=bodyEl.innerHTML;else body+=n.nodeType===1?n.outerHTML:esc(n.textContent);}
+      body=cleanCE(body).replace(/^\s+|\s+$/g,&#x27;&#x27;);
+      if(GRAY_BODY.test(base.body.trim())&amp;&amp;body&amp;&amp;!GRAY_BODY.test(body)){
+        const st=/^&lt;span style=&quot;([^&quot;]*)&quot;/.exec(base.body.trim());
+        if(st)body=`&lt;span style=&quot;${st[1]}&quot;&gt;${body.replace(/^&lt;span style=&quot;[^&quot;]*&quot;&gt;|&lt;\/span&gt;$/g,&#x27;&#x27;)}&lt;/span&gt;`;
+      }
+      const plain=body.replace(/&lt;br\s*\/?&gt;/g,&#x27;&#x27;).replace(/&lt;(?!img|table|iframe|hr)[^&gt;]+&gt;/gi,&#x27;&#x27;).replace(/&amp;nbsp;/g,&#x27; &#x27;).trim();
+      if(!plain&amp;&amp;!/&lt;(img|table|iframe|hr)/i.test(body)&amp;&amp;!(head&amp;&amp;isChat(base)))continue; // 내용이 다 지워진 메시지는 없앰
+      if(!plain&amp;&amp;!/&lt;(img|table|iframe|hr)/i.test(body)&amp;&amp;!isChat(base))continue;
+      const noSpacer=base.noSpacer||!sp;
+      if(name!==base.name||head!==base.head)needRender=true;
+      out.push(name===base.name&amp;&amp;head===base.head&amp;&amp;body===base.body&amp;&amp;noSpacer===base.noSpacer?base:{...base,name,head,noSpacer,body});
+    }else{
+      // 메시지 밖으로 빠져나온 글자는 바로 위 메시지에 붙임
+      const html=node.nodeType===1?cleanCE(node.outerHTML):esc(node.textContent);
+      if(!html.trim()||!out.length)continue;
+      const p=out[out.length-1];out[out.length-1]={...p,body:p.body+html};needRender=true;
+    }
+  }
+  // 이름이 바뀌면 이어지는 메시지들도 같은 이름으로
+  for(let i=1;i&lt;out.length;i++){const m=out[i],p=out[i-1];
+    if(!m.head&amp;&amp;isChat(m)&amp;&amp;isChat(p)&amp;&amp;p.type===m.type&amp;&amp;!!p.you===!!m.you){const o=byUid.get(m.uid),po=byUid.get(p.uid);
+      if(o&amp;&amp;po&amp;&amp;o.name===po.name&amp;&amp;m.name!==p.name)out[i]={...m,name:p.name};}}
+  if(out.length!==list.length)needRender=true;
+  {const fixed=fixHeads(out,list);for(let i=0;i&lt;fixed.length;i++){const o=byUid.get(fixed[i].uid);if(o&amp;&amp;o.head&amp;&amp;!fixed[i].head&amp;&amp;o.head!==fixed[i].head)headFix(fixed,i);if(fixed[i]!==out[i])needRender=true;}}
+  const same=out.length===list.length&amp;&amp;out.every((m,i)=&gt;m===list[i]);
+  if(same){editStart=null;return;}
+  undoStack.push(editStart||list);if(undoStack.length&gt;60)undoStack.shift();redoStack=[];
+  list=out;editStart=null;
+  $(&#x27;#undo&#x27;).disabled=false;$(&#x27;#redo&#x27;).disabled=true;
+  refreshSide();saveSoon();
+}
+// 다른 곳을 누르기 전에 먼저 반영
+document.addEventListener(&#x27;mousedown&#x27;,e=&gt;{if(dirty&amp;&amp;!inDocEdit(e.target))syncFromDOM();},true);
+window.addEventListener(&#x27;beforeunload&#x27;,()=&gt;{if(dirty){syncFromDOM();idbSet(&#x27;project&#x27;,{title:$(&#x27;#title&#x27;).value,opts,list});}});
+
+function act(a,uid){
+  syncFromDOM();
+  const i=idxOf(uid);if(i&lt;0)return;
+  if(a===&#x27;up&#x27;||a===&#x27;down&#x27;){
+    const j=a===&#x27;up&#x27;?i-1:i+1;if(j&lt;0||j&gt;=list.length)return;
+    const nl=list.slice();[nl[i],nl[j]]=[nl[j],nl[i]];
+    // 옮겨지는 메시지가 이어진 메시지였다면 머리를 되살릴 수 있게 함
+    commit(nl);selUid=uid;render();
+    const el=logEl&amp;&amp;logEl.querySelector(`[data-uid=&quot;${uid}&quot;]`);if(el){const r=el.getBoundingClientRect(),vr=view.getBoundingClientRect();if(r.top&lt;vr.top||r.bottom&gt;vr.bottom)el.scrollIntoView({block:&#x27;center&#x27;});
+      $(&#x27;#tools&#x27;).style.top=(el.offsetTop+3)+&#x27;px&#x27;;hoverUid=uid;}
+  }else if(a===&#x27;del&#x27;){
+    commit(list.filter(m=&gt;m.uid!==uid),&#x27;삭제했어요 (Ctrl+Z로 되돌리기)&#x27;);
+  }else if(a===&#x27;edit&#x27;){
+    editing=uid;render();
+  }else if(a===&#x27;add&#x27;){openAdd(uid);}
+}
+function removeSpacer(uid){
+  syncFromDOM();
+  const i=idxOf(uid);const m=list[i];const p=list[i-1];
+  const nm={...m,noSpacer:true};
+  if(isChat(m)&amp;&amp;p&amp;&amp;isChat(p)&amp;&amp;spk(p)===spk(m))nm.head=false;
+  const nl=list.slice();nl[i]=nm;commit(nl,nm.head===false&amp;&amp;m.head?&#x27;구분선을 지우고 앞 메시지와 합쳤어요&#x27;:&#x27;구분선을 지웠어요&#x27;,{noFix:true});
+}
+
+/* ---- 수정 ---- */
+const KINDS=[[&#x27;general&#x27;,&#x27;일반&#x27;],[&#x27;api&#x27;,&#x27;오너채팅(API)&#x27;],[&#x27;desc&#x27;,&#x27;/desc&#x27;],[&#x27;emote&#x27;,&#x27;/em&#x27;],[&#x27;whisper&#x27;,&#x27;귓속말&#x27;]];
+const CHATKIND=new Set([&#x27;general&#x27;,&#x27;api&#x27;,&#x27;whisper&#x27;]);
+const GRAY_RE=/^color:\s*(#a{3}(a{3})?|rgb\(170,\s*170,\s*170\))\s*;?$/i;
+// 본문이 회색 span 하나로만 되어 있으면 오너채팅(API)
+function grayWrap(body){
+  const t=document.createElement(&#x27;template&#x27;);t.innerHTML=body.trim();
+  const n=[...t.content.childNodes].filter(x=&gt;!(x.nodeType===3&amp;&amp;!x.textContent.trim()));
+  return n.length===1&amp;&amp;n[0].nodeType===1&amp;&amp;n[0].tagName===&#x27;SPAN&#x27;&amp;&amp;GRAY_RE.test((n[0].getAttribute(&#x27;style&#x27;)||&#x27;&#x27;).trim())?n[0]:null;
+}
+function kindOf(m){
+  if(m.type===&#x27;desc&#x27;)return &#x27;desc&#x27;;if(m.type===&#x27;emote&#x27;)return &#x27;emote&#x27;;if(m.type===&#x27;whisper&#x27;)return &#x27;whisper&#x27;;
+  return grayWrap(m.body)?&#x27;api&#x27;:&#x27;general&#x27;;
+}
+function editBoxHTML(m){
+  const k=kindOf(m);
+  return `&lt;div class=&quot;editbox&quot;&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;label&gt;종류&lt;/label&gt;&lt;select id=&quot;edKind&quot;&gt;${KINDS.map(([v,l])=&gt;`&lt;option value=&quot;${v}&quot;${v===k?&#x27; selected&#x27;:&#x27;&#x27;}&gt;${l}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;
+      &lt;span id=&quot;edNameRow&quot; style=&quot;display:contents&quot;&gt;&lt;label&gt;이름&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;edName&quot; value=&quot;${esc(m.name)}&quot;&gt;&lt;label&gt;아바타&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;edAvatar&quot; value=&quot;${esc(m.avatar)}&quot; placeholder=&quot;이미지 주소&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;row tb&quot; style=&quot;margin-top:6px&quot;&gt;
+      &lt;button data-cmd=&quot;bold&quot; title=&quot;굵게&quot;&gt;&lt;b&gt;B&lt;/b&gt;&lt;/button&gt;&lt;button data-cmd=&quot;italic&quot; title=&quot;기울임&quot;&gt;&lt;i&gt;I&lt;/i&gt;&lt;/button&gt;
+      &lt;button data-cmd=&quot;link&quot;&gt;링크 넣기&lt;/button&gt;&lt;button data-cmd=&quot;unlink&quot;&gt;링크 빼기&lt;/button&gt;&lt;button data-cmd=&quot;image&quot;&gt;이미지 넣기&lt;/button&gt;
+      &lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;
+      &lt;button id=&quot;edCancel&quot;&gt;취소&lt;/button&gt;&lt;button class=&quot;primary&quot; id=&quot;edSave&quot;&gt;저장&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;hint&quot; style=&quot;margin-top:4px&quot; id=&quot;edHint&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;`;
+}
+// 메시지 종류 바꾸기
+function convert(m,to){
+  const from=kindOf(m);if(from===to)return m;
+  let body=m.body;
+  if(from===&#x27;api&#x27;){const g=grayWrap(body);body=g.innerHTML;}
+  if(to===&#x27;api&#x27;)body=`&lt;span style=&quot;color: #aaaaaa&quot;&gt;${body}&lt;/span&gt;`;
+  let name=m.name||m.prevName||&#x27;&#x27;;
+  if(from===&#x27;whisper&#x27;&amp;&amp;m.prevName)name=m.prevName;
+  const n={...m,body,head:true,noSpacer:false};
+  if(to===&#x27;desc&#x27;)Object.assign(n,{type:&#x27;desc&#x27;,cls:&#x27;desc&#x27;,hasAvatar:false,prevName:name,prevAvatar:m.avatar||m.prevAvatar||&#x27;&#x27;});
+  else if(to===&#x27;emote&#x27;)Object.assign(n,{type:&#x27;emote&#x27;,cls:&#x27;emote&#x27;,prevName:name});
+  else if(to===&#x27;whisper&#x27;)Object.assign(n,{type:&#x27;whisper&#x27;,cls:&#x27;private whisper&#x27;,prevName:name,name:/^\(.*\)$/.test(name)?name:&#x27;(To GM)&#x27;,hasAvatar:true});
+  else Object.assign(n,{type:&#x27;general&#x27;,cls:&#x27;general&#x27;,name:/^\(To /.test(name)?(m.prevName||name):name,avatar:m.avatar||m.prevAvatar||&#x27;&#x27;,hasAvatar:true});
+  if(to===&#x27;desc&#x27;||to===&#x27;emote&#x27;)n.name=&#x27;&#x27;;
+  return n;
+}
+// 한 메시지의 머리(이름·구분선)를 앞 메시지 기준으로 다시 맞춤
+function headFix(nl,i){
+  const m=nl[i];if(!m||!isChat(m))return;const p=nl[i-1];
+  const same=p&amp;&amp;isChat(p)&amp;&amp;p.type===m.type&amp;&amp;spk(p)===spk(m)&amp;&amp;!!p.you===!!m.you;
+  if(same&amp;&amp;m.head)nl[i]={...m,head:false,noSpacer:true};
+  else if(!same&amp;&amp;!m.head)nl[i]={...m,head:true,noSpacer:false,hasAvatar:true};
+}
+let editTarget=null;
+function setupEditing(){
+  const el=logEl.querySelector(`[data-uid=&quot;${editing}&quot;]`);if(!el){editing=null;return;}
+  const body=el.querySelector(&#x27;.body&#x27;);
+  // 회색 오너말처럼 스타일 있는 요소 하나로만 된 메시지는 그 안쪽만 고치게 해서 형식을 유지
+  const els=[...body.children],txt=[...body.childNodes].filter(n=&gt;n.nodeType===3&amp;&amp;n.textContent.trim());
+  editTarget=(els.length===1&amp;&amp;!txt.length&amp;&amp;els[0].getAttribute(&#x27;style&#x27;)&amp;&amp;!/^(DIV|TABLE|IMG)$/.test(els[0].tagName))?els[0]:body;
+  editTarget.contentEditable=&#x27;true&#x27;;editTarget.focus();
+  const r=document.createRange();r.selectNodeContents(editTarget);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  $(&#x27;#edHint&#x27;).textContent=editTarget!==body?&#x27;이 메시지는 글자 형식(색 등)을 그대로 유지한 채 내용만 바뀌어요.&#x27;:&#x27;Enter: 줄바꿈 · Ctrl+Enter: 저장 · Esc: 취소&#x27;;
+  const box=el.nextElementSibling;
+  box.querySelectorAll(&#x27;[data-cmd]&#x27;).forEach(b=&gt;b.onmousedown=ev=&gt;{ev.preventDefault();
+    const c=b.dataset.cmd;
+    if(c===&#x27;link&#x27;){const u=prompt(&#x27;링크 주소&#x27;);if(u)document.execCommand(&#x27;createLink&#x27;,false,u);}
+    else if(c===&#x27;image&#x27;){const u=prompt(&#x27;이미지 주소&#x27;);if(u)document.execCommand(&#x27;insertHTML&#x27;,false,`&lt;img src=&quot;${esc(u)}&quot;&gt;`);}
+    else document.execCommand(c);
+  });
+  const m0=list[idxOf(editing)],k0=kindOf(m0);
+  const syncName=()=&gt;{const k=$(&#x27;#edKind&#x27;).value;$(&#x27;#edNameRow&#x27;).style.display=(CHATKIND.has(k)&amp;&amp;(m0.head||k!==k0||!isChat(m0)))?&#x27;contents&#x27;:&#x27;none&#x27;;
+    const pv=k===k0?m0:convert(m0,k);$(&#x27;#edName&#x27;).value=pv.name||&#x27;&#x27;;$(&#x27;#edAvatar&#x27;).value=pv.avatar||&#x27;&#x27;;};
+  $(&#x27;#edKind&#x27;).onchange=syncName;syncName();
+  $(&#x27;#edCancel&#x27;).onclick=()=&gt;{editing=null;render();};
+  $(&#x27;#edSave&#x27;).onclick=saveEdit;
+  editTarget.onkeydown=ev=&gt;{if(ev.key===&#x27;Escape&#x27;){editing=null;render();}if(ev.key===&#x27;Enter&#x27;&amp;&amp;(ev.ctrlKey||ev.metaKey)){ev.preventDefault();saveEdit();}};
+}
+function saveEdit(){
+  const el=logEl.querySelector(`[data-uid=&quot;${editing}&quot;]`);const body=el.querySelector(&#x27;.body&#x27;);
+  editTarget.removeAttribute(&#x27;contenteditable&#x27;);
+  body.querySelectorAll(&#x27;[contenteditable]&#x27;).forEach(x=&gt;x.removeAttribute(&#x27;contenteditable&#x27;));
+  const i=idxOf(editing);const m=list[i];
+  const kind=$(&#x27;#edKind&#x27;).value,k0=kindOf(m);
+  let nm={...m,body:body.innerHTML};
+  if(kind!==k0)nm=convert(nm,kind);
+  const nl=list.slice();nl[i]=nm;
+  if($(&#x27;#edNameRow&#x27;).style.display!==&#x27;none&#x27;){
+    const name=$(&#x27;#edName&#x27;).value.trim()||nm.name,avatar=$(&#x27;#edAvatar&#x27;).value.trim();
+    if(!name&amp;&amp;CHATKIND.has(kind)){toast(&#x27;이름을 적어 주세요&#x27;);editTarget.contentEditable=&#x27;true&#x27;;return;}
+    if(name!==nm.name||avatar!==nm.avatar){
+      nl[i]={...nm,name,avatar,hasAvatar:true};
+      // 이어지는 같은 사람 메시지도 함께 바꿈
+      if(kind===k0)for(let j=i+1;j&lt;nl.length&amp;&amp;!nl[j].head&amp;&amp;isChat(nl[j])&amp;&amp;nl[j].name===m.name;j++)nl[j]={...nl[j],name,avatar};
+    }
+  }
+  if(kind!==k0){headFix(nl,i);headFix(nl,i+1);}
+  editing=null;commit(nl,kind!==k0?`${KINDS.find(x=&gt;x[0]===kind)[1]}(으)로 바꿨어요`:&#x27;저장했어요&#x27;,{noFix:kind!==k0});
+}
+
+/* ---- 이미지 팝업 ---- */
+let imgCtx=null;
+function openImg(uid,img){
+  syncFromDOM();
+  const nw=img.naturalWidth;
+  const cur=img.dataset.scale?+img.dataset.scale:(nw&amp;&amp;img.getAttribute(&#x27;width&#x27;)?Math.round(+img.getAttribute(&#x27;width&#x27;)/nw*100):100);
+  imgCtx={uid,path:pathOf(img)};
+  $(&#x27;#natSize&#x27;).textContent=nw?`· 원본 ${nw}×${img.naturalHeight}px`:&#x27;· 원본 크기를 알 수 없음&#x27;;
+  $(&#x27;#scaleRange&#x27;).value=Math.min(300,cur);$(&#x27;#scaleNum&#x27;).value=cur;
+  const a=img.closest(&#x27;a&#x27;);$(&#x27;#imgHref&#x27;).value=a?a.getAttribute(&#x27;href&#x27;)||&#x27;&#x27;:&#x27;&#x27;;
+  $(&#x27;#imgSrc&#x27;).value=img.getAttribute(&#x27;src&#x27;)||&#x27;&#x27;;
+  const p=$(&#x27;#imgPop&#x27;);p.classList.add(&#x27;show&#x27;);
+  const r=img.getBoundingClientRect();
+  p.style.left=Math.min(window.innerWidth-p.offsetWidth-10,Math.max(10,r.right+10))+&#x27;px&#x27;;
+  p.style.top=Math.min(window.innerHeight-p.offsetHeight-10,Math.max(10,r.top))+&#x27;px&#x27;;
+}
+// 메시지 본문 안에서 이미지 위치(몇 번째 img)
+function pathOf(img){const body=img.closest(&#x27;.body&#x27;);return [...body.querySelectorAll(&#x27;img&#x27;)].indexOf(img);}
+$(&#x27;#scaleRange&#x27;).oninput=e=&gt;$(&#x27;#scaleNum&#x27;).value=e.target.value;
+$(&#x27;#scaleNum&#x27;).oninput=e=&gt;$(&#x27;#scaleRange&#x27;).value=e.target.value;
+$(&#x27;#scale100&#x27;).onclick=()=&gt;{$(&#x27;#scaleNum&#x27;).value=100;$(&#x27;#scaleRange&#x27;).value=100;};
+$(&#x27;#scaleFit&#x27;).onclick=()=&gt;{$(&#x27;#scaleNum&#x27;).value=&#x27;&#x27;;$(&#x27;#scaleRange&#x27;).value=100;};
+$(&#x27;#imgPopClose&#x27;).onclick=()=&gt;$(&#x27;#imgPop&#x27;).classList.remove(&#x27;show&#x27;);
+function editImg(fn,label){
+  const i=idxOf(imgCtx.uid);const m=list[i];
+  const t=document.createElement(&#x27;template&#x27;);t.innerHTML=m.body;
+  const img=t.content.querySelectorAll(&#x27;img&#x27;)[imgCtx.path];if(!img)return;
+  fn(img,t.content);
+  const nl=list.slice();nl[i]={...m,body:t.innerHTML};commit(nl,label,{noFix:true});
+  $(&#x27;#imgPop&#x27;).classList.remove(&#x27;show&#x27;);
+}
+$(&#x27;#imgApply&#x27;).onclick=()=&gt;{
+  const live=logEl.querySelector(`[data-uid=&quot;${imgCtx.uid}&quot;] .body`).querySelectorAll(&#x27;img&#x27;)[imgCtx.path];
+  const nw=live?live.naturalWidth:0;const pct=$(&#x27;#scaleNum&#x27;).value;
+  const href=$(&#x27;#imgHref&#x27;).value.trim(),src=$(&#x27;#imgSrc&#x27;).value.trim();
+  if(pct!==&#x27;&#x27;&amp;&amp;+pct!==100&amp;&amp;!nw){toast(&#x27;이미지를 불러오지 못해서 원본 크기를 알 수 없어요. 주소부터 확인해 주세요.&#x27;);return;}
+  editImg((img)=&gt;{
+    if(src)img.setAttribute(&#x27;src&#x27;,src);
+    if(pct===&#x27;&#x27;){img.removeAttribute(&#x27;width&#x27;);img.removeAttribute(&#x27;data-scale&#x27;);img.style.removeProperty(&#x27;width&#x27;);img.style.maxWidth=&#x27;100%&#x27;;}
+    else if(+pct===100){img.removeAttribute(&#x27;width&#x27;);img.removeAttribute(&#x27;data-scale&#x27;);img.style.removeProperty(&#x27;width&#x27;);}
+    else{img.setAttribute(&#x27;width&#x27;,Math.round(nw*pct/100));img.setAttribute(&#x27;data-scale&#x27;,pct);img.style.removeProperty(&#x27;width&#x27;);img.style.height=&#x27;auto&#x27;;}
+    if(!img.getAttribute(&#x27;style&#x27;))img.removeAttribute(&#x27;style&#x27;);
+    let a=img.closest(&#x27;a&#x27;);
+    if(!href&amp;&amp;a){a.replaceWith(...a.childNodes);}
+    else if(href&amp;&amp;a){a.setAttribute(&#x27;href&#x27;,href);}
+    else if(href){a=document.createElement(&#x27;a&#x27;);a.href=href;a.target=&#x27;_blank&#x27;;img.replaceWith(a);a.appendChild(img);}
+  },&#x27;이미지를 바꿨어요&#x27;);
+};
+$(&#x27;#imgDel&#x27;).onclick=()=&gt;editImg(img=&gt;{const a=img.closest(&#x27;a&#x27;);(a&amp;&amp;a.querySelectorAll(&#x27;img&#x27;).length===1&amp;&amp;!a.textContent.trim()?a:img).remove();},&#x27;이미지를 지웠어요&#x27;);
+
+/* ---- 메시지 추가 ---- */
+let addAfter=null;
+function openAdd(uid){
+  addAfter=uid;
+  const m=uid?list[idxOf(uid)]:null;
+  $(&#x27;#addTitle&#x27;).textContent=uid?&#x27;아래에 메시지 추가&#x27;:&#x27;맨 끝에 메시지 추가&#x27;;
+  $(&#x27;#addName&#x27;).value=m&amp;&amp;m.name?m.name:&#x27;&#x27;;$(&#x27;#addAvatar&#x27;).value=m&amp;&amp;m.avatar?m.avatar:&#x27;&#x27;;$(&#x27;#addBody&#x27;).value=&#x27;&#x27;;
+  $(&#x27;#addType&#x27;).value=m&amp;&amp;m.type===&#x27;desc&#x27;?&#x27;desc&#x27;:m&amp;&amp;m.type===&#x27;emote&#x27;?&#x27;emote&#x27;:&#x27;general&#x27;;
+  $(&#x27;#addType&#x27;).onchange();
+  $(&#x27;#addBg&#x27;).classList.add(&#x27;show&#x27;);setTimeout(()=&gt;$(&#x27;#addBody&#x27;).focus(),0);
+}
+$(&#x27;#addType&#x27;).onchange=()=&gt;{const t=$(&#x27;#addType&#x27;).value;const named=t!==&#x27;desc&#x27;&amp;&amp;t!==&#x27;emote&#x27;;
+  $(&#x27;#addName&#x27;).disabled=!named;$(&#x27;#addAvatar&#x27;).disabled=t===&#x27;desc&#x27;;
+  $(&#x27;#addHint&#x27;).textContent=t===&#x27;emote&#x27;?&#x27;/em은 이름이 따로 없어요. 필요하면 내용 앞에 이름을 적어 주세요.&#x27;:t===&#x27;whisper&#x27;?&#x27;이름 칸에 받는 사람을 적어요. 예: To GM&#x27;:&#x27;&#x27;;};
+$(&#x27;#addCancel&#x27;).onclick=()=&gt;$(&#x27;#addBg&#x27;).classList.remove(&#x27;show&#x27;);
+const md=s=&gt;esc(s).replace(/\*\*\*(.+?)\*\*\*/g,&#x27;&lt;strong&gt;&lt;em&gt;$1&lt;/em&gt;&lt;/strong&gt;&#x27;).replace(/\*\*(.+?)\*\*/g,&#x27;&lt;strong&gt;$1&lt;/strong&gt;&#x27;).replace(/\*(.+?)\*/g,&#x27;&lt;em&gt;$1&lt;/em&gt;&#x27;).replace(/\n/g,&#x27;&lt;br&gt;&#x27;);
+$(&#x27;#addOk&#x27;).onclick=()=&gt;{
+  const t=$(&#x27;#addType&#x27;).value,body=$(&#x27;#addBody&#x27;).value;
+  if(!body.trim()){$(&#x27;#addBody&#x27;).focus();return;}
+  let name=$(&#x27;#addName&#x27;).value.trim();const avatar=$(&#x27;#addAvatar&#x27;).value.trim();
+  if((t===&#x27;general&#x27;||t===&#x27;api&#x27;||t===&#x27;whisper&#x27;)&amp;&amp;!name){$(&#x27;#addName&#x27;).focus();toast(&#x27;캐릭터 이름을 적어 주세요&#x27;);return;}
+  if(t===&#x27;whisper&#x27;&amp;&amp;!/^\(.*\)$/.test(name))name=`(${name})`;
+  const type=t===&#x27;api&#x27;?&#x27;general&#x27;:t;
+  const m={uid:nuid(),id:&#x27;&#x27;,type,cls:type===&#x27;whisper&#x27;?&#x27;private whisper&#x27;:type,you:false,name:(type===&#x27;desc&#x27;||type===&#x27;emote&#x27;)?&#x27;&#x27;:name,
+    avatar:type===&#x27;desc&#x27;?&#x27;&#x27;:avatar,hasAvatar:type!==&#x27;desc&#x27;,tstamp:&#x27;&#x27;,head:true,noSpacer:false,
+    body:t===&#x27;api&#x27;?`&lt;span style=&quot;color: #aaaaaa&quot;&gt;${md(body)}&lt;/span&gt;`:md(body)};
+  const nl=list.slice();const i=addAfter?idxOf(addAfter)+1:nl.length;nl.splice(i,0,m);
+  $(&#x27;#addBg&#x27;).classList.remove(&#x27;show&#x27;);selUid=m.uid;commit(nl,&#x27;메시지를 추가했어요&#x27;);
+  const el=logEl.querySelector(`[data-uid=&quot;${m.uid}&quot;]`);if(el)el.scrollIntoView({block:&#x27;center&#x27;});
+};
+$(&#x27;#addEnd&#x27;).onclick=()=&gt;openAdd(list.length?list[list.length-1].uid:null);
+
+/* ---- 찾기 ---- */
+let findPos=-1;
+$(&#x27;#search&#x27;).addEventListener(&#x27;keydown&#x27;,e=&gt;{
+  if(e.key!==&#x27;Enter&#x27;)return;const q=$(&#x27;#search&#x27;).value.trim();if(!q||!list.length)return;
+  const ql=q.toLowerCase();
+  for(let k=1;k&lt;=list.length;k++){const j=(findPos+k)%list.length;const m=list[j];
+    if((m.name+&#x27; &#x27;+m.body.replace(/&lt;[^&gt;]+&gt;/g,&#x27;&#x27;)).toLowerCase().includes(ql)){findPos=j;selUid=m.uid;
+      logEl.querySelectorAll(&#x27;.message.sel&#x27;).forEach(x=&gt;x.classList.remove(&#x27;sel&#x27;));
+      const el=logEl.querySelector(`[data-uid=&quot;${m.uid}&quot;]`);el.classList.remove(&#x27;found&#x27;);void el.offsetWidth;el.classList.add(&#x27;found&#x27;);el.scrollIntoView({block:&#x27;center&#x27;});return;}}
+  toast(&#x27;찾는 내용이 없어요&#x27;);
+});
+
+/* ================= 되돌리기 ================= */
+function undo(){syncFromDOM();if(!undoStack.length)return;redoStack.push(list);list=undoStack.pop();editing=null;afterChange(&#x27;되돌렸어요&#x27;);}
+function redo(){syncFromDOM();if(!redoStack.length)return;undoStack.push(list);list=redoStack.pop();editing=null;afterChange(&#x27;다시 했어요&#x27;);}
+$(&#x27;#undo&#x27;).onclick=undo;$(&#x27;#redo&#x27;).onclick=redo;
+document.addEventListener(&#x27;keydown&#x27;,e=&gt;{
+  if(editing||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(document.activeElement.isContentEditable&amp;&amp;!((e.ctrlKey||e.metaKey)&amp;&amp;/^[zy]$/i.test(e.key)))return;
+  if((e.ctrlKey||e.metaKey)&amp;&amp;e.key.toLowerCase()===&#x27;z&#x27;&amp;&amp;!e.shiftKey){e.preventDefault();undo();}
+  else if((e.ctrlKey||e.metaKey)&amp;&amp;(e.key.toLowerCase()===&#x27;y&#x27;||(e.key.toLowerCase()===&#x27;z&#x27;&amp;&amp;e.shiftKey))){e.preventDefault();redo();}
+  else if(selUid&amp;&amp;(e.key===&#x27;Delete&#x27;)){act(&#x27;del&#x27;,selUid);}
+  else if(selUid&amp;&amp;e.altKey&amp;&amp;(e.key===&#x27;ArrowUp&#x27;||e.key===&#x27;ArrowDown&#x27;)){e.preventDefault();act(e.key===&#x27;ArrowUp&#x27;?&#x27;up&#x27;:&#x27;down&#x27;,selUid);}
+});
+$(&#x27;#resetAll&#x27;).onclick=()=&gt;{if(!list.length)return;if(!confirm(&#x27;지금 작업 중인 로그를 모두 비울까요? (되돌리기 가능)&#x27;))return;editing=null;commit([],&#x27;비웠어요&#x27;,{noFix:true});$(&#x27;#title&#x27;).value=&#x27;&#x27;;saveSoon();};
+
+/* ================= 내보내기 ================= */
+function exportHTML(){
+  const title=$(&#x27;#title&#x27;).value.trim()||&#x27;Roll20 로그 백업&#x27;;
+  const body=list.map(m=&gt;msgHTML(m,false)).join(&#x27;\n&#x27;);
+  return `&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;title&gt;${esc(title)}&lt;/title&gt;
+&lt;style&gt;
+body{margin:0;background:#f1f1f1}
+${logCSS(opts).trim()}
+${sheetCSS()}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;r20log&quot;&gt;&lt;div class=&quot;content&quot;&gt;
+${body}
+&lt;/div&gt;&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+`;
+}
+$(&#x27;#exportBtn&#x27;).onclick=()=&gt;{
+  syncFromDOM();
+  if(!list.length){toast(&#x27;먼저 로그를 불러와 주세요&#x27;);return;}
+  const title=($(&#x27;#title&#x27;).value.trim()||&#x27;roll20-log&#x27;).replace(/[\\/:*?&quot;&lt;&gt;|]/g,&#x27;_&#x27;);
+  try{const blob=new Blob([exportHTML()],{type:&#x27;text/html&#x27;});const a=document.createElement(&#x27;a&#x27;);
+    a.href=URL.createObjectURL(blob);a.download=title+&#x27;.html&#x27;;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=&gt;URL.revokeObjectURL(a.href),3000);toast(&#x27;HTML 파일을 저장했어요&#x27;);}
+  catch(e){toast(&#x27;파일 저장이 막혀 있어요. ‘HTML 복사’를 써 주세요.&#x27;);}
+};
+$(&#x27;#copyHtml&#x27;).onclick=async()=&gt;{
+  syncFromDOM();
+  if(!list.length){toast(&#x27;먼저 로그를 불러와 주세요&#x27;);return;}
+  try{await navigator.clipboard.writeText(exportHTML());toast(&#x27;HTML 코드를 복사했어요&#x27;);}
+  catch(e){toast(&#x27;복사가 막혀 있어요. ‘HTML로 내보내기’를 써 주세요.&#x27;);}
+};
+
+/* ================= 자동 저장 (IndexedDB) ================= */
+const DB=&#x27;r20-log-backup&#x27;,ST=&#x27;kv&#x27;;
+function idb(){return new Promise((res,rej)=&gt;{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=&gt;r.result.createObjectStore(ST);r.onsuccess=()=&gt;res(r.result);r.onerror=()=&gt;rej(r.error);});}
+async function idbSet(k,v){try{const d=await idb();d.transaction(ST,&#x27;readwrite&#x27;).objectStore(ST).put(v,k);}catch(e){}}
+async function idbGet(k){try{const d=await idb();return await new Promise(res=&gt;{const q=d.transaction(ST).objectStore(ST).get(k);q.onsuccess=()=&gt;res(q.result);q.onerror=()=&gt;res(null);});}catch(e){return null;}}
+let saveT=null;
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=&gt;idbSet(&#x27;project&#x27;,{title:$(&#x27;#title&#x27;).value,opts,list}),800);}
+$(&#x27;#title&#x27;).addEventListener(&#x27;input&#x27;,saveSoon);
+(async()=&gt;{
+  const p=await idbGet(&#x27;project&#x27;);
+  if(p&amp;&amp;p.list){list=p.list.map(m=&gt;({...m,uid:nuid()}));Object.assign(opts,p.opts||{});opts.sheets=opts.sheets||{};$(&#x27;#title&#x27;).value=p.title||&#x27;&#x27;;
+    for(const id in OPT)$(&#x27;#&#x27;+id).checked=!!opts[OPT[id]];}
+  render(false);refreshSide();
+})();
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
 </div>
 
 <div id="dataBg">
   <div class="dlg">
     <h3>내보내기 · 불러오기<button id="closeData" title="닫기">×</button></h3>
     <section>
-      <p>저장한 롤꾸, 버튼 매크로, 메이커 입력값, 화면 폭은 <b>지금 쓰는 브라우저에만</b> 저장돼요.<br>다른 컴퓨터로 옮기려면 여기서 내보낸 다음, 그 컴퓨터에서 불러오세요.</p>
+      <p>저장한 롤꾸, 버튼 매크로, 메이커 입력값, 화면 폭은 <b>지금 쓰는 브라우저에만</b> 저장돼요. (로그 백업 탭의 커스텀 시트 CSS는 포함되지만, 작업 중인 로그는 용량이 커서 포함되지 않아요 — 완성된 로그는 그 탭에서 HTML로 내보내 보관하세요.)<br>다른 컴퓨터로 옮기려면 여기서 내보낸 다음, 그 컴퓨터에서 불러오세요.</p>
     </section>
     <section>
       <h4>내보내기</h4>
@@ -1724,7 +2709,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   show('rollggu');
 
   /* ---------- 내보내기 · 불러오기 ---------- */
-  var KEYS = ['r20-rollggu-preview.v1', 'uyu-maker-fields', 'uyu-maker-panel-width'];
+  var KEYS = ['r20-rollggu-preview.v1', 'uyu-maker-fields', 'uyu-maker-panel-width', 'r20-log-backup.sheetSlots'];
   var $ = function (id) { return document.getElementById(id); };
   function msg(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
   function collect() {
