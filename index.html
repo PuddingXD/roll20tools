@@ -9,18 +9,18 @@
 <style>
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { display: flex; flex-direction: column; background: #f4f4f5;
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: #27272a; }
-  .apptabs { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 12px 0; background: #e9e9ec; border-bottom: 1px solid #d4d4d8; }
+  body { display: flex; flex-direction: column; background: #faf8f8;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: #3b2a31; }
+  .apptabs { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 12px 0; background: #f5f2f3; border-bottom: 1px solid #ece4e7; }
   .apptab { border: 1px solid transparent; border-bottom: none; background: transparent; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 600;
-    color: #71717a; border-radius: 8px 8px 0 0; cursor: pointer; margin-bottom: -1px; }
-  .apptab:hover { color: #27272a; }
-  .apptab.active { background: #fff; color: #e0457b; border-color: #d4d4d8; }
-  .apptab[data-app="maker"].active { color: #FFA200; }
-  .apptab[data-app="logbak"].active { color: #4f46e5; }
+    color: #a3929a; border-radius: 8px 8px 0 0; cursor: pointer; margin-bottom: -1px; }
+  .apptab:hover { color: #3b2a31; }
+  .apptab.active { background: #fff; color: #ff558f; border-color: #ece4e7; }
+  .apptab[data-app="handout"].active, .apptab[data-app="intro"].active { color: #ff558f; }
+  .apptab[data-app="logbak"].active { color: #ff558f; }
   .spacer { flex: 1; }
-  .databtn { margin-bottom: 5px; border: 1px solid #d4d4d8; background: #fff; border-radius: 6px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; color: #3f3f46; }
-  .databtn:hover { border-color: #4f46e5; color: #4f46e5; }
+  .databtn { margin-bottom: 5px; border: 1px solid #ece4e7; background: #fff; border-radius: 6px; padding: 5px 11px; font: inherit; font-size: 12.5px; cursor: pointer; color: #5a4650; }
+  .databtn:hover { border-color: #ff6fa5; color: #ff6fa5; }
   .frames { flex: 1; min-height: 0; position: relative; }
   .frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #fff; }
   .frames iframe.active { display: block; }
@@ -28,17 +28,17 @@
   #dataBg { position: fixed; inset: 0; background: rgba(20,22,30,.35); display: none; align-items: center; justify-content: center; z-index: 100; }
   #dataBg.show { display: flex; }
   .dlg { background: #fff; width: min(480px, 94vw); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.3); overflow: hidden; }
-  .dlg h3 { margin: 0; padding: 14px 18px; font-size: 15px; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; }
-  .dlg h3 button { margin-left: auto; border: 0; background: none; font-size: 18px; cursor: pointer; color: #71717a; }
-  .dlg section { padding: 14px 18px; border-bottom: 1px solid #f0f0f2; }
-  .dlg h4 { margin: 0 0 6px; font-size: 13px; color: #4f46e5; }
-  .dlg p { margin: 0 0 10px; font-size: 12.5px; color: #6b7280; line-height: 1.55; }
+  .dlg h3 { margin: 0; padding: 14px 18px; font-size: 15px; border-bottom: 1px solid #efe9eb; display: flex; align-items: center; }
+  .dlg h3 button { margin-left: auto; border: 0; background: none; font-size: 18px; cursor: pointer; color: #a3929a; }
+  .dlg section { padding: 14px 18px; border-bottom: 1px solid #efe9eb; }
+  .dlg h4 { margin: 0 0 6px; font-size: 13px; color: #ff6fa5; }
+  .dlg p { margin: 0 0 10px; font-size: 12.5px; color: #9b8b91; line-height: 1.55; }
   .dlg .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .dlg button.b { border: 1px solid #d4d4d8; background: #fff; border-radius: 6px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
-  .dlg button.b:hover { border-color: #4f46e5; color: #4f46e5; }
-  .dlg button.p { background: #e0457b; border-color: #e0457b; color: #fff; }
+  .dlg button.b { border: 1px solid #ece4e7; background: #fff; border-radius: 6px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .dlg button.b:hover { border-color: #ff6fa5; color: #ff6fa5; }
+  .dlg button.p { background: #ffb7d0; border-color: #ffb7d0; color: #fff; }
   .dlg button.p:hover { color: #fff; filter: brightness(.93); }
-  .dlg textarea { width: 100%; height: 90px; margin-top: 8px; padding: 8px; border: 1px solid #d4d4d8; border-radius: 6px; font: 12px/1.4 Consolas, monospace; resize: vertical; }
+  .dlg textarea { width: 100%; height: 90px; margin-top: 8px; padding: 8px; border: 1px solid #ece4e7; border-radius: 6px; font: 12px/1.4 Consolas, monospace; resize: vertical; }
   .dlg .msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
   .dlg .msg.ok { color: #15803d; } .dlg .msg.err { color: #b91c1c; }
 </style>
@@ -47,7 +47,8 @@
 <nav class="apptabs">
   <button class="apptab" data-app="logbak">로그 백업</button>
   <button class="apptab" data-app="rollggu">롤꾸 미리보기</button>
-  <button class="apptab" data-app="maker">우유 통합 메이커</button>
+  <button class="apptab" data-app="handout">핸드아웃</button>
+  <button class="apptab" data-app="intro">인트로</button>
   <span class="spacer"></span>
   <button class="databtn" id="openData">내보내기 · 불러오기</button>
 </nav>
@@ -60,8 +61,9 @@
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Roll20 롤꾸 미리보기&lt;/title&gt;
 &lt;style&gt;
-  :root{--bg:#f3f4f7;--panel:#fff;--line:#dcdfe6;--text:#1f2328;--muted:#6b7280;--accent:#e0457b;--accent2:#4f46e5}
+  :root{--bg:#faf8f8;--panel:#fff;--line:#ece4e7;--text:#3b2a31;--muted:#9b8b91;--accent:#ffb7d0;--accent2:#ff6fa5}
   *{box-sizing:border-box}
+  input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--accent)}
   html,body{height:100%;margin:0}
   body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);
     font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif;font-size:14px}
@@ -74,8 +76,8 @@
   #snipNew{padding:3px 8px;font-size:12px}
   #sniplist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
   .snip{display:flex;align-items:center;border-radius:6px;border:1px solid transparent}
-  .snip:hover{background:#f3f4f8}
-  .snip.active{background:#ecebfd;border-color:#c9c6f6}
+  .snip:hover{background:#f8f3f5}
+  .snip.active{background:#fbeff3;border-color:#ffc9dc}
   .snip .nm{flex:1;min-width:0;padding:6px 6px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .snip .ic{border:0;background:none;padding:3px 4px;color:var(--muted);font-size:12px;visibility:hidden}
   .snip:hover .ic,.snip.active .ic{visibility:visible}
@@ -93,9 +95,9 @@
   .mbtn{display:inline-flex;align-items:stretch;border:1px solid #b9bcc4;border-radius:5px;overflow:hidden;background:linear-gradient(#fff,#ececf0)}
   .mbtn button{border:0;border-radius:0;background:none;padding:5px 11px;font-weight:600}
   .mbtn button.ic{padding:5px 6px;color:var(--muted);font-weight:normal;border-left:1px solid #d6d8de}
-  .mbtn button:hover{background:#e9e8fb}
+  .mbtn button:hover{background:#ffe8f0}
   .form{display:grid;grid-template-columns:120px 1fr auto;gap:6px;align-items:start}
-  .form input,.form textarea{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#f7f8fa;font:inherit;font-size:12.5px}
+  .form input,.form textarea{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fcfbfb;font:inherit;font-size:12.5px}
   .form textarea{height:58px;resize:vertical;font-family:&quot;D2Coding&quot;,Consolas,monospace}
   .form .acts{display:flex;flex-direction:column;gap:4px}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -112,9 +114,9 @@
   .edhead b{font-size:13px;color:var(--accent2);margin-right:auto}
   button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
   button:hover{border-color:var(--accent2);color:var(--accent2)}
-  textarea{flex:1;width:100%;resize:none;padding:10px;background:#f7f8fa;color:var(--text);border:1px solid var(--line);border-radius:6px;
+  textarea{flex:1;width:100%;resize:none;padding:10px;background:#fcfbfb;color:var(--text);border:1px solid var(--line);border-radius:6px;
     font-family:&quot;D2Coding&quot;,&quot;JetBrains Mono&quot;,Consolas,monospace;font-size:13px;line-height:1.55}
-  textarea:focus{outline:2px solid #c7c4f5;border-color:var(--accent2)}
+  textarea:focus{outline:2px solid #ffd2e1;border-color:var(--accent2)}
   .gutter{flex:none;width:16px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;touch-action:none}
   .gutter::after{content:&quot;&quot;;width:4px;height:44px;border-radius:2px;background:#c9ccd3;transition:background .15s}
   .gutter:hover::after,.gutter.drag::after{background:var(--accent2)}
@@ -187,6 +189,24 @@
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:6px;
     font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
   #toast.show{opacity:1}
+&lt;/style&gt;
+&lt;style id=&quot;tune&quot;&gt;
+  header h1 span{color:#ff558f}
+  button{border-color:#ffd3e2;color:#ff6fa5;border-radius:999px}
+  button:hover:not(:disabled){border-color:#ff8fb6;color:#ff558f;background:#fff7fa}
+  button.primary{background:#ffb7d0;border-color:#ffb7d0;color:#fff;font-weight:700}
+  button.primary:hover:not(:disabled){background:#ffa3c4;border-color:#ffa3c4;color:#fff;filter:none}
+  input[type=checkbox],input[type=radio],input[type=range]{accent-color:#ff8fb6}
+  input:focus,select:focus,textarea:focus{outline-color:#ffd6e5;border-color:#ff8fb6}
+  .mbtn button,.mbtn button:hover:not(:disabled){color:var(--text);border-radius:0;background:none}
+  .mbtn button.ic{color:var(--muted)}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #ffc7db;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
+  input[type=checkbox]:hover{border-color:#ff8fb6}
+  input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
+  input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
+  input[type=checkbox]:disabled{opacity:.5;cursor:default}
+  .pickgrid .pk{border-radius:8px}
+  .pickgrid .pk:hover{border-color:#ff8fb6}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -777,12 +797,12 @@ if(typeof document!==&#x27;undefined&#x27;){
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
-<iframe id="app-maker" title="우유 통합 메이커" allow="clipboard-write; clipboard-read" srcdoc="&lt;!DOCTYPE html&gt;
+<iframe id="app-handout" title="핸드아웃" allow="clipboard-write; clipboard-read" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ko&quot;&gt;
 &lt;head&gt;
     &lt;meta charset=&quot;UTF-8&quot;&gt;
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
-    &lt;title&gt;우유 통합 메이커&lt;/title&gt;
+    &lt;title&gt;핸드아웃&lt;/title&gt;
     &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js&quot;&gt;&lt;/script&gt;
     &lt;link rel=&quot;stylesheet&quot; as=&quot;style&quot; crossorigin href=&quot;https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css&quot; /&gt;
     &lt;style&gt;
@@ -925,8 +945,1086 @@ if(typeof document!==&#x27;undefined&#x27;){
         body.resizing iframe, body.resizing .preview-panel { pointer-events: none; }
         .intro-preview-label { font-size: 12px; color: var(--text-sub); font-weight: bold; align-self: flex-start; }
     &lt;/style&gt;
+
+&lt;style id=&quot;tone&quot;&gt;
+  body.light-theme{--bg-main:#faf8f8;--bg-panel:transparent;--bg-preview:#f4f1f2;--bg-input:#fff;--bg-field:#fcfbfb;--bg-disabled:#f3eff1;--bg-btn-clear:#fff;
+    --border-color:#ece4e7;--border-input:#ece4e7;--text-main:#3b2a31;--text-title:#3b2a31;--text-label:#9b8b91;--text-sub:#9b8b91;
+    --primary:#ff3d7f;--primary-hover:#c93a6c;--primary-glow:rgba(79,70,229,.18);--shadow-sm:none;--scrollbar-track:transparent;--scrollbar-thumb:#ddd3d7}
+  *{font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif}
+  body{flex-direction:column;font-size:14px}
+  .appbar{flex:none;background:#fff;padding:10px 16px;border-bottom:1px solid #ece4e7;display:flex;align-items:center;gap:8px;min-height:56px}
+  .appbar h1{margin:0 10px 0 0;font-size:17px;letter-spacing:-.2px;color:#3b2a31}
+  .appbar h1 span{color:#ff3d7f}
+  .appbar .sp{flex:1}
+  .appbar .action-btn{flex:none!important}
+  .container{flex:1;min-height:0;padding:12px 16px;gap:12px}
+  .control-panel{width:340px;padding:0 4px 0 0;border:0;background:transparent;gap:10px;box-shadow:none}
+  .header-wrap,.tabs,.control-panel &gt; div[style*=&quot;height: 20px&quot;]{display:none!important}
+  .tab-content{gap:10px;animation:none}
+  .input-group{background:#fff!important;border:1px solid #ece4e7!important;border-radius:10px;padding:11px 12px!important;gap:6px;box-shadow:none}
+  .input-group &gt; label:first-child{font-size:12.5px;color:#f06c9b;font-weight:700;margin-bottom:2px}
+  label{font-size:12.5px;font-weight:600}
+  .sub-label{font-size:12px}
+  .section-desc{font-size:11.5px;margin-bottom:4px}
+  input[type=&quot;text&quot;],input[type=&quot;number&quot;],textarea,select{padding:5px 8px;font-size:12.5px;border-radius:6px;background:#fcfbfb;border:1px solid #ece4e7}
+  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#f06c9b;box-shadow:0 0 0 2px #ffd2e1}
+  input[type=&quot;file&quot;]{font-size:12px}
+  input[type=&quot;file&quot;]::file-selector-button{background:#fff;border:1px solid #ece4e7;color:#3b2a31;padding:4px 10px;border-radius:6px;font-size:12px;margin-right:8px}
+  input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#f06c9b;color:#f06c9b;background:#fff}
+  .btn-clear{width:30px;height:30px;background:#fff;color:#9b8b91;border:1px solid #ece4e7;font-size:12px}
+  .btn-clear:hover{background:#fff;color:#c0392b;border-color:#ecc4bf}
+  .checkbox-group{background:transparent;border:0;padding:2px 0;margin-top:2px}
+  .checkbox-group span{font-size:12.5px}
+  .font-chk-box{background:#fbf9fa;border:1px solid #ece4e7;padding:8px 10px;gap:10px}
+  .font-chk-box label{font-size:12.5px}
+  .color-field{background:#fcfbfb;border:1px solid #ece4e7;padding:5px 10px}
+  .sub-tabs{border-bottom:1px solid #ece4e7;margin-bottom:6px}
+  .sub-tab-btn{padding:7px;font-size:12.5px}
+  .sub-tab-btn.active{color:#f06c9b;border-bottom-color:#f06c9b}
+  input[type=&quot;range&quot;]::-webkit-slider-runnable-track{height:4px;background:#ece4e7;border:0}
+  input[type=&quot;range&quot;]::-webkit-slider-thumb{height:14px;width:14px;margin-top:-5px;background:#ff3d7f;box-shadow:none}
+  input[type=&quot;checkbox&quot;]{accent-color:#ff3d7f}
+  .btn-group{gap:6px;margin-top:6px}
+  button.action-btn{padding:7px 10px;border-radius:6px;font-weight:600;font-size:12.5px;background:#fff;color:#3b2a31;border:1px solid #ece4e7;box-shadow:none;white-space:nowrap}
+  button.action-btn:hover{background:#fff;color:#f06c9b;border-color:#f06c9b}
+  button.action-btn:active{transform:none}
+  button.action-btn.btn-primary{background:#ff3d7f;border-color:#ff3d7f;color:#fff}
+  button.action-btn.btn-primary:hover{background:#ff3d7f;color:#fff;filter:brightness(.93)}
+  .preview-panel{border:1px solid #ece4e7;border-radius:10px;background-color:#f4f1f2;background-image:radial-gradient(#e6dde0 1px,transparent 1px);padding:28px}
+  .intro-preview-card{background:#fff;border:1px solid #ece4e7;border-radius:10px}
+  .toast{background:#333;border-radius:6px;font-size:13px;font-weight:500;padding:8px 14px;box-shadow:none;bottom:22px}
+  .toast.error{background:#c0392b}
+  .panel-resizer{margin-left:-10px;margin-right:-10px}
+  .atelier-link{position:fixed;right:28px;bottom:26px;z-index:1000;display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:#fff;color:#ff3d7f;border:1px solid #f1c3d3;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.10);transition:transform .15s,background .15s}
+  .atelier-link:hover{background:#ff3d7f;color:#fff;border-color:#ff3d7f;transform:translateY(-2px)}
+
+  .appbar h1 span{color:#ff558f}
+  .input-group &gt; label:first-child{color:#ff6fa5}
+  button.action-btn{border-radius:999px;color:#ff6fa5;border-color:#ffd3e2}
+  button.action-btn:hover{color:#ff558f;border-color:#ff8fb6;background:#fff7fa}
+  button.action-btn.btn-primary{background:#ffb7d0;border-color:#ffb7d0;color:#fff;font-weight:700}
+  button.action-btn.btn-primary:hover{background:#ffa3c4;border-color:#ffa3c4;color:#fff;filter:none}
+  .btn-clear{border-radius:999px;border-color:#ffd3e2;color:#ff8fb6}
+  input[type=&quot;file&quot;]::file-selector-button{border-radius:999px;border-color:#ffd3e2;color:#ff6fa5}
+  input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#ff8fb6;color:#ff558f}
+  .sub-tab-btn.active{color:#ff558f;border-bottom-color:#ff8fb6}
+  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#ff8fb6;box-shadow:0 0 0 2px #ffe0ea}
+  input[type=&quot;range&quot;]::-webkit-slider-thumb{background:#ff8fb6}
+  input[type=&quot;checkbox&quot;]{accent-color:#ff8fb6}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #ffc7db;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
+  input[type=checkbox]:hover{border-color:#ff8fb6}
+  input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
+  input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
+  input[type=checkbox]:disabled{opacity:.5;cursor:default}
+  .atelier-link{color:#ff6fa5;border-color:#ffc7db}
+  .atelier-link:hover{background:#ffb7d0;border-color:#ffb7d0;color:#fff}
+&lt;/style&gt;
 &lt;/head&gt;
 &lt;body class=&quot;light-theme&quot;&gt;
+&lt;header class=&quot;appbar&quot;&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 핸드아웃&lt;/h1&gt;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;copyHandoutHtml&quot;&gt;서식 복사 (Roll20)&lt;/button&gt;
+                    &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyHandoutImg&quot;&gt;이미지 복사&lt;/button&gt;
+                    &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;saveHandoutImg&quot;&gt;이미지 저장&lt;/button&gt;&lt;/header&gt;
+
+
+    &lt;div class=&quot;container&quot;&gt;
+        &lt;div class=&quot;control-panel&quot;&gt;
+            &lt;div class=&quot;header-wrap&quot;&gt;
+                &lt;h2&gt;우유 통합 메이커&lt;/h2&gt;
+                &lt;button class=&quot;theme-toggle-btn&quot; data-action=&quot;toggleTheme&quot; id=&quot;themeBtn&quot;&gt;다크 모드&lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;tabs&quot;&gt;
+                &lt;button class=&quot;tab-btn active&quot; data-tab-group=&quot;main&quot; data-tab-target=&quot;tab-handout&quot;&gt;핸드아웃&lt;/button&gt;
+                &lt;button class=&quot;tab-btn&quot; data-tab-group=&quot;main&quot; data-tab-target=&quot;tab-intro&quot;&gt;인트로&lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;div id=&quot;tab-handout&quot; class=&quot;tab-content active&quot;&gt;
+                &lt;div class=&quot;input-group&quot; style=&quot;background: transparent; border: none; padding: 0; box-shadow: none;&quot;&gt;
+                    &lt;label&gt;테마/폰트 색상 설정&lt;/label&gt;
+                    &lt;div class=&quot;color-pickers&quot;&gt;
+                        &lt;div class=&quot;color-field&quot;&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#E2DFDA&quot; title=&quot;배경색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#E2DFDA&lt;/span&gt;
+                        &lt;/div&gt;
+                        &lt;div class=&quot;color-field&quot;&gt;
+                            &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#9A8A70&quot; title=&quot;글자색&quot;&gt;
+                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#9A8A70&lt;/span&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;웹폰트 설정&lt;/label&gt;
+                    &lt;input type=&quot;text&quot; id=&quot;hFontFamily&quot; placeholder=&quot;폰트 이름 (예: &#x27;Nanum Pen Script&#x27;)&quot; value=&quot;&quot;&gt;
+                    &lt;textarea id=&quot;hFontCss&quot; rows=&quot;2&quot; placeholder=&quot;@import 또는 @font-face 코드를 붙여넣으세요 (미리보기 전용)&quot;&gt;&lt;/textarea&gt;
+                    &lt;div class=&quot;font-chk-box&quot;&gt;
+                        &lt;span class=&quot;sub-label&quot; style=&quot;width: 100%; margin-bottom: 4px; font-weight: 600;&quot;&gt;적용 구역 선택&lt;/span&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkMain&quot;&gt; 타이틀&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkSub&quot; checked&gt; 대제목&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkDesc&quot; checked&gt; 소제목&lt;/label&gt;
+                        &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hFontChkText&quot; checked&gt; 본문/표&lt;/label&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;section-desc&quot; style=&quot;margin-top: 4px; font-size: 11px; color: #ef4444;&quot;&gt;※ 한글 폰트여도 환경에 따라 안되는 폰트들이 상당히 있습니다.&lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;상단 꾸밈 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hTopImgUrl,hTopImgFile&quot;&gt;X&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;hTopImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgW&quot; value=&quot;460&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hTopImgH&quot; value=&quot;140&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hTopPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hTopPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;hTopPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hTopPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hTopGradient&quot; checked&gt;&lt;span&gt;하단 방향 자연스러운 그라데이션 적용&lt;/span&gt;&lt;/label&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;서식 선택 및 내용 작성&lt;/label&gt;
+                    &lt;div class=&quot;sub-tabs&quot;&gt;
+                        &lt;button class=&quot;sub-tab-btn active&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-basic-panel&quot;&gt;기본&lt;/button&gt;
+                        &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-enemy-panel&quot;&gt;에너미&lt;/button&gt;
+                        &lt;button class=&quot;sub-tab-btn&quot; data-tab-group=&quot;sub&quot; data-tab-target=&quot;sub-ritual-panel&quot;&gt;의식&lt;/button&gt;
+                    &lt;/div&gt;
+
+                    &lt;div id=&quot;sub-basic-panel&quot; class=&quot;sub-content active&quot;&gt;
+                        &lt;span class=&quot;sub-label&quot;&gt;영문 메인 타이틀&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hMainTitle&quot; value=&quot;Handout&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;대제목&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hSubTitle&quot; value=&quot;핸드아웃 이름&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;소제목 (마크다운 지원)&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hDescTitle&quot; value=&quot;핸드아웃 부연 설명&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;본문 정렬&lt;/span&gt;
+                        &lt;select id=&quot;hTextAlign&quot; style=&quot;margin-bottom: 4px;&quot;&gt;
+                            &lt;option value=&quot;left&quot;&gt;좌측 정렬&lt;/option&gt;
+                            &lt;option value=&quot;center&quot; selected&gt;중앙 정렬&lt;/option&gt;
+                            &lt;option value=&quot;right&quot;&gt;우측 정렬&lt;/option&gt;
+                        &lt;/select&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;본문 내용 (마크다운 지원)&lt;/span&gt;
+                        &lt;textarea id=&quot;hTextContent&quot; rows=&quot;5&quot;&gt;핸드아웃 내용
+***볼드기울기***, **볼드**, *기울기*를 지원합니다.
+roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/textarea&gt;
+                    &lt;/div&gt;
+
+                    &lt;div id=&quot;sub-enemy-panel&quot; class=&quot;sub-content&quot;&gt;
+                        &lt;span class=&quot;sub-label&quot;&gt;에너미 이름&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;eName&quot; value=&quot;에너미 이름&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;에너미 부연설명 (마크다운 지원)&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;eSub&quot; value=&quot;에너미 부연설명&quot;&gt;
+                        
+                        &lt;div style=&quot;margin-top: 10px; border-top: 1px dashed var(--border-color); padding-top: 10px;&quot;&gt;
+                            &lt;span class=&quot;sub-label&quot;&gt;주요 스탯 4개 (라벨 / 수치)&lt;/span&gt;
+                            &lt;div style=&quot;display: flex; gap: 4px; margin-top: 4px;&quot;&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL1&quot; value=&quot;항목1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV1&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL2&quot; value=&quot;항목2&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV2&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL3&quot; value=&quot;항목3&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV3&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL4&quot; value=&quot;항목4&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV4&quot; value=&quot;0&quot;&gt;&lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                        &lt;div style=&quot;margin-top: 8px;&quot;&gt;
+                            &lt;span class=&quot;sub-label&quot;&gt;추가 스탯 2개 (라벨 / 수치)&lt;/span&gt;
+                            &lt;div style=&quot;display: flex; gap: 4px; margin-top: 4px;&quot;&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL5&quot; value=&quot;항목5&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV5&quot; value=&quot;&lt;&gt;&quot;&gt;&lt;/div&gt;
+                                &lt;div style=&quot;flex:1&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatL6&quot; value=&quot;항목6&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;eStatV6&quot; value=&quot;&lt;&gt;&quot;&gt;&lt;/div&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 10px;&quot;&gt;데이터 영역 제목&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;eDataTitle&quot; value=&quot;에너미 데이터&quot;&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;데이터 본문 정렬&lt;/span&gt;
+                        &lt;select id=&quot;eTextAlign&quot; style=&quot;margin-bottom: 4px;&quot;&gt;
+                            &lt;option value=&quot;left&quot;&gt;좌측 정렬&lt;/option&gt;
+                            &lt;option value=&quot;center&quot; selected&gt;중앙 정렬&lt;/option&gt;
+                            &lt;option value=&quot;right&quot;&gt;우측 정렬&lt;/option&gt;
+                        &lt;/select&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;데이터 본문 (마크다운 지원)&lt;/span&gt;
+                        &lt;textarea id=&quot;eData&quot; rows=&quot;4&quot;&gt;에너미 데이터를 기입합니다.
+(ex. 마기로기 장서 목록)&lt;/textarea&gt;
+                    &lt;/div&gt;
+
+                    &lt;div id=&quot;sub-ritual-panel&quot; class=&quot;sub-content&quot;&gt;
+                        &lt;span class=&quot;sub-label&quot;&gt;의식 시트 이름&lt;/span&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;rTitle&quot; value=&quot;의식시트 이름&quot;&gt;
+
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 4px;&quot;&gt;표 첫 행 (헤더) 설정&lt;/span&gt;
+                        &lt;div class=&quot;section-desc&quot; style=&quot;font-size: 11px;&quot;&gt;※ | 기호로 칸을 구분합니다. 개수를 가변적으로 변경할 수 있습니다.&lt;/div&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;rHeader&quot; value=&quot;단계 | 절차의 이름 | 참가 조건 | 지정 특기 | 패널티&quot;&gt;
+                        
+                        &lt;span class=&quot;sub-label&quot; style=&quot;margin-top: 8px;&quot;&gt;의식 절차 표 데이터 (마크다운 지원)&lt;/span&gt;
+                        &lt;div class=&quot;section-desc&quot; style=&quot;font-size: 11px;&quot;&gt;※ | 기호로 칸을 나누고, 엔터키로 줄을 나눕니다.&lt;br&gt;※ 표 안에서 줄바꿈을 하려면 &lt;b&gt;&amp;lt;br&amp;gt;&lt;/b&gt; 을 적어주세요.&lt;/div&gt;
+                        &lt;textarea id=&quot;rData&quot; rows=&quot;6&quot; style=&quot;font-family: monospace; white-space: pre; overflow-x: auto;&quot;&gt;
+1 | 절차의 이름 | 누구나 | 【폭력】&lt;br&gt;분야 특기 | 패널티
+2 | 절차의 이름 | 누구나 | 【정서】&lt;br&gt;분야 특기 | 패널티
+3 | 절차의 이름 | 누구나 | 【지각】&lt;br&gt;분야 특기 | 패널티
+4 | 절차의 이름 | 누구나 | 【기술】&lt;br&gt;분야 특기 | 패널티&lt;/textarea&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;중간 구분선 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hMidImgUrl&quot; placeholder=&quot;구분선 이미지 URL 입력&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hMidImgUrl,hMidImgFile&quot;&gt;X&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;hMidImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hMidImgW&quot; value=&quot;200&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hMidImgH&quot; value=&quot;40&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hMidPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hMidPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;hMidPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hMidPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hMidGradient&quot; checked&gt;&lt;span&gt;위아래 모두 그라데이션 적용&lt;/span&gt;&lt;/label&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;하단 꾸밈 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;hBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;hBotImgUrl,hBotImgFile&quot;&gt;X&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;hBotImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgW&quot; value=&quot;460&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;hBotImgH&quot; value=&quot;140&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;hBotPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hBotPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;hBotPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;hBotPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;hBotGradient&quot; checked&gt;&lt;span&gt;상단 방향 그라데이션 적용&lt;/span&gt;&lt;/label&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div id=&quot;tab-intro&quot; class=&quot;tab-content&quot;&gt;
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;상단 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iTopImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=800&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iTopImgUrl,iTopImgFile&quot;&gt;✕&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;iTopImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iTopImgW&quot; value=&quot;600&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iTopImgH&quot; value=&quot;250&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;iTopPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iTopPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;!-- id 오타 수정: iBotPosY -&gt; iTopPosY --&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;iTopPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iTopPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;iTopGradient&quot; checked&gt;&lt;span&gt;하단 방향 투명 그라데이션&lt;/span&gt;&lt;/label&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;투명 범위 조절 (시작점)&lt;/span&gt;&lt;span id=&quot;iTopGradValTxt&quot;&gt;60%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iTopGradRange&quot; min=&quot;0&quot; max=&quot;99&quot; value=&quot;60&quot;&gt;&lt;/div&gt;
+                    
+                    &lt;div class=&quot;btn-group&quot; style=&quot;margin-top: 10px;&quot;&gt;
+                        &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyIntro&quot; data-target=&quot;top&quot;&gt;복사&lt;/button&gt;
+                        &lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;downloadIntro&quot; data-target=&quot;top&quot;&gt;다운로드&lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;중앙 꾸밈 이미지 (선택)&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iMidImgUrl&quot; placeholder=&quot;이미지 URL 입력 (투명 배경 권장)&quot; value=&quot;&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iMidImgUrl,iMidImgFile&quot;&gt;✕&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;iMidImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iMidImgW&quot; value=&quot;300&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iMidImgH&quot; value=&quot;150&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;iMidPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iMidPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;iMidPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iMidPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;iMidGradient&quot;&gt;&lt;span&gt;위아래 투명 그라데이션&lt;/span&gt;&lt;/label&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;투명 범위 조절 (중심부 넓이)&lt;/span&gt;&lt;span id=&quot;iMidGradValTxt&quot;&gt;60%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iMidGradRange&quot; min=&quot;0&quot; max=&quot;99&quot; value=&quot;60&quot;&gt;&lt;/div&gt;
+                    
+                    &lt;div class=&quot;btn-group&quot; style=&quot;margin-top: 10px;&quot;&gt;
+                        &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyIntro&quot; data-target=&quot;mid&quot;&gt;복사&lt;/button&gt;
+                        &lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;downloadIntro&quot; data-target=&quot;mid&quot;&gt;다운로드&lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+
+                &lt;div class=&quot;input-group&quot;&gt;
+                    &lt;label&gt;하단 이미지&lt;/label&gt;
+                    &lt;div style=&quot;display: flex; gap: 8px;&quot;&gt;
+                        &lt;input type=&quot;text&quot; id=&quot;iBotImgUrl&quot; placeholder=&quot;이미지 URL 입력&quot; value=&quot;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&quot; style=&quot;flex: 1;&quot;&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;btn-clear&quot; data-action=&quot;clear&quot; data-target=&quot;iBotImgUrl,iBotImgFile&quot;&gt;✕&lt;/button&gt;
+                    &lt;/div&gt;
+                    &lt;input type=&quot;file&quot; id=&quot;iBotImgFile&quot; accept=&quot;image/*&quot;&gt;
+                    &lt;div style=&quot;display: flex; gap: 12px; margin-top: 4px;&quot;&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;가로 폭&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iBotImgW&quot; value=&quot;600&quot;&gt;&lt;/div&gt;
+                        &lt;div style=&quot;flex: 1;&quot;&gt;&lt;span class=&quot;sub-label&quot;&gt;세로 높이&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;iBotImgH&quot; value=&quot;250&quot;&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;가로 크롭 (X)&lt;/span&gt;&lt;span id=&quot;iBotPosXVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iBotPosX&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;세로 크롭 (Y)&lt;/span&gt;&lt;span id=&quot;iBotPosYVal&quot;&gt;50%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iBotPosY&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;/div&gt;
+                    &lt;label class=&quot;checkbox-group&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;iBotGradient&quot; checked&gt;&lt;span&gt;상단 방향 투명 그라데이션&lt;/span&gt;&lt;/label&gt;
+                    &lt;div&gt;&lt;span class=&quot;sub-label&quot;&gt;&lt;span&gt;투명 범위 조절 (시작점)&lt;/span&gt;&lt;span id=&quot;iBotGradValTxt&quot;&gt;60%&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;iBotGradRange&quot; min=&quot;0&quot; max=&quot;99&quot; value=&quot;60&quot;&gt;&lt;/div&gt;
+                    
+                    &lt;div class=&quot;btn-group&quot; style=&quot;margin-top: 10px;&quot;&gt;
+                        &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyIntro&quot; data-target=&quot;bot&quot;&gt;복사&lt;/button&gt;
+                        &lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;downloadIntro&quot; data-target=&quot;bot&quot;&gt;다운로드&lt;/button&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div style=&quot;height: 20px;&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;panel-resizer&quot; id=&quot;panelResizer&quot; title=&quot;끌어서 폭 조절 (더블클릭: 원래 폭)&quot;&gt;&lt;/div&gt;
+
+        &lt;div class=&quot;preview-panel&quot;&gt;
+            &lt;div id=&quot;handoutPreview&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;toast&quot; id=&quot;toast&quot;&gt;완료되었습니다!&lt;/div&gt;
+            &lt;div class=&quot;toast error&quot; id=&quot;toastError&quot;&gt;렌더링 실패. 직접 파일을 첨부해주세요.&lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;style id=&quot;dynamic-font-style&quot;&gt;&lt;/style&gt;
+
+    &lt;script&gt;
+        const Utils = {
+            parseMarkdown(text) {
+                if(!text) return &#x27;&#x27;;
+                return text.replace(/\*\*\*(.*?)\*\*\*/g, &#x27;&lt;b&gt;&lt;i&gt;$1&lt;/i&gt;&lt;/b&gt;&#x27;)
+                           .replace(/\*\*(.*?)\*\*/g, &#x27;&lt;b&gt;$1&lt;/b&gt;&#x27;)
+                           .replace(/\*(.*?)\*/g, &#x27;&lt;i&gt;$1&lt;/i&gt;&#x27;)
+                           .replace(/\n/g, &#x27;&lt;br&gt;&#x27;);
+            },
+            debounce(func, wait) {
+                let timeout;
+                return function(...args) {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() =&gt; func.apply(this, args), wait);
+                };
+            }
+        };
+
+        const CanvasEngine = {
+            async bakeCanvas(options) {
+                const { url, w, h, x, y, gradType, bgColor, isIntro, gradVal } = options;
+                return new Promise((resolve) =&gt; {
+                    if (!url || !url.trim()) { resolve(&#x27;&#x27;); return; }
+                    const width = parseInt(w) || 0, height = parseInt(h) || 0;
+                    if(width &lt;= 0 || height &lt;= 0) { resolve(&#x27;&#x27;); return; }
+
+                    const img = new Image();
+                    img.crossOrigin = &quot;Anonymous&quot;;
+                    
+                    img.onload = () =&gt; {
+                        const canvas = document.createElement(&#x27;canvas&#x27;);
+                        canvas.width = width; canvas.height = height;
+                        const ctx = canvas.getContext(&#x27;2d&#x27;);
+
+                        const scale = Math.max(width / img.width, height / img.height);
+                        const scaledW = img.width * scale;
+                        const scaledH = img.height * scale;
+                        const offsetX = (scaledW - width) * ((parseInt(x) || 0) / 100);
+                        const offsetY = (scaledH - height) * ((parseInt(y) || 0) / 100);
+
+                        ctx.drawImage(img, -offsetX, -offsetY, scaledW, scaledH);
+
+                        if (gradType) {
+                            if (isIntro) {
+                                ctx.globalCompositeOperation = &#x27;destination-out&#x27;;
+                                const grad = ctx.createLinearGradient(0, 0, 0, height);
+                                const v = (parseInt(gradVal) || 60) / 100;
+                                
+                                if (gradType === &#x27;fade-bottom&#x27;) {
+                                    grad.addColorStop(0, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(v, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(1, &#x27;rgba(0,0,0,1)&#x27;); 
+                                } else if (gradType === &#x27;fade-top&#x27;) {
+                                    grad.addColorStop(0, &#x27;rgba(0,0,0,1)&#x27;); 
+                                    grad.addColorStop(1 - v, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(1, &#x27;rgba(0,0,0,0)&#x27;);
+                                } else if (gradType === &#x27;fade-both&#x27;) {
+                                    let edge = (1 - v) / 2;
+                                    grad.addColorStop(0, &#x27;rgba(0,0,0,1)&#x27;);
+                                    grad.addColorStop(edge, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(1 - edge, &#x27;rgba(0,0,0,0)&#x27;);
+                                    grad.addColorStop(1, &#x27;rgba(0,0,0,1)&#x27;);
+                                }
+                                ctx.fillStyle = grad;
+                                ctx.fillRect(0, 0, width, height);
+                                ctx.globalCompositeOperation = &#x27;source-over&#x27;; 
+                            } else {
+                                const grad = ctx.createLinearGradient(0, 0, 0, height);
+                                let r = parseInt(bgColor.slice(1,3), 16), g = parseInt(bgColor.slice(3,5), 16), b = parseInt(bgColor.slice(5,7), 16);
+                                let rgba0 = `rgba(${r},${g},${b},0)`, rgba1 = `rgba(${r},${g},${b},1)`;
+
+                                if (gradType === &#x27;top&#x27;) { grad.addColorStop(0, rgba0); grad.addColorStop(0.6, rgba0); grad.addColorStop(1, rgba1); } 
+                                else if (gradType === &#x27;mid&#x27;) { grad.addColorStop(0, rgba1); grad.addColorStop(0.15, rgba0); grad.addColorStop(0.85, rgba0); grad.addColorStop(1, rgba1); } 
+                                else if (gradType === &#x27;bot&#x27;) { grad.addColorStop(0, rgba1); grad.addColorStop(0.4, rgba0); grad.addColorStop(1, rgba0); }
+                                
+                                ctx.fillStyle = grad; ctx.fillRect(0, 0, width, height);
+                            }
+                        }
+                        try { resolve(canvas.toDataURL(&#x27;image/png&#x27;)); } catch (e) { UI.showErrorToast(); resolve(url); }
+                    };
+                    img.onerror = () =&gt; { UI.showErrorToast(); resolve(url); };
+                    img.src = url;
+                });
+            }
+        };
+
+        const UI = {
+            currentTab: &#x27;handout&#x27;,
+            currentSubTab: &#x27;basic&#x27;,
+            introDataUrls: { top: &#x27;&#x27;, mid: &#x27;&#x27;, bot: &#x27;&#x27; },
+            
+            showToast(message, isError = false) {
+                const toast = isError ? document.getElementById(&#x27;toastError&#x27;) : document.getElementById(&#x27;toast&#x27;); 
+                toast.innerHTML = message; 
+                toast.classList.add(&#x27;show&#x27;); 
+                setTimeout(() =&gt; toast.classList.remove(&#x27;show&#x27;), 3000);
+            },
+            showErrorToast() { 
+                this.showToast(&quot;외부 이미지 보안 문제로 렌더링에 실패했습니다. 파일을 첨부해주세요.&quot;, true); 
+            },
+
+            switchTab(targetId) {
+                this.currentTab = targetId.replace(&#x27;tab-&#x27;, &#x27;&#x27;);
+                document.querySelectorAll(&#x27;.tab-btn[data-tab-group=&quot;main&quot;]&#x27;).forEach(btn =&gt; btn.classList.remove(&#x27;active&#x27;));
+                document.querySelectorAll(&#x27;.tab-content&#x27;).forEach(content =&gt; content.classList.remove(&#x27;active&#x27;));
+                
+                document.querySelector(`[data-tab-target=&quot;${targetId}&quot;]`).classList.add(&#x27;active&#x27;);
+                document.getElementById(targetId).classList.add(&#x27;active&#x27;);
+                this.renderPreview(); 
+            },
+
+            switchSubTab(targetId) {
+                this.currentSubTab = targetId.replace(&#x27;sub-&#x27;, &#x27;&#x27;).replace(&#x27;-panel&#x27;, &#x27;&#x27;);
+                document.querySelectorAll(&#x27;.sub-tab-btn&#x27;).forEach(btn =&gt; btn.classList.remove(&#x27;active&#x27;));
+                document.querySelectorAll(&#x27;.sub-content&#x27;).forEach(content =&gt; content.classList.remove(&#x27;active&#x27;));
+                
+                document.querySelector(`[data-tab-target=&quot;${targetId}&quot;]`).classList.add(&#x27;active&#x27;);
+                document.getElementById(targetId).classList.add(&#x27;active&#x27;);
+                this.renderPreview();
+            },
+
+            toggleTheme() {
+                const body = document.body;
+                const btn = document.getElementById(&#x27;themeBtn&#x27;);
+                body.classList.toggle(&#x27;light-theme&#x27;);
+                btn.innerText = body.classList.contains(&#x27;light-theme&#x27;) ? &#x27;다크 모드&#x27; : &#x27;라이트 모드&#x27;;
+            },
+
+            clearInput(targets) {
+                const ids = targets.split(&#x27;,&#x27;);
+                ids.forEach(id =&gt; {
+                    const el = document.getElementById(id);
+                    if(el) { el.value = &#x27;&#x27;; el.dispatchEvent(new Event(&#x27;input&#x27;)); }
+                });
+            },
+
+            bindFileInputs() {
+                const fileInputs = document.querySelectorAll(&#x27;input[type=&quot;file&quot;]&#x27;);
+                fileInputs.forEach(fileInput =&gt; {
+                    const urlInputId = fileInput.id.replace(&#x27;File&#x27;, &#x27;Url&#x27;);
+                    fileInput.addEventListener(&#x27;change&#x27;, function(e) {
+                        if(e.target.files &amp;&amp; e.target.files[0]) {
+                            const reader = new FileReader();
+                            reader.onload = function(evt) {
+                                document.getElementById(urlInputId).value = evt.target.result;
+                                UI.renderPreview();
+                            }
+                            reader.readAsDataURL(e.target.files[0]);
+                        }
+                    });
+                });
+            },
+
+            async renderPreview() {
+                const bg = document.getElementById(&#x27;bgColor&#x27;).value;
+                const fg = document.getElementById(&#x27;fgColor&#x27;).value;
+                
+                if(document.getElementById(&#x27;bgColorTxt&#x27;)) document.getElementById(&#x27;bgColorTxt&#x27;).innerText = bg.toUpperCase();
+                if(document.getElementById(&#x27;fgColorTxt&#x27;)) document.getElementById(&#x27;fgColorTxt&#x27;).innerText = fg.toUpperCase();
+
+                let finalHTML = &#x27;&#x27;;
+
+                if(this.currentTab === &#x27;handout&#x27;) {
+                    const updateTxt = (id) =&gt; { if(document.getElementById(id)) document.getElementById(id+&#x27;Val&#x27;).innerText = document.getElementById(id).value + &#x27;%&#x27;; };
+                    [&#x27;hTopPosX&#x27;, &#x27;hTopPosY&#x27;, &#x27;hMidPosX&#x27;, &#x27;hMidPosY&#x27;, &#x27;hBotPosX&#x27;, &#x27;hBotPosY&#x27;].forEach(updateTxt);
+                    
+                    document.getElementById(&#x27;dynamic-font-style&#x27;).innerHTML = document.getElementById(&#x27;hFontCss&#x27;).value;
+
+                    const userFont = document.getElementById(&#x27;hFontFamily&#x27;).value.trim().replace(/&quot;/g, &quot;&#x27;&quot;);
+                    const titleBaseFont = `&#x27;Georgia&#x27;, serif`;
+                    const baseFont = `&#x27;Pretendard&#x27;, &#x27;Malgun Gothic&#x27;, &#x27;Apple SD Gothic Neo&#x27;, sans-serif`;
+
+                    const fontMain = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkMain&#x27;).checked) ? `${userFont}, ${titleBaseFont}` : titleBaseFont;
+                    const fontSub = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkSub&#x27;).checked) ? `${userFont}, ${baseFont}` : baseFont;
+                    const fontDesc = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkDesc&#x27;).checked) ? `${userFont}, ${baseFont}` : baseFont;
+                    const fontText = (userFont &amp;&amp; document.getElementById(&#x27;hFontChkText&#x27;).checked) ? `${userFont}, ${baseFont}` : baseFont;
+
+                    const [topSrc, midSrc, botSrc] = await Promise.all([
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;hTopImgUrl&#x27;).value, w: document.getElementById(&#x27;hTopImgW&#x27;).value, h: document.getElementById(&#x27;hTopImgH&#x27;).value, x: document.getElementById(&#x27;hTopPosX&#x27;).value, y: document.getElementById(&#x27;hTopPosY&#x27;).value, gradType: document.getElementById(&#x27;hTopGradient&#x27;).checked ? &#x27;top&#x27; : &#x27;&#x27;, bgColor: bg, isIntro: false}),
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;hMidImgUrl&#x27;).value, w: document.getElementById(&#x27;hMidImgW&#x27;).value, h: document.getElementById(&#x27;hMidImgH&#x27;).value, x: document.getElementById(&#x27;hMidPosX&#x27;).value, y: document.getElementById(&#x27;hMidPosY&#x27;).value, gradType: document.getElementById(&#x27;hMidGradient&#x27;).checked ? &#x27;mid&#x27; : &#x27;&#x27;, bgColor: bg, isIntro: false}),
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;hBotImgUrl&#x27;).value, w: document.getElementById(&#x27;hBotImgW&#x27;).value, h: document.getElementById(&#x27;hBotImgH&#x27;).value, x: document.getElementById(&#x27;hBotPosX&#x27;).value, y: document.getElementById(&#x27;hBotPosY&#x27;).value, gradType: document.getElementById(&#x27;hBotGradient&#x27;).checked ? &#x27;bot&#x27; : &#x27;&#x27;, bgColor: bg, isIntro: false})
+                    ]);
+
+                    const topHTML = topSrc ? `&lt;img src=&quot;${topSrc}&quot; alt=&quot;상단&quot; style=&quot;display: block; width: 100%; height: auto; margin: 0; padding: 0; border: none; outline: none;&quot;/&gt;` : &#x27;&#x27;;
+                    const midHTML = midSrc ? `&lt;img src=&quot;${midSrc}&quot; alt=&quot;구분선&quot; style=&quot;max-width: 100%; height: auto; display: inline-block; vertical-align: middle; border: none; outline: none;&quot;/&gt;` : &#x27;&#x27;;
+                    const botHTML = botSrc ? `&lt;img src=&quot;${botSrc}&quot; alt=&quot;하단&quot; style=&quot;display: block; width: 100%; height: auto; margin: 0; padding: 0; border: none; outline: none;&quot;/&gt;` : &#x27;&#x27;;
+
+                    let contentHTML = &#x27;&#x27;;
+
+                    if (this.currentSubTab === &#x27;basic&#x27;) {
+                        const align = document.getElementById(&#x27;hTextAlign&#x27;).value || &#x27;center&#x27;;
+                        contentHTML = `
+                            &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 32px; font-style: italic; font-weight: bold; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;hMainTitle&#x27;).value}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontSub}; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: ${fg};&quot;&gt;${document.getElementById(&#x27;hSubTitle&#x27;).value}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 12px 24px 6px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontDesc}; font-size: 13px; opacity: 0.85; color: ${fg}; font-weight: 500;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hDescTitle&#x27;).value)}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 6px 45px 30px 45px; text-align: ${align}; word-break: keep-all; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontText}; font-size: 14px; line-height: 1.7; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;hTextContent&#x27;).value)}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                        `;
+                    } else if (this.currentSubTab === &#x27;enemy&#x27;) {
+                        const eAlign = document.getElementById(&#x27;eTextAlign&#x27;).value || &#x27;center&#x27;;
+                        contentHTML = `
+                            &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 8px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 28px; font-weight: bold; color: ${fg}; line-height: 1.2;&quot;&gt;${document.getElementById(&#x27;eName&#x27;).value}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 4px 24px 12px 24px; text-align: center; border: none;&quot;&gt;
+                                    &lt;span style=&quot;font-family: ${fontDesc}; font-size: 13px; opacity: 0.85; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eSub&#x27;).value)}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 10px 30px; border: none;&quot;&gt;
+                                &lt;table style=&quot;width: 400px; max-width: 100%; margin: 0 auto; border-collapse: collapse; text-align: center; font-family: ${fontText}; color: ${fg}; border: none;&quot;&gt;
+                                    &lt;tbody&gt;
+                                        &lt;tr&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL1&#x27;).value}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL2&#x27;).value}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL3&#x27;).value}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL4&#x27;).value}&lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 20px; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV1&#x27;).value)}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 20px; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV2&#x27;).value)}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 20px; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV3&#x27;).value)}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 20px; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV4&#x27;).value)}&lt;/td&gt;
+                                        &lt;/tr&gt;
+                                    &lt;/tbody&gt;
+                                &lt;/table&gt;
+                                &lt;table style=&quot;width: 400px; max-width: 100%; margin: 10px auto 0 auto; border-collapse: collapse; text-align: center; font-family: ${fontText}; color: ${fg}; border: none;&quot;&gt;
+                                    &lt;tbody&gt;
+                                        &lt;tr&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; width: 50%; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL5&#x27;).value}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 12px; font-weight: bold; width: 50%; border: none;&quot;&gt;${document.getElementById(&#x27;eStatL6&#x27;).value}&lt;/td&gt;
+                                        &lt;/tr&gt;
+                                        &lt;tr&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 16px; font-weight: bold; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV5&#x27;).value)}&lt;/td&gt;
+                                            &lt;td style=&quot;padding: 5px; font-size: 16px; font-weight: bold; border: none;&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eStatV6&#x27;).value)}&lt;/td&gt;
+                                        &lt;/tr&gt;
+                                    &lt;/tbody&gt;
+                                &lt;/table&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 20px 30px 5px 30px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontSub}; font-size: 18px; font-weight: bold; color: ${fg};&quot;&gt;${document.getElementById(&#x27;eDataTitle&#x27;).value}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 5px 45px 30px 45px; text-align: ${eAlign}; word-break: keep-all; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontText}; font-size: 13px; line-height: 1.7; color: ${fg};&quot;&gt;${Utils.parseMarkdown(document.getElementById(&#x27;eData&#x27;).value)}&lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                        `;
+                    } else if (this.currentSubTab === &#x27;ritual&#x27;) {
+                        const headerText = document.getElementById(&#x27;rHeader&#x27;).value || &#x27;&#x27;;
+                        const headerCols = headerText.split(&#x27;|&#x27;).map(c =&gt; c.trim());
+                        const colCount = headerCols.length;
+
+                        const headerRowHTML = `
+                            &lt;tr style=&quot;background-color: ${fg}22;&quot;&gt;
+                                ${headerCols.map((col, idx) =&gt; `
+                                    &lt;th style=&quot;padding: 8px; text-align: center; vertical-align: middle; border-top: 2px solid ${fg}; border-bottom: 2px solid ${fg}; ${idx === 0 ? `border-left: 2px solid ${fg};` : &#x27;border-left: none;&#x27;} ${idx &lt; colCount - 1 ? `border-right: 1px solid ${fg}44;` : `border-right: 2px solid ${fg};`}&quot;&gt;${Utils.parseMarkdown(col)}&lt;/th&gt;
+                                `).join(&#x27;&#x27;)}
+                            &lt;/tr&gt;
+                        `;
+
+                        const rowLines = document.getElementById(&#x27;rData&#x27;).value.split(&#x27;\n&#x27;).filter(row =&gt; row.trim() !== &#x27;&#x27;);
+                        const rows = rowLines.map((row, rIdx) =&gt; {
+                            const isLast = rIdx === rowLines.length - 1;
+                            const cols = row.split(&#x27;|&#x27;).map(c =&gt; c.trim());
+                            if (cols.length &lt; 1 || (cols.length === 1 &amp;&amp; cols[0] === &#x27;&#x27;)) return &#x27;&#x27;;
+                            
+                            let tdHTML = &#x27;&#x27;;
+                            for (let i = 0; i &lt; colCount; i++) {
+                                const cellContent = cols[i] || &#x27;&#x27;;
+                                const hasRightBorder = i &lt; colCount - 1;
+                                tdHTML += `&lt;td style=&quot;padding: 8px; text-align: center; vertical-align: middle; border-top: none; border-bottom: ${isLast ? `2px solid ${fg}` : `1px solid ${fg}44`}; ${i === 0 ? `border-left: 2px solid ${fg};` : &#x27;border-left: none;&#x27;} ${hasRightBorder ? `border-right: 1px solid ${fg}44;` : `border-right: 2px solid ${fg};`}&quot;&gt;${Utils.parseMarkdown(cellContent)}&lt;/td&gt;`;
+                            }
+                            return `&lt;tr&gt;${tdHTML}&lt;/tr&gt;`;
+                        }).join(&#x27;&#x27;);
+
+                        contentHTML = `
+                            &lt;tr&gt;&lt;td style=&quot;padding: 24px 24px 10px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;span style=&quot;font-family: ${fontMain}; font-size: 22px; font-weight: bold; color: ${fg};&quot;&gt;
+                                    【의식 시트 : ${document.getElementById(&#x27;rTitle&#x27;).value}】
+                                &lt;/span&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0px 10px; text-align: center; border: none;&quot;&gt;${midHTML}&lt;/td&gt;&lt;/tr&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 10px 24px 30px 24px; text-align: center; border: none;&quot;&gt;
+                                &lt;table style=&quot;width: 412px; max-width: 100%; margin: 0 auto; border-collapse: collapse; border: none; font-family: ${fontText}; font-size: 12px; color: ${fg};&quot;&gt;
+                                    &lt;thead&gt;${headerRowHTML}&lt;/thead&gt;
+                                    &lt;tbody&gt;${rows}&lt;/tbody&gt;
+                                &lt;/table&gt;
+                            &lt;/td&gt;&lt;/tr&gt;
+                        `;
+                    }
+
+                    finalHTML = `&lt;table style=&quot;width: 100%; max-width: 460px; margin: 0 auto; background-color: ${bg}; color: ${fg}; border-collapse: collapse; border-spacing: 0; border: none; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 8px; overflow: hidden;&quot;&gt;
+                        &lt;tbody&gt;
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0; margin: 0; line-height: 0; border: none;&quot;&gt;${topHTML}&lt;/td&gt;&lt;/tr&gt;
+                            ${contentHTML}
+                            &lt;tr&gt;&lt;td style=&quot;padding: 0; margin: 0; line-height: 0; border: none;&quot;&gt;${botHTML}&lt;/td&gt;&lt;/tr&gt;
+                        &lt;/tbody&gt;
+                    &lt;/table&gt;`;
+
+                } else {
+                    const updateTxt = (id) =&gt; { if(document.getElementById(id)) document.getElementById(id+&#x27;Val&#x27;).innerText = document.getElementById(id).value + &#x27;%&#x27;; };
+                    [&#x27;iTopPosX&#x27;, &#x27;iTopPosY&#x27;, &#x27;iMidPosX&#x27;, &#x27;iMidPosY&#x27;, &#x27;iBotPosX&#x27;, &#x27;iBotPosY&#x27;].forEach(updateTxt);
+                    
+                    document.getElementById(&#x27;iTopGradValTxt&#x27;).innerText = document.getElementById(&#x27;iTopGradRange&#x27;).value + &#x27;%&#x27;;
+                    document.getElementById(&#x27;iMidGradValTxt&#x27;).innerText = document.getElementById(&#x27;iMidGradRange&#x27;).value + &#x27;%&#x27;;
+                    document.getElementById(&#x27;iBotGradValTxt&#x27;).innerText = document.getElementById(&#x27;iBotGradRange&#x27;).value + &#x27;%&#x27;;
+
+                    const [topSrc, midSrc, botSrc] = await Promise.all([
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;iTopImgUrl&#x27;).value, w: document.getElementById(&#x27;iTopImgW&#x27;).value, h: document.getElementById(&#x27;iTopImgH&#x27;).value, x: document.getElementById(&#x27;iTopPosX&#x27;).value, y: document.getElementById(&#x27;iTopPosY&#x27;).value, gradType: document.getElementById(&#x27;iTopGradient&#x27;).checked ? &#x27;fade-bottom&#x27; : &#x27;&#x27;, gradVal: document.getElementById(&#x27;iTopGradRange&#x27;).value, isIntro: true}),
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;iMidImgUrl&#x27;).value, w: document.getElementById(&#x27;iMidImgW&#x27;).value, h: document.getElementById(&#x27;iMidImgH&#x27;).value, x: document.getElementById(&#x27;iMidPosX&#x27;).value, y: document.getElementById(&#x27;iMidPosY&#x27;).value, gradType: document.getElementById(&#x27;iMidGradient&#x27;).checked ? &#x27;fade-both&#x27; : &#x27;&#x27;, gradVal: document.getElementById(&#x27;iMidGradRange&#x27;).value, isIntro: true}),
+                        CanvasEngine.bakeCanvas({url: document.getElementById(&#x27;iBotImgUrl&#x27;).value, w: document.getElementById(&#x27;iBotImgW&#x27;).value, h: document.getElementById(&#x27;iBotImgH&#x27;).value, x: document.getElementById(&#x27;iBotPosX&#x27;).value, y: document.getElementById(&#x27;iBotPosY&#x27;).value, gradType: document.getElementById(&#x27;iBotGradient&#x27;).checked ? &#x27;fade-top&#x27; : &#x27;&#x27;, gradVal: document.getElementById(&#x27;iBotGradRange&#x27;).value, isIntro: true})
+                    ]);
+
+                    this.introDataUrls.top = topSrc;
+                    this.introDataUrls.mid = midSrc;
+                    this.introDataUrls.bot = botSrc;
+
+                    finalHTML = `&lt;div style=&quot;display:flex; flex-direction:column; gap:20px; width:100%; max-width:600px; align-items:center;&quot;&gt;
+                        ${topSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;상단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${topSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${midSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;중앙 꾸밈 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${midSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                        ${botSrc ? `&lt;div class=&quot;intro-preview-card&quot;&gt;&lt;div class=&quot;intro-preview-label&quot;&gt;하단 이미지 Preview&lt;/div&gt;&lt;img src=&quot;${botSrc}&quot; style=&quot;max-width:100%; border-radius:4px; box-shadow:0 4px 15px rgba(0,0,0,0.3);&quot;&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                    &lt;/div&gt;`;
+                }
+                document.getElementById(&#x27;handoutPreview&#x27;).innerHTML = finalHTML; 
+            },
+
+            copyHtml() {
+                const previewDiv = document.getElementById(&#x27;handoutPreview&#x27;);
+                const range = document.createRange();
+                range.selectNode(previewDiv);
+                const selection = window.getSelection();
+                selection.removeAllRanges(); selection.addRange(range);
+                try { document.execCommand(&#x27;copy&#x27;); this.showToast(&quot;서식이 복사되었습니다! Roll20 에디터에 붙여넣으세요.&quot;); } 
+                catch (err) { alert(&#x27;복사에 실패했습니다.&#x27;); }
+                selection.removeAllRanges();
+            },
+
+            copyImage() {
+                const element = document.querySelector(&#x27;#handoutPreview &gt; table&#x27;);
+                if (!element) return;
+                const originalBoxShadow = element.style.boxShadow;
+                element.style.boxShadow = &#x27;none&#x27;;
+                html2canvas(element, { backgroundColor: null, scale: 2, useCORS: true }).then(canvas =&gt; {
+                    element.style.boxShadow = originalBoxShadow;
+                    canvas.toBlob(blob =&gt; {
+                        try {
+                            navigator.clipboard.write([new ClipboardItem({ &#x27;image/png&#x27;: blob })]).then(() =&gt; {
+                                this.showToast(&quot;이미지로 클립보드에 복사되었습니다! (Ctrl+V)&quot;);
+                            }).catch(err =&gt; { alert(&#x27;클립보드 권한이 필요합니다.&#x27;); });
+                        } catch (e) { alert(&#x27;클립보드 복사를 지원하지 않는 브라우저입니다.&#x27;); }
+                    }, &#x27;image/png&#x27;);
+                });
+            },
+
+            saveImage() {
+                const element = document.querySelector(&#x27;#handoutPreview &gt; table&#x27;);
+                if (!element) return;
+                if (typeof html2canvas === &#x27;undefined&#x27;) { alert(&#x27;이미지 저장 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.&#x27;); return; }
+                const originalBoxShadow = element.style.boxShadow;
+                element.style.boxShadow = &#x27;none&#x27;;
+                html2canvas(element, { backgroundColor: null, scale: 2, useCORS: true }).then(canvas =&gt; {
+                    element.style.boxShadow = originalBoxShadow;
+                    const d = new Date(), p = n =&gt; String(n).padStart(2, &#x27;0&#x27;);
+                    const link = document.createElement(&#x27;a&#x27;);
+                    link.download = `handout_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.png`;
+                    link.href = canvas.toDataURL(&#x27;image/png&#x27;);
+                    document.body.appendChild(link); link.click(); link.remove();
+                    this.showToast(&quot;이미지 파일 저장이 시작되었습니다.&quot;);
+                }).catch(() =&gt; { element.style.boxShadow = originalBoxShadow; alert(&#x27;이미지 저장에 실패했습니다. 다른 사이트의 이미지가 막혀 있을 수 있어요.&#x27;); });
+            },
+
+            copyIntroImage(part) {
+                const dataUrl = this.introDataUrls[part];
+                if(!dataUrl) { alert(&quot;생성된 이미지가 없습니다. URL이나 파일을 확인해주세요.&quot;); return; }
+                fetch(dataUrl).then(res =&gt; res.blob()).then(blob =&gt; {
+                    try {
+                        navigator.clipboard.write([new ClipboardItem({&#x27;image/png&#x27;: blob})]).then(() =&gt; {
+                            this.showToast(&quot;해당 구역의 이미지가 클립보드에 복사되었습니다!&quot;);
+                        });
+                    } catch(e) { alert(&#x27;이미지 직접 복사를 지원하지 않는 브라우저입니다. 다운로드 기능을 이용해주세요.&#x27;); }
+                });
+            },
+
+            downloadIntroImage(part) {
+                const dataUrl = this.introDataUrls[part];
+                if(!dataUrl) { alert(&quot;생성된 이미지가 없습니다. URL이나 파일을 확인해주세요.&quot;); return; }
+                const link = document.createElement(&#x27;a&#x27;);
+                link.download = `session_intro_${part}.png`;
+                link.href = dataUrl;
+                link.click();
+                this.showToast(&quot;파일 다운로드가 시작되었습니다.&quot;);
+            }
+        };
+
+        const App = {
+            init() {
+                UI.bindFileInputs();
+
+                const debouncedRender = Utils.debounce(() =&gt; UI.renderPreview(), 150);
+                document.querySelectorAll(&#x27;input, textarea, select&#x27;).forEach(el =&gt; {
+                    el.addEventListener(el.type === &#x27;checkbox&#x27; || el.tagName === &#x27;SELECT&#x27; ? &#x27;change&#x27; : &#x27;input&#x27;, debouncedRender);
+                });
+
+                document.addEventListener(&#x27;click&#x27;, (e) =&gt; {
+                    const actionTarget = e.target.closest(&#x27;[data-action]&#x27;);
+                    const tabTarget = e.target.closest(&#x27;[data-tab-target]&#x27;);
+
+                    if (actionTarget) {
+                        const action = actionTarget.dataset.action;
+                        const target = actionTarget.dataset.target;
+
+                        if (action === &#x27;toggleTheme&#x27;) UI.toggleTheme();
+                        else if (action === &#x27;clear&#x27;) UI.clearInput(target);
+                        else if (action === &#x27;copyHandoutHtml&#x27;) UI.copyHtml();
+                        else if (action === &#x27;copyHandoutImg&#x27;) UI.copyImage();
+                        else if (action === &#x27;saveHandoutImg&#x27;) UI.saveImage();
+                        else if (action === &#x27;copyIntro&#x27;) UI.copyIntroImage(target);
+                        else if (action === &#x27;downloadIntro&#x27;) UI.downloadIntroImage(target);
+                    }
+
+                    if (tabTarget) {
+                        const group = tabTarget.dataset.tabGroup;
+                        const targetId = tabTarget.dataset.tabTarget;
+                        if (group === &#x27;main&#x27;) UI.switchTab(targetId);
+                        else if (group === &#x27;sub&#x27;) UI.switchSubTab(targetId);
+                    }
+                });
+
+                const hTopImgUrl = document.getElementById(&#x27;hTopImgUrl&#x27;);
+                if(hTopImgUrl) {
+                    hTopImgUrl.dispatchEvent(new Event(&#x27;input&#x27;));
+                } else {
+                    UI.renderPreview();
+                }
+            }
+        };
+
+        // 왼쪽 열 폭 조절
+        const PanelResizer = {
+            KEY: &#x27;uyu-maker-panel-width&#x27;,
+            init() {
+                const panel = document.querySelector(&#x27;.control-panel&#x27;);
+                const bar = document.getElementById(&#x27;panelResizer&#x27;);
+                if (!panel || !bar) return;
+                const clamp = w =&gt; Math.max(320, Math.min(w, window.innerWidth - 300));
+                try { const w = parseInt(localStorage.getItem(this.KEY)); if (w) panel.style.width = clamp(w) + &#x27;px&#x27;; } catch (e) {}
+                let startX = 0, startW = 0, dragging = false;
+                bar.addEventListener(&#x27;pointerdown&#x27;, e =&gt; {
+                    dragging = true; startX = e.clientX; startW = panel.offsetWidth;
+                    bar.setPointerCapture(e.pointerId); bar.classList.add(&#x27;dragging&#x27;); document.body.classList.add(&#x27;resizing&#x27;);
+                });
+                bar.addEventListener(&#x27;pointermove&#x27;, e =&gt; {
+                    if (!dragging) return;
+                    panel.style.width = clamp(startW + e.clientX - startX) + &#x27;px&#x27;;
+                });
+                const end = () =&gt; {
+                    if (!dragging) return;
+                    dragging = false; bar.classList.remove(&#x27;dragging&#x27;); document.body.classList.remove(&#x27;resizing&#x27;);
+                    try { localStorage.setItem(this.KEY, parseInt(panel.style.width)); } catch (e) {}
+                };
+                bar.addEventListener(&#x27;pointerup&#x27;, end);
+                bar.addEventListener(&#x27;pointercancel&#x27;, end);
+                bar.addEventListener(&#x27;dblclick&#x27;, () =&gt; {
+                    panel.style.width = &#x27;&#x27;;
+                    try { localStorage.removeItem(this.KEY); } catch (e) {}
+                });
+                window.addEventListener(&#x27;resize&#x27;, () =&gt; { if (panel.style.width) panel.style.width = clamp(parseInt(panel.style.width)) + &#x27;px&#x27;; });
+            }
+        };
+
+        // 입력값 저장 (이 브라우저에만)
+        const FieldStore = {
+            KEY: &#x27;uyu-maker-fields&#x27;,
+            restore() {
+                let data = {};
+                try { data = JSON.parse(localStorage.getItem(this.KEY) || &#x27;{}&#x27;); } catch (e) { return; }
+                Object.keys(data).forEach(id =&gt; {
+                    const el = document.getElementById(id);
+                    if (!el || el.type === &#x27;file&#x27;) return;
+                    if (el.type === &#x27;checkbox&#x27;) el.checked = !!data[id]; else el.value = data[id];
+                });
+            },
+            save() {
+                let data = {};
+                try { data = JSON.parse(localStorage.getItem(this.KEY) || &#x27;{}&#x27;) || {}; } catch (e) { data = {}; }
+                document.querySelectorAll(&#x27;.tab-content.active input[id], .tab-content.active textarea[id], .tab-content.active select[id]&#x27;).forEach(el =&gt; {
+                    if (el.type === &#x27;file&#x27;) return;
+                    if (el.type === &#x27;checkbox&#x27;) { data[el.id] = el.checked; return; }
+                    // 직접 첨부한 이미지(data:)는 용량이 커서 저장하지 않음
+                    if (typeof el.value === &#x27;string&#x27; &amp;&amp; el.value.startsWith(&#x27;data:&#x27;)) return;
+                    data[el.id] = el.value;
+                });
+                try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) {}
+            },
+            bind() {
+                const s = Utils.debounce(() =&gt; this.save(), 300);
+                document.querySelectorAll(&#x27;.control-panel input, .control-panel textarea, .control-panel select&#x27;).forEach(el =&gt; {
+                    el.addEventListener(&#x27;input&#x27;, s); el.addEventListener(&#x27;change&#x27;, s);
+                });
+            }
+        };
+
+        document.addEventListener(&#x27;DOMContentLoaded&#x27;, () =&gt; { FieldStore.restore(); App.init(); PanelResizer.init(); FieldStore.bind(); });
+    &lt;/script&gt;
+&lt;a class=&quot;atelier-link&quot; href=&quot;https://atelier.zyuna.link/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;쥬나 아틀리에 (새 탭)&quot;&gt;쥬나 아틀리에 ↗&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+<iframe id="app-intro" title="인트로" allow="clipboard-write; clipboard-read" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;인트로&lt;/title&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; as=&quot;style&quot; crossorigin href=&quot;https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css&quot; /&gt;
+    &lt;style&gt;
+        /* 테마 변수 */
+        :root {
+            --bg-main: #0e0e11;
+            --bg-panel: #18181b;
+            --bg-preview: #09090b;
+            --bg-input: #27272a;
+            --bg-field: #18181b;
+            --bg-disabled: #27272a;
+            --bg-btn-clear: #272A7C;
+            --border-color: #3f3f46;
+            --border-input: #52525b;
+            --text-main: #e4e4e7;
+            --text-title: #ffffff;
+            --text-label: #a1a1aa;
+            --text-sub: #71717a;
+            --primary: #FFA200;
+            --primary-hover: #e69100;
+            --primary-glow: rgba(255, 162, 0, 0.25);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --scrollbar-track: #18181b;
+            --scrollbar-thumb: #3f3f46;
+        }
+
+        body.light-theme {
+            --bg-main: #f4f4f5;
+            --bg-panel: #ffffff;
+            --bg-preview: #e4e4e7;
+            --bg-input: #ffffff;
+            --bg-field: #f4f4f5;
+            --bg-disabled: #e4e4e7;
+            --bg-btn-clear: #d4d4d8;
+            --border-color: #e4e4e7;
+            --border-input: #ced4da;
+            --text-main: #333333;
+            --text-title: #111111;
+            --text-label: #495057;
+            --text-sub: #6c757d;
+            --primary: #FFA200;
+            --primary-hover: #e69100;
+            --primary-glow: rgba(255, 162, 0, 0.2);
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --scrollbar-track: #f4f4f5;
+            --scrollbar-thumb: #d4d4d8;
+        }
+
+        * { box-sizing: border-box; font-family: &#x27;Pretendard&#x27;, sans-serif; }
+        body { margin: 0; padding: 0; background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; transition: background-color 0.3s, color 0.3s; }
+        
+        .container { display: flex; width: 100%; height: 100%; }
+        .control-panel { width: 480px; background-color: var(--bg-panel); padding: 30px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; transition: background-color 0.3s, border-color 0.3s; z-index: 10; box-shadow: var(--shadow-sm); }
+        .preview-panel { flex: 1; background-color: var(--bg-preview); background-image: radial-gradient(var(--border-color) 1px, transparent 1px); background-size: 20px 20px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 40px; overflow-y: auto; position: relative; transition: background-color 0.3s; }
+        
+        .header-wrap { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        h2 { margin: 0; font-size: 20px; color: var(--text-title); font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; border-left: 4px solid var(--primary); padding-left: 8px; }
+        .section-desc { font-size: 13px; color: var(--text-sub); margin-bottom: 10px; line-height: 1.5; }
+        
+        /* 탭 디자인 */
+        .tabs { display: flex; gap: 6px; background: var(--bg-input); padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 10px; }
+        .tab-btn { flex: 1; padding: 12px; text-align: center; font-weight: 700; font-size: 14px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text-sub); background: transparent; border: none; transition: all 0.2s; }
+        .tab-btn:hover { color: var(--text-main); }
+        .tab-btn.active { background: var(--bg-field); color: var(--primary); box-shadow: var(--shadow-sm); }
+        .tab-content { display: none; flex-direction: column; gap: 16px; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: flex; }
+
+        /* 하부 탭 디자인 */
+        .sub-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 10px; }
+        .sub-tab-btn { flex: 1; padding: 10px; text-align: center; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--text-sub); background: transparent; border: none; border-bottom: 2px solid transparent; transition: all 0.2s; border-radius: 0; }
+        .sub-tab-btn:hover { color: var(--text-main); }
+        .sub-tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+        .sub-content { display: none; flex-direction: column; gap: 8px; animation: fadeIn 0.2s ease; }
+        .sub-content.active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .input-group { display: flex; flex-direction: column; gap: 8px; background: var(--bg-input); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); transition: all 0.3s; }
+        label { font-size: 13px; color: var(--text-title); font-weight: 600; letter-spacing: -0.2px; display: flex; align-items: center; gap: 4px; }
+        .sub-label { font-size: 12px; color: var(--text-label); display: flex; justify-content: space-between; align-items: center; margin-top: 2px;}
+        
+        input[type=&quot;text&quot;], input[type=&quot;number&quot;], textarea, select { width: 100%; padding: 10px 14px; background-color: var(--bg-field); border: 1px solid var(--border-input); border-radius: var(--radius-sm); color: var(--text-main); font-size: 13px; transition: all 0.2s; outline: none; line-height: 1.5; }
+        input[type=&quot;text&quot;]:focus, input[type=&quot;number&quot;]:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        input[type=&quot;number&quot;][disabled] { background-color: var(--bg-disabled); color: var(--text-sub); cursor: not-allowed; opacity: 0.7; }
+        
+        input[type=&quot;file&quot;] { font-size: 12px; color: var(--text-sub); cursor: pointer; }
+        input[type=&quot;file&quot;]::file-selector-button { background: var(--bg-btn-clear); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; font-weight: 500; margin-right: 12px; transition: all 0.2s; }
+        input[type=&quot;file&quot;]::file-selector-button:hover { background: var(--border-input); }
+        
+        input[type=&quot;range&quot;] { -webkit-appearance: none; width: 100%; background: transparent; margin: 8px 0; }
+        input[type=&quot;range&quot;]:focus { outline: none; }
+        input[type=&quot;range&quot;]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: var(--bg-disabled); border-radius: 10px; border: 1px solid var(--border-color); }
+        input[type=&quot;range&quot;]::-webkit-slider-thumb { height: 18px; width: 18px; border-radius: 50%; background: var(--primary); cursor: pointer; -webkit-appearance: none; margin-top: -7px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.1s; }
+        input[type=&quot;range&quot;]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        
+        .color-pickers { display: flex; gap: 12px; }
+        .color-field { flex: 1; display: flex; align-items: center; gap: 10px; background-color: var(--bg-field); padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); }
+        input[type=&quot;color&quot;] { border: none; width: 24px; height: 24px; cursor: pointer; background: none; padding: 0; border-radius: 4px; overflow: hidden; }
+        input[type=&quot;color&quot;]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type=&quot;color&quot;]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; }
+        .color-code { font-size: 13px; font-family: monospace; color: var(--text-main); font-weight: 500; }
+        
+        .checkbox-group { display: flex; align-items: center; gap: 8px; margin-top: 4px; background: var(--bg-field); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); cursor: pointer; }
+        input[type=&quot;checkbox&quot;] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary); margin: 0; }
+        .checkbox-group label { cursor: pointer; user-select: none; font-size: 13px; color: var(--text-main); font-weight: 500; }
+        
+        .font-chk-box { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; padding: 12px 14px; background: var(--bg-field); border-radius: var(--radius-sm); border: 1px solid var(--border-input); }
+        .font-chk-box label { font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; color: var(--text-main); user-select: none; }
+        
+        .btn-group { margin-top: 10px; margin-bottom: 0px; display: flex; gap: 12px; }
+        button.action-btn { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; padding: 12px; border: none; border-radius: var(--radius-md); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm); }
+        button.action-btn:active { transform: translateY(2px); box-shadow: none; }
+        .btn-primary { background-color: #003FD1; color: #fff; }
+        .btn-primary:hover { background-color: #D10000; }
+        .btn-secondary { background-color: #393B84; color: #fff; }
+        .btn-secondary:hover { background-color: #dedede; color: #1e1e24; }
+        
+        .btn-clear { flex: none; width: 36px; height: 36px; padding: 0; background-color: var(--bg-btn-clear); color: #fff; display: flex; justify-content: center; align-items: center; border-radius: var(--radius-sm); font-size: 14px; font-weight: bold; border: 1px solid var(--border-color); box-shadow: none; cursor: pointer;}
+        .btn-clear:hover { background-color: #1a1c5b; color: white; border-color: #1a1c5b; }
+
+        .theme-toggle-btn { flex: none; background: var(--bg-field); border: 1px solid var(--border-input); color: var(--text-main); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: var(--shadow-sm); }
+        .theme-toggle-btn:hover { background: var(--border-color); }
+
+        .toast { position: absolute; bottom: 40px; background-color: #1B17DE; color: white; padding: 14px 28px; border-radius: var(--radius-lg); font-size: 14px; font-weight: 600; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); opacity: 0; transform: translateY(20px); transition: all 0.4s; pointer-events: none; z-index: 999; }
+        .toast.error { background-color: #D10000; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+
+        .intro-preview-card { background: rgba(0,0,0,0.2); border: 1px dashed var(--border-input); padding: 20px; border-radius: 8px; width: 100%; max-width: 600px; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .panel-resizer { flex: none; width: 8px; margin-left: -4px; margin-right: -4px; cursor: col-resize; z-index: 20; position: relative; touch-action: none; }
+        .panel-resizer::after { content: &quot;&quot;; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background 0.15s; }
+        .panel-resizer:hover::after, .panel-resizer.dragging::after { background: var(--primary); }
+        body.resizing { cursor: col-resize; user-select: none; }
+        body.resizing iframe, body.resizing .preview-panel { pointer-events: none; }
+        .intro-preview-label { font-size: 12px; color: var(--text-sub); font-weight: bold; align-self: flex-start; }
+    &lt;/style&gt;
+
+&lt;style id=&quot;tone&quot;&gt;
+  body.light-theme{--bg-main:#faf8f8;--bg-panel:transparent;--bg-preview:#f4f1f2;--bg-input:#fff;--bg-field:#fcfbfb;--bg-disabled:#f3eff1;--bg-btn-clear:#fff;
+    --border-color:#ece4e7;--border-input:#ece4e7;--text-main:#3b2a31;--text-title:#3b2a31;--text-label:#9b8b91;--text-sub:#9b8b91;
+    --primary:#ff3d7f;--primary-hover:#c93a6c;--primary-glow:rgba(79,70,229,.18);--shadow-sm:none;--scrollbar-track:transparent;--scrollbar-thumb:#ddd3d7}
+  *{font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif}
+  body{flex-direction:column;font-size:14px}
+  .appbar{flex:none;background:#fff;padding:10px 16px;border-bottom:1px solid #ece4e7;display:flex;align-items:center;gap:8px;min-height:56px}
+  .appbar h1{margin:0 10px 0 0;font-size:17px;letter-spacing:-.2px;color:#3b2a31}
+  .appbar h1 span{color:#ff3d7f}
+  .appbar .sp{flex:1}
+  .appbar .action-btn{flex:none!important}
+  .container{flex:1;min-height:0;padding:12px 16px;gap:12px}
+  .control-panel{width:340px;padding:0 4px 0 0;border:0;background:transparent;gap:10px;box-shadow:none}
+  .header-wrap,.tabs,.control-panel &gt; div[style*=&quot;height: 20px&quot;]{display:none!important}
+  .tab-content{gap:10px;animation:none}
+  .input-group{background:#fff!important;border:1px solid #ece4e7!important;border-radius:10px;padding:11px 12px!important;gap:6px;box-shadow:none}
+  .input-group &gt; label:first-child{font-size:12.5px;color:#f06c9b;font-weight:700;margin-bottom:2px}
+  label{font-size:12.5px;font-weight:600}
+  .sub-label{font-size:12px}
+  .section-desc{font-size:11.5px;margin-bottom:4px}
+  input[type=&quot;text&quot;],input[type=&quot;number&quot;],textarea,select{padding:5px 8px;font-size:12.5px;border-radius:6px;background:#fcfbfb;border:1px solid #ece4e7}
+  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#f06c9b;box-shadow:0 0 0 2px #ffd2e1}
+  input[type=&quot;file&quot;]{font-size:12px}
+  input[type=&quot;file&quot;]::file-selector-button{background:#fff;border:1px solid #ece4e7;color:#3b2a31;padding:4px 10px;border-radius:6px;font-size:12px;margin-right:8px}
+  input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#f06c9b;color:#f06c9b;background:#fff}
+  .btn-clear{width:30px;height:30px;background:#fff;color:#9b8b91;border:1px solid #ece4e7;font-size:12px}
+  .btn-clear:hover{background:#fff;color:#c0392b;border-color:#ecc4bf}
+  .checkbox-group{background:transparent;border:0;padding:2px 0;margin-top:2px}
+  .checkbox-group span{font-size:12.5px}
+  .font-chk-box{background:#fbf9fa;border:1px solid #ece4e7;padding:8px 10px;gap:10px}
+  .font-chk-box label{font-size:12.5px}
+  .color-field{background:#fcfbfb;border:1px solid #ece4e7;padding:5px 10px}
+  .sub-tabs{border-bottom:1px solid #ece4e7;margin-bottom:6px}
+  .sub-tab-btn{padding:7px;font-size:12.5px}
+  .sub-tab-btn.active{color:#f06c9b;border-bottom-color:#f06c9b}
+  input[type=&quot;range&quot;]::-webkit-slider-runnable-track{height:4px;background:#ece4e7;border:0}
+  input[type=&quot;range&quot;]::-webkit-slider-thumb{height:14px;width:14px;margin-top:-5px;background:#ff3d7f;box-shadow:none}
+  input[type=&quot;checkbox&quot;]{accent-color:#ff3d7f}
+  .btn-group{gap:6px;margin-top:6px}
+  button.action-btn{padding:7px 10px;border-radius:6px;font-weight:600;font-size:12.5px;background:#fff;color:#3b2a31;border:1px solid #ece4e7;box-shadow:none;white-space:nowrap}
+  button.action-btn:hover{background:#fff;color:#f06c9b;border-color:#f06c9b}
+  button.action-btn:active{transform:none}
+  button.action-btn.btn-primary{background:#ff3d7f;border-color:#ff3d7f;color:#fff}
+  button.action-btn.btn-primary:hover{background:#ff3d7f;color:#fff;filter:brightness(.93)}
+  .preview-panel{border:1px solid #ece4e7;border-radius:10px;background-color:#f4f1f2;background-image:radial-gradient(#e6dde0 1px,transparent 1px);padding:28px}
+  .intro-preview-card{background:#fff;border:1px solid #ece4e7;border-radius:10px}
+  .toast{background:#333;border-radius:6px;font-size:13px;font-weight:500;padding:8px 14px;box-shadow:none;bottom:22px}
+  .toast.error{background:#c0392b}
+  .panel-resizer{margin-left:-10px;margin-right:-10px}
+  .atelier-link{position:fixed;right:28px;bottom:26px;z-index:1000;display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:#fff;color:#ff3d7f;border:1px solid #f1c3d3;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.10);transition:transform .15s,background .15s}
+  .atelier-link:hover{background:#ff3d7f;color:#fff;border-color:#ff3d7f;transform:translateY(-2px)}
+
+  .appbar h1 span{color:#ff558f}
+  .input-group &gt; label:first-child{color:#ff6fa5}
+  button.action-btn{border-radius:999px;color:#ff6fa5;border-color:#ffd3e2}
+  button.action-btn:hover{color:#ff558f;border-color:#ff8fb6;background:#fff7fa}
+  button.action-btn.btn-primary{background:#ffb7d0;border-color:#ffb7d0;color:#fff;font-weight:700}
+  button.action-btn.btn-primary:hover{background:#ffa3c4;border-color:#ffa3c4;color:#fff;filter:none}
+  .btn-clear{border-radius:999px;border-color:#ffd3e2;color:#ff8fb6}
+  input[type=&quot;file&quot;]::file-selector-button{border-radius:999px;border-color:#ffd3e2;color:#ff6fa5}
+  input[type=&quot;file&quot;]::file-selector-button:hover{border-color:#ff8fb6;color:#ff558f}
+  .sub-tab-btn.active{color:#ff558f;border-bottom-color:#ff8fb6}
+  input[type=&quot;text&quot;]:focus,input[type=&quot;number&quot;]:focus,textarea:focus,select:focus{border-color:#ff8fb6;box-shadow:0 0 0 2px #ffe0ea}
+  input[type=&quot;range&quot;]::-webkit-slider-thumb{background:#ff8fb6}
+  input[type=&quot;checkbox&quot;]{accent-color:#ff8fb6}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #ffc7db;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
+  input[type=checkbox]:hover{border-color:#ff8fb6}
+  input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
+  input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
+  input[type=checkbox]:disabled{opacity:.5;cursor:default}
+  .atelier-link{color:#ff6fa5;border-color:#ffc7db}
+  .atelier-link:hover{background:#ffb7d0;border-color:#ffb7d0;color:#fff}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;light-theme&quot;&gt;
+&lt;header class=&quot;appbar&quot;&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 인트로&lt;/h1&gt;&lt;span class=&quot;sp&quot;&gt;&lt;/span&gt;&lt;/header&gt;
+
 
     &lt;div class=&quot;container&quot;&gt;
         &lt;div class=&quot;control-panel&quot;&gt;
@@ -1683,8 +2781,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 });
             },
             save() {
-                const data = {};
-                document.querySelectorAll(&#x27;.control-panel input[id], .control-panel textarea[id], .control-panel select[id]&#x27;).forEach(el =&gt; {
+                let data = {};
+                try { data = JSON.parse(localStorage.getItem(this.KEY) || &#x27;{}&#x27;) || {}; } catch (e) { data = {}; }
+                document.querySelectorAll(&#x27;.tab-content.active input[id], .tab-content.active textarea[id], .tab-content.active select[id]&#x27;).forEach(el =&gt; {
                     if (el.type === &#x27;file&#x27;) return;
                     if (el.type === &#x27;checkbox&#x27;) { data[el.id] = el.checked; return; }
                     // 직접 첨부한 이미지(data:)는 용량이 커서 저장하지 않음
@@ -1701,13 +2800,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
             }
         };
 
-        document.addEventListener(&#x27;DOMContentLoaded&#x27;, () =&gt; { FieldStore.restore(); App.init(); PanelResizer.init(); FieldStore.bind(); });
+        document.addEventListener(&#x27;DOMContentLoaded&#x27;, () =&gt; { FieldStore.restore(); App.init(); UI.switchTab(&#x27;tab-intro&#x27;); PanelResizer.init(); FieldStore.bind(); });
     &lt;/script&gt;
 &lt;a class=&quot;atelier-link&quot; href=&quot;https://atelier.zyuna.link/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;쥬나 아틀리에 (새 탭)&quot;&gt;쥬나 아틀리에 ↗&lt;/a&gt;
-&lt;style&gt;
-.atelier-link{position:fixed;right:18px;bottom:18px;z-index:1000;display:inline-flex;align-items:center;gap:4px;padding:10px 16px;border-radius:999px;background:#FFA200;color:#fff;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s,background .15s}
-.atelier-link:hover{background:#e68f00;transform:translateY(-2px)}
-&lt;/style&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
 <iframe id="app-logbak" title="Roll20 로그 백업" allow="clipboard-write; clipboard-read" srcdoc="&lt;!DOCTYPE html&gt;
@@ -1718,8 +2813,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Roll20 로그 백업&lt;/title&gt;
 &lt;style&gt;
-  :root{--bg:#f3f4f7;--panel:#fff;--line:#dcdfe6;--text:#1f2328;--muted:#6b7280;--accent:#e0457b;--accent2:#4f46e5;--danger:#c0392b}
+  :root{--bg:#faf8f8;--panel:#fff;--line:#ece4e7;--text:#3b2a31;--muted:#9b8b91;--accent:#ffb7d0;--accent2:#ff6fa5;--danger:#c0392b}
   *{box-sizing:border-box}
+  input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--accent)}
   html,body{height:100%;margin:0}
   body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);
     font-family:&quot;Pretendard&quot;,&quot;Apple SD Gothic Neo&quot;,&quot;Malgun Gothic&quot;,system-ui,sans-serif;font-size:14px}
@@ -1735,8 +2831,8 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   button.primary:hover:not(:disabled){color:#fff;filter:brightness(.93)}
   button.danger{color:var(--danger);border-color:#ecc4bf}
   button.danger:hover:not(:disabled){background:var(--danger);color:#fff;border-color:var(--danger)}
-  input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#f7f8fa;color:var(--text)}
-  input:focus,select:focus,textarea:focus{outline:2px solid #c7c4f5;border-color:var(--accent2)}
+  input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fcfbfb;color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #ffd2e1;border-color:var(--accent2)}
   main{flex:1;min-height:0;display:flex;gap:12px;padding:12px 16px}
   aside{flex:none;width:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
@@ -1749,7 +2845,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   #paste{width:100%;height:64px;resize:none;font-size:12px}
   .chk{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.4;cursor:pointer}
   .chk input{margin-top:2px}
-  .spk{max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fafafb}
+  .spk{max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fbf9fa}
   .spk label{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:2px 0;cursor:pointer}
   .spk label span.c{margin-left:auto;color:var(--muted);font-size:11.5px}
   .modal.wide{width:min(760px,94vw);max-height:88vh;display:flex;flex-direction:column}
@@ -1758,16 +2854,16 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .sheetrow .nm{flex:1;cursor:pointer;display:flex;gap:6px;align-items:center}
   .sheetrow .slotbtn{padding:2px 7px;font-size:11.5px}
   .imgs{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-  .imgrow{display:grid;grid-template-columns:48px 1fr;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:5px;background:#fafafb}
+  .imgrow{display:grid;grid-template-columns:48px 1fr;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:5px;background:#fbf9fa}
   .imgrow .th{width:48px;height:48px;border-radius:4px;background:#e9eaee center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:14px;color:#b33}
   .imgrow .u{font-size:11px;color:var(--muted);word-break:break-all;line-height:1.35}
   .imgrow .u b{color:var(--text);font-weight:600}
   .imgrow .ed{grid-column:1/-1;display:flex;gap:4px}
   .imgrow .ed input{flex:1;min-width:0}
   .stage{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .stagebar{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#fafafb}
+  .stagebar{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#fbf9fa}
   .stagebar .count{color:var(--muted);font-size:12px;margin-right:auto}
-  #view{flex:1;min-height:0;overflow-y:auto;background:#e8e8ea;padding:14px}
+  #view{flex:1;min-height:0;overflow-y:auto;background:#f4f1f2;padding:14px}
   .empty{color:var(--muted);text-align:center;padding:80px 20px;line-height:1.8}
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:200}
   #toast.show{opacity:1}
@@ -1789,7 +2885,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .r20log .editbox input,.r20log .editbox select,.r20log .editbox textarea{cursor:auto}
   #tools{position:absolute;right:6px;z-index:20;display:none;gap:2px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
   #tools button{border:0;padding:3px 7px;font-size:13px;line-height:1}
-  #tools button:hover{background:#eef}
+  #tools button:hover{background:#fbeff3}
   .editbox{max-width:760px;margin:0 auto;background:#fff;border:2px solid var(--accent);border-top:0;border-radius:0 0 8px 8px;padding:8px 10px;font-family:&quot;Pretendard&quot;,&quot;Malgun Gothic&quot;,sans-serif;font-size:12.5px;color:var(--text);font-style:normal;font-weight:normal;text-align:left}
   .editbox .row{gap:5px}
   .editbox label{color:var(--muted);font-size:12px}
@@ -1820,6 +2916,24 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .modal textarea{height:110px;resize:vertical}
   .modal .acts{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
   @media (max-width:900px){main{flex-direction:column}aside{width:auto;max-height:40vh}}
+&lt;/style&gt;
+&lt;style id=&quot;tune&quot;&gt;
+  header h1 span{color:#ff558f}
+  button{border-color:#ffd3e2;color:#ff6fa5;border-radius:999px}
+  button:hover:not(:disabled){border-color:#ff8fb6;color:#ff558f;background:#fff7fa}
+  button.primary{background:#ffb7d0;border-color:#ffb7d0;color:#fff;font-weight:700}
+  button.primary:hover:not(:disabled){background:#ffa3c4;border-color:#ffa3c4;color:#fff;filter:none}
+  input[type=checkbox],input[type=radio],input[type=range]{accent-color:#ff8fb6}
+  input:focus,select:focus,textarea:focus{outline-color:#ffd6e5;border-color:#ff8fb6}
+  .mbtn button,.mbtn button:hover:not(:disabled){color:var(--text);border-radius:0;background:none}
+  .mbtn button.ic{color:var(--muted)}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:15px;height:15px;flex:none;margin:0;border:1.5px solid #ffc7db;border-radius:4px;background:#fff center/11px no-repeat;cursor:pointer;vertical-align:middle;transition:background-color .12s,border-color .12s}
+  input[type=checkbox]:hover{border-color:#ff8fb6}
+  input[type=checkbox]:checked{background-color:#ff8fb6;border-color:#ff8fb6;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 12 12&#x27;%3E%3Cpath d=&#x27;M2.5 6.2l2.3 2.3 4.7-5&#x27; fill=&#x27;none&#x27; stroke=&#x27;%23fff&#x27; stroke-width=&#x27;1.8&#x27; stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27;/%3E%3C/svg%3E&quot;)}
+  input[type=checkbox]:focus-visible{outline:2px solid #ffd6e5;outline-offset:1px}
+  input[type=checkbox]:disabled{opacity:.5;cursor:default}
+  .pickgrid .pk{border-radius:8px}
+  .pickgrid .pk:hover{border-color:#ff8fb6}
 &lt;/style&gt;
 &lt;style id=&quot;logcss&quot;&gt;&lt;/style&gt;
 &lt;style id=&quot;sheetcss&quot;&gt;&lt;/style&gt;
