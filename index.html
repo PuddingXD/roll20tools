@@ -45,9 +45,9 @@
 </head>
 <body>
 <nav class="apptabs">
+  <button class="apptab" data-app="logbak">로그 백업</button>
   <button class="apptab" data-app="rollggu">롤꾸 미리보기</button>
   <button class="apptab" data-app="maker">우유 통합 메이커</button>
-  <button class="apptab" data-app="logbak">로그 백업</button>
   <span class="spacer"></span>
   <button class="databtn" id="openData">내보내기 · 불러오기</button>
 </nav>
@@ -1108,6 +1108,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 &lt;div class=&quot;btn-group&quot; style=&quot;margin-top: 5px;&quot;&gt;
                     &lt;button class=&quot;action-btn btn-primary&quot; data-action=&quot;copyHandoutHtml&quot;&gt;서식 복사 (Roll20)&lt;/button&gt;
                     &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;copyHandoutImg&quot;&gt;이미지 복사&lt;/button&gt;
+                    &lt;button class=&quot;action-btn btn-secondary&quot; data-action=&quot;saveHandoutImg&quot;&gt;이미지 저장&lt;/button&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
 
@@ -1553,6 +1554,23 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 });
             },
 
+            saveImage() {
+                const element = document.querySelector(&#x27;#handoutPreview &gt; table&#x27;);
+                if (!element) return;
+                if (typeof html2canvas === &#x27;undefined&#x27;) { alert(&#x27;이미지 저장 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.&#x27;); return; }
+                const originalBoxShadow = element.style.boxShadow;
+                element.style.boxShadow = &#x27;none&#x27;;
+                html2canvas(element, { backgroundColor: null, scale: 2, useCORS: true }).then(canvas =&gt; {
+                    element.style.boxShadow = originalBoxShadow;
+                    const d = new Date(), p = n =&gt; String(n).padStart(2, &#x27;0&#x27;);
+                    const link = document.createElement(&#x27;a&#x27;);
+                    link.download = `handout_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.png`;
+                    link.href = canvas.toDataURL(&#x27;image/png&#x27;);
+                    document.body.appendChild(link); link.click(); link.remove();
+                    this.showToast(&quot;이미지 파일 저장이 시작되었습니다.&quot;);
+                }).catch(() =&gt; { element.style.boxShadow = originalBoxShadow; alert(&#x27;이미지 저장에 실패했습니다. 다른 사이트의 이미지가 막혀 있을 수 있어요.&#x27;); });
+            },
+
             copyIntroImage(part) {
                 const dataUrl = this.introDataUrls[part];
                 if(!dataUrl) { alert(&quot;생성된 이미지가 없습니다. URL이나 파일을 확인해주세요.&quot;); return; }
@@ -1597,6 +1615,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                         else if (action === &#x27;clear&#x27;) UI.clearInput(target);
                         else if (action === &#x27;copyHandoutHtml&#x27;) UI.copyHtml();
                         else if (action === &#x27;copyHandoutImg&#x27;) UI.copyImage();
+                        else if (action === &#x27;saveHandoutImg&#x27;) UI.saveImage();
                         else if (action === &#x27;copyIntro&#x27;) UI.copyIntroImage(target);
                         else if (action === &#x27;downloadIntro&#x27;) UI.downloadIntroImage(target);
                     }
@@ -1684,6 +1703,11 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 
         document.addEventListener(&#x27;DOMContentLoaded&#x27;, () =&gt; { FieldStore.restore(); App.init(); PanelResizer.init(); FieldStore.bind(); });
     &lt;/script&gt;
+&lt;a class=&quot;atelier-link&quot; href=&quot;https://atelier.zyuna.link/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;쥬나 아틀리에 (새 탭)&quot;&gt;쥬나 아틀리에 ↗&lt;/a&gt;
+&lt;style&gt;
+.atelier-link{position:fixed;right:18px;bottom:18px;z-index:1000;display:inline-flex;align-items:center;gap:4px;padding:10px 16px;border-radius:999px;background:#FFA200;color:#fff;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s,background .15s}
+.atelier-link:hover{background:#e68f00;transform:translateY(-2px)}
+&lt;/style&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
 <iframe id="app-logbak" title="Roll20 로그 백업" allow="clipboard-write; clipboard-read" srcdoc="&lt;!DOCTYPE html&gt;
@@ -2780,7 +2804,7 @@ $(&#x27;#title&#x27;).addEventListener(&#x27;input&#x27;,saveSoon);
     document.querySelectorAll('.frames iframe').forEach(function (f) { f.classList.toggle('active', f.id === 'app-' + name); });
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.app); }); });
-  show('rollggu');
+  show('logbak');
 
   /* ---------- 내보내기 · 불러오기 ---------- */
   var KEYS = ['r20-rollggu-preview.v1', 'uyu-maker-fields', 'uyu-maker-panel-width', 'r20-log-backup.sheetSlots'];
