@@ -908,6 +908,9 @@ if(typeof document!==&#x27;undefined&#x27;){
         input[type=&quot;color&quot;]::-webkit-color-swatch-wrapper { padding: 0; }
         input[type=&quot;color&quot;]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; }
         .color-code { font-size: 13px; font-family: monospace; color: var(--text-main); font-weight: 500; }
+        input.color-hex { flex: 1; min-width: 0; width: auto; padding: 2px 4px !important; border: 1px solid transparent !important; background: transparent !important; font-family: monospace !important; font-size: 13px !important; text-transform: uppercase; box-shadow: none !important; }
+        input.color-hex:focus { border-color: var(--border-input) !important; background: #fff !important; }
+        input.color-hex.bad { color: #c0392b; }
         
         .checkbox-group { display: flex; align-items: center; gap: 8px; margin-top: 4px; background: var(--bg-field); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); cursor: pointer; }
         input[type=&quot;checkbox&quot;] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary); margin: 0; }
@@ -1048,11 +1051,11 @@ if(typeof document!==&#x27;undefined&#x27;){
                     &lt;div class=&quot;color-pickers&quot;&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
                             &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#F4F6F9&quot; title=&quot;배경색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#F4F6F9&lt;/span&gt;
+                            &lt;input type=&quot;text&quot; class=&quot;color-code color-hex&quot; id=&quot;bgColorTxt&quot; value=&quot;#F4F6F9&quot; maxlength=&quot;9&quot; spellcheck=&quot;false&quot; title=&quot;헥스 코드 입력 (예: F4F6F9 또는 #F4F6F9)&quot;&gt;
                         &lt;/div&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
                             &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#4A6A92&quot; title=&quot;글자색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#4A6A92&lt;/span&gt;
+                            &lt;input type=&quot;text&quot; class=&quot;color-code color-hex&quot; id=&quot;fgColorTxt&quot; value=&quot;#4A6A92&quot; maxlength=&quot;9&quot; spellcheck=&quot;false&quot; title=&quot;헥스 코드 입력 (예: F4F6F9 또는 #F4F6F9)&quot;&gt;
                         &lt;/div&gt;
                     &lt;/div&gt;
                 &lt;/div&gt;
@@ -1463,8 +1466,8 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 const bg = document.getElementById(&#x27;bgColor&#x27;).value;
                 const fg = document.getElementById(&#x27;fgColor&#x27;).value;
                 
-                if(document.getElementById(&#x27;bgColorTxt&#x27;)) document.getElementById(&#x27;bgColorTxt&#x27;).innerText = bg.toUpperCase();
-                if(document.getElementById(&#x27;fgColorTxt&#x27;)) document.getElementById(&#x27;fgColorTxt&#x27;).innerText = fg.toUpperCase();
+                { const t = document.getElementById(&#x27;bgColorTxt&#x27;); if (t &amp;&amp; document.activeElement !== t) t.value = bg.toUpperCase(); }
+                { const t = document.getElementById(&#x27;fgColorTxt&#x27;); if (t &amp;&amp; document.activeElement !== t) t.value = fg.toUpperCase(); }
 
                 let finalHTML = &#x27;&#x27;;
 
@@ -1709,6 +1712,24 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
         const App = {
             init() {
                 UI.bindFileInputs();
+                // 헥스 코드 직접 입력 (# 있어도 없어도 됨, 3자리도 인식)
+                [[&#x27;bgColorTxt&#x27;,&#x27;bgColor&#x27;],[&#x27;fgColorTxt&#x27;,&#x27;fgColor&#x27;]].forEach(([tid, cid]) =&gt; {
+                    const t = document.getElementById(tid), c = document.getElementById(cid);
+                    if (!t || !c) return;
+                    const parse = v =&gt; {
+                        let h = (v || &#x27;&#x27;).trim().replace(/^#/, &#x27;&#x27;);
+                        if (/^[0-9a-f]{3}$/i.test(h)) h = h.split(&#x27;&#x27;).map(x =&gt; x + x).join(&#x27;&#x27;);
+                        return /^[0-9a-f]{6}$/i.test(h) ? &#x27;#&#x27; + h.toLowerCase() : null;
+                    };
+                    t.addEventListener(&#x27;input&#x27;, () =&gt; {
+                        const hex = parse(t.value);
+                        t.classList.toggle(&#x27;bad&#x27;, !hex &amp;&amp; t.value.trim() !== &#x27;&#x27;);
+                        if (hex &amp;&amp; hex !== c.value.toLowerCase()) { c.value = hex; c.dispatchEvent(new Event(&#x27;input&#x27;, { bubbles: true })); }
+                    });
+                    t.addEventListener(&#x27;paste&#x27;, () =&gt; setTimeout(() =&gt; t.dispatchEvent(new Event(&#x27;input&#x27;)), 0));
+                    t.addEventListener(&#x27;blur&#x27;, () =&gt; { t.classList.remove(&#x27;bad&#x27;); t.value = c.value.toUpperCase(); });
+                    t.addEventListener(&#x27;keydown&#x27;, e =&gt; { if (e.key === &#x27;Enter&#x27;) t.blur(); });
+                });
 
                 const debouncedRender = Utils.debounce(() =&gt; UI.renderPreview(), 150);
                 document.querySelectorAll(&#x27;input, textarea, select&#x27;).forEach(el =&gt; {
@@ -1789,6 +1810,20 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
             restore() {
                 let data = {};
                 try { data = JSON.parse(localStorage.getItem(this.KEY) || &#x27;{}&#x27;); } catch (e) { return; }
+                // 예전 버전의 기본값이 그대로 저장돼 있으면 새 기본값을 쓰도록 버림
+                const OLD = {
+                    bgColor: [&#x27;#e2dfda&#x27;, &#x27;#fdfaf9&#x27;], bgColorTxt: [&#x27;#e2dfda&#x27;, &#x27;#fdfaf9&#x27;],
+                    fgColor: [&#x27;#9a8a70&#x27;, &#x27;#ff73a8&#x27;], fgColorTxt: [&#x27;#9a8a70&#x27;, &#x27;#ff73a8&#x27;],
+                    hTopImgUrl: [&#x27;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&#x27;],
+                    hBotImgUrl: [&#x27;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&#x27;],
+                    iTopImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=800&amp;auto=format&amp;fit=crop&#x27;],
+                    iBotImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&#x27;]
+                };
+                let changed = false;
+                Object.keys(OLD).forEach(id =&gt; {
+                    if (typeof data[id] === &#x27;string&#x27; &amp;&amp; OLD[id].includes(data[id].trim().toLowerCase().replace(/^(?!#|http)/, &#x27;#&#x27;))) { delete data[id]; changed = true; }
+                });
+                if (changed) { try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) {} }
                 Object.keys(data).forEach(id =&gt; {
                     const el = document.getElementById(id);
                     if (!el || el.type === &#x27;file&#x27;) return;
@@ -1931,6 +1966,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
         input[type=&quot;color&quot;]::-webkit-color-swatch-wrapper { padding: 0; }
         input[type=&quot;color&quot;]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; }
         .color-code { font-size: 13px; font-family: monospace; color: var(--text-main); font-weight: 500; }
+        input.color-hex { flex: 1; min-width: 0; width: auto; padding: 2px 4px !important; border: 1px solid transparent !important; background: transparent !important; font-family: monospace !important; font-size: 13px !important; text-transform: uppercase; box-shadow: none !important; }
+        input.color-hex:focus { border-color: var(--border-input) !important; background: #fff !important; }
+        input.color-hex.bad { color: #c0392b; }
         
         .checkbox-group { display: flex; align-items: center; gap: 8px; margin-top: 4px; background: var(--bg-field); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); cursor: pointer; }
         input[type=&quot;checkbox&quot;] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary); margin: 0; }
@@ -2069,11 +2107,11 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                     &lt;div class=&quot;color-pickers&quot;&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
                             &lt;input type=&quot;color&quot; id=&quot;bgColor&quot; value=&quot;#F4F6F9&quot; title=&quot;배경색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;bgColorTxt&quot;&gt;#F4F6F9&lt;/span&gt;
+                            &lt;input type=&quot;text&quot; class=&quot;color-code color-hex&quot; id=&quot;bgColorTxt&quot; value=&quot;#F4F6F9&quot; maxlength=&quot;9&quot; spellcheck=&quot;false&quot; title=&quot;헥스 코드 입력 (예: F4F6F9 또는 #F4F6F9)&quot;&gt;
                         &lt;/div&gt;
                         &lt;div class=&quot;color-field&quot;&gt;
                             &lt;input type=&quot;color&quot; id=&quot;fgColor&quot; value=&quot;#4A6A92&quot; title=&quot;글자색&quot;&gt;
-                            &lt;span class=&quot;color-code&quot; id=&quot;fgColorTxt&quot;&gt;#4A6A92&lt;/span&gt;
+                            &lt;input type=&quot;text&quot; class=&quot;color-code color-hex&quot; id=&quot;fgColorTxt&quot; value=&quot;#4A6A92&quot; maxlength=&quot;9&quot; spellcheck=&quot;false&quot; title=&quot;헥스 코드 입력 (예: F4F6F9 또는 #F4F6F9)&quot;&gt;
                         &lt;/div&gt;
                     &lt;/div&gt;
                 &lt;/div&gt;
@@ -2490,8 +2528,8 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
                 const bg = document.getElementById(&#x27;bgColor&#x27;).value;
                 const fg = document.getElementById(&#x27;fgColor&#x27;).value;
                 
-                if(document.getElementById(&#x27;bgColorTxt&#x27;)) document.getElementById(&#x27;bgColorTxt&#x27;).innerText = bg.toUpperCase();
-                if(document.getElementById(&#x27;fgColorTxt&#x27;)) document.getElementById(&#x27;fgColorTxt&#x27;).innerText = fg.toUpperCase();
+                { const t = document.getElementById(&#x27;bgColorTxt&#x27;); if (t &amp;&amp; document.activeElement !== t) t.value = bg.toUpperCase(); }
+                { const t = document.getElementById(&#x27;fgColorTxt&#x27;); if (t &amp;&amp; document.activeElement !== t) t.value = fg.toUpperCase(); }
 
                 let finalHTML = &#x27;&#x27;;
 
@@ -2736,6 +2774,24 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
         const App = {
             init() {
                 UI.bindFileInputs();
+                // 헥스 코드 직접 입력 (# 있어도 없어도 됨, 3자리도 인식)
+                [[&#x27;bgColorTxt&#x27;,&#x27;bgColor&#x27;],[&#x27;fgColorTxt&#x27;,&#x27;fgColor&#x27;]].forEach(([tid, cid]) =&gt; {
+                    const t = document.getElementById(tid), c = document.getElementById(cid);
+                    if (!t || !c) return;
+                    const parse = v =&gt; {
+                        let h = (v || &#x27;&#x27;).trim().replace(/^#/, &#x27;&#x27;);
+                        if (/^[0-9a-f]{3}$/i.test(h)) h = h.split(&#x27;&#x27;).map(x =&gt; x + x).join(&#x27;&#x27;);
+                        return /^[0-9a-f]{6}$/i.test(h) ? &#x27;#&#x27; + h.toLowerCase() : null;
+                    };
+                    t.addEventListener(&#x27;input&#x27;, () =&gt; {
+                        const hex = parse(t.value);
+                        t.classList.toggle(&#x27;bad&#x27;, !hex &amp;&amp; t.value.trim() !== &#x27;&#x27;);
+                        if (hex &amp;&amp; hex !== c.value.toLowerCase()) { c.value = hex; c.dispatchEvent(new Event(&#x27;input&#x27;, { bubbles: true })); }
+                    });
+                    t.addEventListener(&#x27;paste&#x27;, () =&gt; setTimeout(() =&gt; t.dispatchEvent(new Event(&#x27;input&#x27;)), 0));
+                    t.addEventListener(&#x27;blur&#x27;, () =&gt; { t.classList.remove(&#x27;bad&#x27;); t.value = c.value.toUpperCase(); });
+                    t.addEventListener(&#x27;keydown&#x27;, e =&gt; { if (e.key === &#x27;Enter&#x27;) t.blur(); });
+                });
 
                 const debouncedRender = Utils.debounce(() =&gt; UI.renderPreview(), 150);
                 document.querySelectorAll(&#x27;input, textarea, select&#x27;).forEach(el =&gt; {
@@ -2816,6 +2872,20 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
             restore() {
                 let data = {};
                 try { data = JSON.parse(localStorage.getItem(this.KEY) || &#x27;{}&#x27;); } catch (e) { return; }
+                // 예전 버전의 기본값이 그대로 저장돼 있으면 새 기본값을 쓰도록 버림
+                const OLD = {
+                    bgColor: [&#x27;#e2dfda&#x27;, &#x27;#fdfaf9&#x27;], bgColorTxt: [&#x27;#e2dfda&#x27;, &#x27;#fdfaf9&#x27;],
+                    fgColor: [&#x27;#9a8a70&#x27;, &#x27;#ff73a8&#x27;], fgColorTxt: [&#x27;#9a8a70&#x27;, &#x27;#ff73a8&#x27;],
+                    hTopImgUrl: [&#x27;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&#x27;],
+                    hBotImgUrl: [&#x27;https://images.unsplash.com/photo-1767597186255-d90a3e815c08?q=80&amp;w=736&amp;auto=format&amp;fit=crop&#x27;],
+                    iTopImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=800&amp;auto=format&amp;fit=crop&#x27;],
+                    iBotImgUrl: [&#x27;https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&amp;w=700&amp;auto=format&amp;fit=crop&#x27;]
+                };
+                let changed = false;
+                Object.keys(OLD).forEach(id =&gt; {
+                    if (typeof data[id] === &#x27;string&#x27; &amp;&amp; OLD[id].includes(data[id].trim().toLowerCase().replace(/^(?!#|http)/, &#x27;#&#x27;))) { delete data[id]; changed = true; }
+                });
+                if (changed) { try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) {} }
                 Object.keys(data).forEach(id =&gt; {
                     const el = document.getElementById(id);
                     if (!el || el.type === &#x27;file&#x27;) return;
