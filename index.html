@@ -1884,7 +1884,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
 &lt;/div&gt;
 
 &lt;!-- 이미지 고르기 --&gt;
-&lt;div class=&quot;modalbg&quot; id=&quot;pickBg&quot;&gt;&lt;div class=&quot;modal&quot; style=&quot;width:min(640px,94vw)&quot;&gt;
+&lt;div class=&quot;modalbg&quot; id=&quot;pickBg&quot; style=&quot;z-index:170&quot;&gt;&lt;div class=&quot;modal&quot; style=&quot;width:min(640px,94vw)&quot;&gt;
   &lt;h3 id=&quot;pickTitle&quot;&gt;이미지 고르기&lt;/h3&gt;
   &lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;pickUrl&quot; placeholder=&quot;이미지 주소를 직접 넣어도 돼요&quot; style=&quot;flex:1&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;pickUrlOk&quot;&gt;이 주소로&lt;/button&gt;&lt;/div&gt;
   &lt;div class=&quot;pickfilter&quot;&gt;&lt;button data-f=&quot;all&quot; class=&quot;on&quot;&gt;전체&lt;/button&gt;&lt;button data-f=&quot;아바타&quot;&gt;아바타&lt;/button&gt;&lt;button data-f=&quot;본문&quot;&gt;본문 이미지&lt;/button&gt;&lt;/div&gt;
@@ -1908,6 +1908,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   &lt;/div&gt;
   &lt;div class=&quot;f&quot;&gt;&lt;span&gt;아바타 이미지 주소 (선택)&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;addAvatar&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;f&quot;&gt;&lt;span&gt;내용 — **굵게**, *기울임*, 엔터 줄바꿈&lt;/span&gt;&lt;textarea id=&quot;addBody&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
+  &lt;div class=&quot;f&quot;&gt;&lt;span&gt;이미지 (선택) — 내용 아래에 들어가요&lt;/span&gt;
+    &lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;addImg&quot; placeholder=&quot;이미지 주소&quot; style=&quot;flex:1&quot;&gt;&lt;button id=&quot;addImgPick&quot;&gt;고르기&lt;/button&gt;&lt;/div&gt;
+    &lt;div class=&quot;row&quot; style=&quot;margin-top:4px&quot;&gt;&lt;span style=&quot;color:var(--muted);font-size:12px&quot;&gt;크기&lt;/span&gt;&lt;input type=&quot;range&quot; id=&quot;addScaleR&quot; min=&quot;5&quot; max=&quot;300&quot; value=&quot;100&quot; style=&quot;flex:1&quot;&gt;&lt;input type=&quot;number&quot; id=&quot;addScale&quot; min=&quot;1&quot; max=&quot;1000&quot; value=&quot;100&quot; style=&quot;width:70px&quot;&gt;%&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;hint&quot; id=&quot;addHint&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;acts&quot;&gt;&lt;button id=&quot;addCancel&quot;&gt;취소&lt;/button&gt;&lt;button class=&quot;primary&quot; id=&quot;addOk&quot;&gt;추가&lt;/button&gt;&lt;/div&gt;
 &lt;/div&gt;&lt;/div&gt;
@@ -2613,6 +2616,7 @@ function openAdd(uid){
   const m=uid?list[idxOf(uid)]:null;
   $(&#x27;#addTitle&#x27;).textContent=uid?&#x27;아래에 메시지 추가&#x27;:&#x27;맨 끝에 메시지 추가&#x27;;
   $(&#x27;#addName&#x27;).value=m&amp;&amp;m.name?m.name:&#x27;&#x27;;$(&#x27;#addAvatar&#x27;).value=m&amp;&amp;m.avatar?m.avatar:&#x27;&#x27;;$(&#x27;#addBody&#x27;).value=&#x27;&#x27;;
+  $(&#x27;#addImg&#x27;).value=&#x27;&#x27;;$(&#x27;#addScale&#x27;).value=100;$(&#x27;#addScaleR&#x27;).value=100;
   $(&#x27;#addType&#x27;).value=m&amp;&amp;m.type===&#x27;desc&#x27;?&#x27;desc&#x27;:m&amp;&amp;m.type===&#x27;emote&#x27;?&#x27;emote&#x27;:&#x27;general&#x27;;
   $(&#x27;#addType&#x27;).onchange();
   $(&#x27;#addBg&#x27;).classList.add(&#x27;show&#x27;);setTimeout(()=&gt;$(&#x27;#addBody&#x27;).focus(),0);
@@ -2622,16 +2626,30 @@ $(&#x27;#addType&#x27;).onchange=()=&gt;{const t=$(&#x27;#addType&#x27;).value;c
   $(&#x27;#addHint&#x27;).textContent=t===&#x27;emote&#x27;?&#x27;/em은 이름이 따로 없어요. 필요하면 내용 앞에 이름을 적어 주세요.&#x27;:t===&#x27;whisper&#x27;?&#x27;이름 칸에 받는 사람을 적어요. 예: To GM&#x27;:&#x27;&#x27;;};
 $(&#x27;#addCancel&#x27;).onclick=()=&gt;$(&#x27;#addBg&#x27;).classList.remove(&#x27;show&#x27;);
 const md=s=&gt;esc(s).replace(/\*\*\*(.+?)\*\*\*/g,&#x27;&lt;strong&gt;&lt;em&gt;$1&lt;/em&gt;&lt;/strong&gt;&#x27;).replace(/\*\*(.+?)\*\*/g,&#x27;&lt;strong&gt;$1&lt;/strong&gt;&#x27;).replace(/\*(.+?)\*/g,&#x27;&lt;em&gt;$1&lt;/em&gt;&#x27;).replace(/\n/g,&#x27;&lt;br&gt;&#x27;);
-$(&#x27;#addOk&#x27;).onclick=()=&gt;{
-  const t=$(&#x27;#addType&#x27;).value,body=$(&#x27;#addBody&#x27;).value;
-  if(!body.trim()){$(&#x27;#addBody&#x27;).focus();return;}
+$(&#x27;#addImgPick&#x27;).onclick=()=&gt;pickImage(&#x27;넣을 이미지 고르기&#x27;,$(&#x27;#addImg&#x27;).value,u=&gt;{$(&#x27;#addImg&#x27;).value=u;});
+$(&#x27;#addScaleR&#x27;).oninput=e=&gt;$(&#x27;#addScale&#x27;).value=e.target.value;
+$(&#x27;#addScale&#x27;).oninput=e=&gt;$(&#x27;#addScaleR&#x27;).value=Math.min(300,+e.target.value||100);
+// 이미지 원본 폭 알아내기 (못 알아내면 0)
+const natWidth=u=&gt;new Promise(res=&gt;{const im=new Image();im.referrerPolicy=&#x27;no-referrer&#x27;;let done=false;
+  const end=v=&gt;{if(!done){done=true;res(v);}};im.onload=()=&gt;end(im.naturalWidth);im.onerror=()=&gt;end(0);setTimeout(()=&gt;end(0),5000);im.src=u;});
+$(&#x27;#addOk&#x27;).onclick=async()=&gt;{
+  const t=$(&#x27;#addType&#x27;).value,body=$(&#x27;#addBody&#x27;).value;const imgU=$(&#x27;#addImg&#x27;).value.trim();
+  if(!body.trim()&amp;&amp;!imgU){$(&#x27;#addBody&#x27;).focus();toast(&#x27;내용이나 이미지를 넣어 주세요&#x27;);return;}
   let name=$(&#x27;#addName&#x27;).value.trim();const avatar=$(&#x27;#addAvatar&#x27;).value.trim();
   if((t===&#x27;general&#x27;||t===&#x27;api&#x27;||t===&#x27;whisper&#x27;)&amp;&amp;!name){$(&#x27;#addName&#x27;).focus();toast(&#x27;캐릭터 이름을 적어 주세요&#x27;);return;}
   if(t===&#x27;whisper&#x27;&amp;&amp;!/^\(.*\)$/.test(name))name=`(${name})`;
   const type=t===&#x27;api&#x27;?&#x27;general&#x27;:t;
+  let html=body.trim()?md(body):&#x27;&#x27;;
+  if(imgU){
+    const pct=Math.max(1,+$(&#x27;#addScale&#x27;).value||100);let attr=&#x27;&#x27;;
+    if(pct!==100){$(&#x27;#addOk&#x27;).disabled=true;const nw=await natWidth(imgU);$(&#x27;#addOk&#x27;).disabled=false;
+      if(nw)attr=` width=&quot;${Math.round(nw*pct/100)}&quot; data-scale=&quot;${pct}&quot; style=&quot;height:auto&quot;`;
+      else toast(&#x27;이미지 크기를 알 수 없어서 원본 크기로 넣었어요&#x27;);}
+    html+=(html?&#x27;&lt;br&gt;&#x27;:&#x27;&#x27;)+`&lt;img src=&quot;${esc(imgU)}&quot;${attr}&gt;`;
+  }
   const m={uid:nuid(),id:&#x27;&#x27;,type,cls:type===&#x27;whisper&#x27;?&#x27;private whisper&#x27;:type,you:false,name:(type===&#x27;desc&#x27;||type===&#x27;emote&#x27;)?&#x27;&#x27;:name,
     avatar:type===&#x27;desc&#x27;?&#x27;&#x27;:avatar,hasAvatar:type!==&#x27;desc&#x27;,tstamp:&#x27;&#x27;,head:true,noSpacer:false,
-    body:t===&#x27;api&#x27;?`&lt;span style=&quot;color: #aaaaaa&quot;&gt;${md(body)}&lt;/span&gt;`:md(body)};
+    body:t===&#x27;api&#x27;?`&lt;span style=&quot;color: #aaaaaa&quot;&gt;${html}&lt;/span&gt;`:html};
   const nl=list.slice();const i=addAfter?idxOf(addAfter)+1:nl.length;nl.splice(i,0,m);
   $(&#x27;#addBg&#x27;).classList.remove(&#x27;show&#x27;);selUid=m.uid;commit(nl,&#x27;메시지를 추가했어요&#x27;);
   const el=logEl.querySelector(`[data-uid=&quot;${m.uid}&quot;]`);if(el)el.scrollIntoView({block:&#x27;center&#x27;});
