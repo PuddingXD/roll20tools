@@ -191,6 +191,17 @@
   #toast.show{opacity:1}
 &lt;/style&gt;
 &lt;style id=&quot;tune&quot;&gt;
+  .side-atelier{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:999px;background:#fff;color:#4a6a92;border:1px solid #d3d7dc;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.08);transition:background .15s,color .15s,border-color .15s}
+  .side-atelier:hover{background:#5b7ba3;border-color:#5b7ba3;color:#fff}
+  .snips .side-atelier{margin:10px 2px 0}
+  .helpbtn{width:30px;height:30px;padding:0!important;border-radius:50%!important;font-weight:700;font-size:14px;line-height:1}
+  #helpbg{position:fixed;inset:0;background:rgba(30,34,40,.28);display:none;align-items:flex-start;justify-content:flex-end;padding:62px 16px 0;z-index:90}
+  #helpbg.show{display:flex}
+  .helpbox{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);width:min(330px,92vw);padding:12px 14px 6px}
+  .helpbox .hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .helpbox .hh b{color:#4a6a92;font-size:13px}
+  .helpbox .hh button{border:0!important;background:none!important;font-size:18px;color:var(--muted);padding:0 4px}
+  .helpbox ul{margin:0;padding:0 0 6px 18px;font-size:12.5px;line-height:1.75;color:var(--text)}
   header{height:56px;padding:0 16px!important;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;box-sizing:border-box}
   header h1{font-size:17px!important;font-weight:700;margin:0 10px 0 0!important;letter-spacing:-.2px;line-height:1}
   main{padding:12px 16px!important}
@@ -213,12 +224,12 @@
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-&lt;header&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 매크로 미리보기&lt;/h1&gt;&lt;/header&gt;
+&lt;header&gt;&lt;h1&gt;&lt;span&gt;Roll20&lt;/span&gt; 매크로 미리보기&lt;/h1&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;/span&gt;&lt;button id=&quot;helpBtn&quot; class=&quot;helpbtn&quot; title=&quot;사용법&quot;&gt;?&lt;/button&gt;&lt;/header&gt;
 &lt;main&gt;
   &lt;aside class=&quot;snips&quot;&gt;
     &lt;div class=&quot;edhead&quot;&gt;&lt;b&gt;저장한 롤꾸&lt;/b&gt;&lt;button id=&quot;snipNew&quot; title=&quot;빈 칸에서 새 매크로 시작&quot;&gt;＋ 새 매크로&lt;/button&gt;&lt;/div&gt;
     &lt;div id=&quot;sniplist&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;hint&quot;&gt;이름을 누르면 매크로 칸으로 불러와요.&lt;br&gt;＋ 새 매크로: 저장한 것과 상관없이 빈 칸에서 시작&lt;br&gt;⤵ 커서 위치에 끼워 넣기 · ✎ 이름 바꾸기 · × 삭제&lt;/div&gt;
+    &lt;a class=&quot;side-atelier&quot; href=&quot;https://atelier.zyuna.link/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;쥬나 아틀리에 (새 탭)&quot;&gt;쥬나 아틀리에 ↗&lt;/a&gt;
   &lt;/aside&gt;
   &lt;div class=&quot;leftcol&quot;&gt;
   &lt;section class=&quot;editor&quot;&gt;
@@ -239,6 +250,8 @@
   &lt;section class=&quot;chatwrap&quot; id=&quot;chatwrap&quot;&gt;&lt;div class=&quot;r20chat&quot; id=&quot;chat&quot; lang=&quot;en&quot;&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;/main&gt;
 &lt;div id=&quot;tip&quot;&gt;&lt;/div&gt;
+&lt;div id=&quot;helpbg&quot;&gt;&lt;div class=&quot;helpbox&quot;&gt;&lt;div class=&quot;hh&quot;&gt;&lt;b&gt;사용법&lt;/b&gt;&lt;button id=&quot;helpClose&quot; class=&quot;ic&quot; title=&quot;닫기&quot;&gt;×&lt;/button&gt;&lt;/div&gt;
+  &lt;ul&gt;&lt;li&gt;매크로 이름을 누르면 매크로 칸으로 불러와요.&lt;/li&gt;&lt;li&gt;＋ 새 매크로: 저장한 것과 상관없이 빈 칸에서 시작&lt;/li&gt;&lt;li&gt;⤵ 커서 위치에 끼워 넣기 · ✎ 이름 바꾸기 · × 삭제&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div id=&quot;modalbg&quot;&gt;&lt;div class=&quot;modal&quot;&gt;&lt;div class=&quot;mt&quot;&gt;입력이 필요해요&lt;/div&gt;&lt;div class=&quot;mb&quot;&gt;&lt;label id=&quot;qlabel&quot;&gt;&lt;/label&gt;&lt;div id=&quot;qfield&quot;&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;mf&quot;&gt;&lt;button id=&quot;qcancel&quot;&gt;취소&lt;/button&gt;&lt;button class=&quot;primary&quot; id=&quot;qok&quot;&gt;확인&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;script&gt;
@@ -796,6 +809,13 @@ if(typeof document!==&#x27;undefined&#x27;){
   el.chat.addEventListener(&#x27;mouseout&#x27;,e=&gt;{if(e.target.closest(&#x27;.inlinerollresult&#x27;))el.tip.style.display=&#x27;none&#x27;;});
   el.chat.addEventListener(&#x27;scroll&#x27;,()=&gt;{el.tip.style.display=&#x27;none&#x27;;});
 }
+&lt;/script&gt;
+&lt;script&gt;
+(()=&gt;{const bg=document.getElementById(&#x27;helpbg&#x27;);
+document.getElementById(&#x27;helpBtn&#x27;).onclick=()=&gt;bg.classList.toggle(&#x27;show&#x27;);
+document.getElementById(&#x27;helpClose&#x27;).onclick=()=&gt;bg.classList.remove(&#x27;show&#x27;);
+bg.addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target===bg)bg.classList.remove(&#x27;show&#x27;);});
+document.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Escape&#x27;)bg.classList.remove(&#x27;show&#x27;);});})();
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -3087,6 +3107,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   @media (max-width:900px){main{flex-direction:column}aside{width:auto;max-height:40vh}}
 &lt;/style&gt;
 &lt;style id=&quot;tune&quot;&gt;
+  .side-atelier{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:999px;background:#fff;color:#4a6a92;border:1px solid #d3d7dc;font-weight:700;font-size:12.5px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.08);transition:background .15s,color .15s,border-color .15s}
+  .side-atelier:hover{background:#5b7ba3;border-color:#5b7ba3;color:#fff}
+  .side-foot{margin-top:auto;position:sticky;bottom:0;flex:none;background:var(--bg);padding:6px 0 2px;box-shadow:0 -8px 8px -6px var(--bg)}
   button.danger{color:#5a6b80;border-color:#d3d7dc;background:#fff}
   button.danger:hover:not(:disabled){background:#eef2f7;border-color:#5b7ba3;color:#3e5c82}
   button.soft{color:#4a6a92;border-color:#c5d3e4}
@@ -3172,6 +3195,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
     &lt;/div&gt;
     &lt;/div&gt;
 
+    &lt;div class=&quot;side-foot&quot;&gt;&lt;a class=&quot;side-atelier&quot; href=&quot;https://atelier.zyuna.link/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;쥬나 아틀리에 (새 탭)&quot;&gt;쥬나 아틀리에 ↗&lt;/a&gt;&lt;/div&gt;
   &lt;/aside&gt;
 
   &lt;section class=&quot;stage&quot;&gt;
