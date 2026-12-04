@@ -3049,6 +3049,9 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .imgrow .u b{color:var(--text);font-weight:600}
   .imgrow .ed{grid-column:1/-1;display:flex;gap:4px}
   .imgrow .ed input{flex:1;min-width:0}
+  .imgrow .ed.sz{align-items:center;font-size:11.5px;color:var(--muted)}
+  .imgrow .ed.sz input.pct{flex:none;width:64px;text-align:right}
+  .imgrow .ed.sz span:first-child{margin-right:auto}
   .stage{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .stagebar{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:#fafbfc}
   .stagebar .count{color:var(--muted);font-size:12px;margin-right:auto}
@@ -3215,6 +3218,7 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   &lt;div class=&quot;f&quot;&gt;&lt;span&gt;크기 (원본 대비 %) &lt;b id=&quot;natSize&quot;&gt;&lt;/b&gt;&lt;/span&gt;
     &lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;range&quot; id=&quot;scaleRange&quot; min=&quot;5&quot; max=&quot;300&quot; value=&quot;100&quot;&gt;&lt;input type=&quot;number&quot; id=&quot;scaleNum&quot; min=&quot;1&quot; max=&quot;1000&quot; value=&quot;100&quot; style=&quot;width:70px&quot;&gt;%&lt;/div&gt;
     &lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;scale100&quot;&gt;원본 100%&lt;/button&gt;&lt;button id=&quot;scaleFit&quot;&gt;폭 맞춤(최대 100%)&lt;/button&gt;&lt;/div&gt;
+    &lt;label class=&quot;chk&quot; id=&quot;sameRow&quot; style=&quot;margin-top:4px&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;sameAll&quot;&gt;&lt;span id=&quot;sameTxt&quot;&gt;같은 이미지 모두 이 크기로&lt;/span&gt;&lt;/label&gt;
   &lt;/div&gt;
   &lt;div class=&quot;f&quot;&gt;&lt;span&gt;링크 주소 (비우면 링크 없음)&lt;/span&gt;&lt;input type=&quot;text&quot; id=&quot;imgHref&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;f&quot;&gt;&lt;span&gt;이미지 주소&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;&lt;input type=&quot;text&quot; id=&quot;imgSrc&quot; style=&quot;flex:1&quot;&gt;&lt;button id=&quot;imgPick&quot; title=&quot;이 로그에 있는 이미지에서 고르기&quot;&gt;고르기&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
@@ -3516,14 +3520,14 @@ function refreshSide(){
 }
 function refreshImgs(){
   const imgs=new Map();
-  const add=(u,kind)=&gt;{if(!u)return;const r=imgs.get(u)||{n:0,kind};r.n++;imgs.set(u,r);};
+  const add=(u,kind)=&gt;{if(!u)return;const r=imgs.get(u)||{n:0,kind,body:0};r.n++;if(kind===&#x27;본문&#x27;)r.body++;imgs.set(u,r);};
   for(const m of list){
     if(m.avatar)add(m.avatar,&#x27;아바타&#x27;);
     if(m.body.includes(&#x27;&lt;img&#x27;)){const re=/&lt;img[^&gt;]*?\ssrc=&quot;([^&quot;]*)&quot;/g;let x;while((x=re.exec(m.body)))add(decodeAttr(x[1]),&#x27;본문&#x27;);}
   }
   $(&#x27;#imgCount&#x27;).textContent=imgs.size?`${imgs.size}종`:&#x27;&#x27;;
   if(!$(&#x27;#imgsBg&#x27;).classList.contains(&#x27;show&#x27;)&amp;&amp;!refreshImgs.force){return;}
-  $(&#x27;#imgList&#x27;).innerHTML=imgs.size?[...imgs].map(([u,r],i)=&gt;`&lt;div class=&quot;imgrow&quot; data-u=&quot;${esc(u)}&quot;&gt;&lt;div class=&quot;th&quot; data-src=&quot;${esc(u)}&quot;&gt;&lt;/div&gt;&lt;div class=&quot;u&quot;&gt;&lt;b&gt;${r.kind} · ${r.n}번&lt;/b&gt;&lt;br&gt;${esc(u.length&gt;80?u.slice(0,60)+&#x27;…&#x27;+u.slice(-16):u)}&lt;/div&gt;&lt;div class=&quot;ed&quot;&gt;&lt;input type=&quot;text&quot; placeholder=&quot;새 주소&quot; data-i=&quot;${i}&quot;&gt;&lt;button data-rep=&quot;${i}&quot;&gt;바꾸기&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;hint&quot;&gt;이미지가 없어요&lt;/div&gt;&#x27;;
+  $(&#x27;#imgList&#x27;).innerHTML=imgs.size?[...imgs].map(([u,r],i)=&gt;`&lt;div class=&quot;imgrow&quot; data-u=&quot;${esc(u)}&quot;&gt;&lt;div class=&quot;th&quot; data-src=&quot;${esc(u)}&quot;&gt;&lt;/div&gt;&lt;div class=&quot;u&quot;&gt;&lt;b&gt;${r.kind} · ${r.n}번&lt;/b&gt;&lt;br&gt;${esc(u.length&gt;80?u.slice(0,60)+&#x27;…&#x27;+u.slice(-16):u)}&lt;/div&gt;&lt;div class=&quot;ed&quot;&gt;&lt;input type=&quot;text&quot; class=&quot;nu&quot; placeholder=&quot;새 주소&quot; data-i=&quot;${i}&quot;&gt;&lt;button data-rep=&quot;${i}&quot;&gt;바꾸기&lt;/button&gt;&lt;/div&gt;${r.body?`&lt;div class=&quot;ed sz&quot;&gt;&lt;span&gt;본문 이미지 ${r.body}개 크기&lt;/span&gt;&lt;input type=&quot;number&quot; class=&quot;pct&quot; min=&quot;1&quot; max=&quot;1000&quot; placeholder=&quot;100&quot;&gt;&lt;span&gt;%&lt;/span&gt;&lt;button data-size=&quot;${i}&quot;&gt;일괄 적용&lt;/button&gt;&lt;button data-fit=&quot;${i}&quot; title=&quot;원본 크기를 넘지 않게 폭에 맞춤&quot;&gt;폭 맞춤&lt;/button&gt;&lt;/div&gt;`:&#x27;&#x27;}&lt;/div&gt;`).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;hint&quot;&gt;이미지가 없어요&lt;/div&gt;&#x27;;
   $(&#x27;#imgList&#x27;).querySelectorAll(&#x27;.th&#x27;).forEach(t=&gt;{const im=new Image();im.referrerPolicy=&#x27;no-referrer&#x27;;
     im.onload=()=&gt;{t.style.backgroundImage=`url(&quot;${im.src.replace(/&quot;/g,&#x27;%22&#x27;)}&quot;)`;};im.onerror=()=&gt;{t.textContent=&#x27;✕&#x27;;};im.src=t.dataset.src;});
 }
@@ -3612,13 +3616,26 @@ function replaceUrls(test,map){
 $(&#x27;#openImgs&#x27;).onclick=()=&gt;{refreshImgs.force=true;refreshImgs();refreshImgs.force=false;$(&#x27;#imgsBg&#x27;).classList.add(&#x27;show&#x27;);};
 $(&#x27;#imgsClose&#x27;).onclick=()=&gt;$(&#x27;#imgsBg&#x27;).classList.remove(&#x27;show&#x27;);
 $(&#x27;#imgsBg&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target.id===&#x27;imgsBg&#x27;)$(&#x27;#imgsBg&#x27;).classList.remove(&#x27;show&#x27;);});
-$(&#x27;#imgList&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{
+$(&#x27;#imgList&#x27;).addEventListener(&#x27;click&#x27;,async e=&gt;{
+  const sb=e.target.closest(&#x27;[data-size],[data-fit]&#x27;);
+  if(sb){
+    const row=sb.closest(&#x27;.imgrow&#x27;),url=row.dataset.u;
+    let pct=sb.hasAttribute(&#x27;data-fit&#x27;)?&#x27;&#x27;:row.querySelector(&#x27;input.pct&#x27;).value.trim();
+    if(pct!==&#x27;&#x27;&amp;&amp;!(+pct&gt;0)){toast(&#x27;크기(%)를 입력해 주세요&#x27;);row.querySelector(&#x27;input.pct&#x27;).focus();return;}
+    let nw=0;
+    if(pct!==&#x27;&#x27;&amp;&amp;+pct!==100){sb.disabled=true;nw=await natWidth(url);sb.disabled=false;
+      if(!nw){toast(&#x27;이미지를 불러오지 못해서 원본 크기를 알 수 없어요&#x27;);return;}}
+    const {nl,c}=scaleSrcIn(list,url,pct,nw);
+    if(!c){toast(&#x27;바꿀 이미지가 없어요&#x27;);return;}
+    commit(nl,`이미지 ${c}개를 ${pct===&#x27;&#x27;?&#x27;폭 맞춤으로&#x27;:pct+&#x27;%로&#x27;} 바꿨어요`,{noFix:true});return;
+  }
   const b=e.target.closest(&#x27;[data-rep]&#x27;);if(!b)return;
-  const row=b.closest(&#x27;.imgrow&#x27;),old=row.dataset.u,nu=row.querySelector(&#x27;input&#x27;).value.trim();
+  const row=b.closest(&#x27;.imgrow&#x27;),old=row.dataset.u,nu=row.querySelector(&#x27;input.nu&#x27;).value.trim();
   if(!nu){toast(&#x27;새 주소를 입력해 주세요&#x27;);return;}
   const {nl,changed}=replaceUrls(v=&gt;v===old,()=&gt;nu);
   commit(nl,`${changed}곳의 주소를 바꿨어요`,{noFix:true});
 });
+$(&#x27;#imgList&#x27;).addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key!==&#x27;Enter&#x27;||e.target.tagName!==&#x27;INPUT&#x27;)return;e.preventDefault();const row=e.target.closest(&#x27;.ed&#x27;);const b=row&amp;&amp;row.querySelector(&#x27;[data-size],[data-rep]&#x27;);if(b)b.click();});
 $(&#x27;#replUrlBtn&#x27;).onclick=()=&gt;{
   const f=$(&#x27;#findUrl&#x27;).value;if(!f){toast(&#x27;찾을 부분을 입력해 주세요&#x27;);return;}
   const r=$(&#x27;#replUrl&#x27;).value;
@@ -3902,7 +3919,10 @@ function openImg(uid,img){
   syncFromDOM();
   const nw=img.naturalWidth;
   const cur=img.dataset.scale?+img.dataset.scale:(nw&amp;&amp;img.getAttribute(&#x27;width&#x27;)?Math.round(+img.getAttribute(&#x27;width&#x27;)/nw*100):100);
-  imgCtx={uid,path:pathOf(img)};
+  imgCtx={uid,path:pathOf(img),src:img.getAttribute(&#x27;src&#x27;)||&#x27;&#x27;};
+  const same=countSrc(imgCtx.src);
+  $(&#x27;#sameRow&#x27;).style.display=same&gt;1?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;#sameAll&#x27;).checked=false;
+  $(&#x27;#sameTxt&#x27;).textContent=`같은 이미지 ${same}개 모두 이 크기로`;
   $(&#x27;#natSize&#x27;).textContent=nw?`· 원본 ${nw}×${img.naturalHeight}px`:&#x27;· 원본 크기를 알 수 없음&#x27;;
   $(&#x27;#scaleRange&#x27;).value=Math.min(300,cur);$(&#x27;#scaleNum&#x27;).value=cur;
   const a=img.closest(&#x27;a&#x27;);$(&#x27;#imgHref&#x27;).value=a?a.getAttribute(&#x27;href&#x27;)||&#x27;&#x27;:&#x27;&#x27;;
@@ -3920,12 +3940,35 @@ $(&#x27;#scaleNum&#x27;).oninput=e=&gt;$(&#x27;#scaleRange&#x27;).value=e.target
 $(&#x27;#scale100&#x27;).onclick=()=&gt;{$(&#x27;#scaleNum&#x27;).value=100;$(&#x27;#scaleRange&#x27;).value=100;};
 $(&#x27;#scaleFit&#x27;).onclick=()=&gt;{$(&#x27;#scaleNum&#x27;).value=&#x27;&#x27;;$(&#x27;#scaleRange&#x27;).value=100;};
 $(&#x27;#imgPopClose&#x27;).onclick=()=&gt;$(&#x27;#imgPop&#x27;).classList.remove(&#x27;show&#x27;);
-function editImg(fn,label){
+$(&#x27;#imgPop&#x27;).addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Enter&#x27;&amp;&amp;e.target.tagName===&#x27;INPUT&#x27;&amp;&amp;e.target.type!==&#x27;checkbox&#x27;){e.preventDefault();$(&#x27;#imgApply&#x27;).click();}else if(e.key===&#x27;Escape&#x27;)$(&#x27;#imgPop&#x27;).classList.remove(&#x27;show&#x27;);});
+// 이미지 하나의 크기 (pct: &#x27;&#x27; = 폭 맞춤, 100 = 원본)
+function sizeImg(img,pct,nw){
+  if(pct===&#x27;&#x27;){img.removeAttribute(&#x27;width&#x27;);img.removeAttribute(&#x27;data-scale&#x27;);img.style.removeProperty(&#x27;width&#x27;);img.style.maxWidth=&#x27;100%&#x27;;}
+  else if(+pct===100){img.removeAttribute(&#x27;width&#x27;);img.removeAttribute(&#x27;data-scale&#x27;);img.style.removeProperty(&#x27;width&#x27;);}
+  else{img.setAttribute(&#x27;width&#x27;,Math.round(nw*pct/100));img.setAttribute(&#x27;data-scale&#x27;,pct);img.style.removeProperty(&#x27;width&#x27;);img.style.height=&#x27;auto&#x27;;}
+  if(!img.getAttribute(&#x27;style&#x27;))img.removeAttribute(&#x27;style&#x27;);
+}
+// 본문에서 같은 주소 이미지 개수
+function countSrc(url){let n=0;for(const m of list){if(m.body.includes(&#x27;&lt;img&#x27;)){const t=document.createElement(&#x27;template&#x27;);t.innerHTML=m.body;t.content.querySelectorAll(&#x27;img&#x27;).forEach(e=&gt;{if(e.getAttribute(&#x27;src&#x27;)===url)n++;});}}return n;}
+// 같은 주소 이미지 전부 크기 바꾸기 (새 목록과 바꾼 개수)
+function scaleSrcIn(lst,url,pct,nw,skip){
+  let c=0;
+  const nl=lst.map(m=&gt;{
+    if(!m.body.includes(&#x27;&lt;img&#x27;))return m;
+    const t=document.createElement(&#x27;template&#x27;);t.innerHTML=m.body;let k=0;
+    t.content.querySelectorAll(&#x27;img&#x27;).forEach((e,j)=&gt;{if(e.getAttribute(&#x27;src&#x27;)===url&amp;&amp;!(skip&amp;&amp;skip.uid===m.uid&amp;&amp;skip.path===j)){sizeImg(e,pct,nw);k++;}});
+    if(!k)return m;c+=k;return {...m,body:t.innerHTML};
+  });
+  return {nl,c};
+}
+function editImg(fn,label,after){
   const i=idxOf(imgCtx.uid);const m=list[i];
   const t=document.createElement(&#x27;template&#x27;);t.innerHTML=m.body;
   const img=t.content.querySelectorAll(&#x27;img&#x27;)[imgCtx.path];if(!img)return;
   fn(img,t.content);
-  const nl=list.slice();nl[i]={...m,body:t.innerHTML};commit(nl,label,{noFix:true});
+  let nl=list.slice();nl[i]={...m,body:t.innerHTML};
+  if(after){const r=after(nl);nl=r.nl;label=r.label||label;}
+  commit(nl,label,{noFix:true});
   $(&#x27;#imgPop&#x27;).classList.remove(&#x27;show&#x27;);
 }
 $(&#x27;#imgApply&#x27;).onclick=()=&gt;{
@@ -3933,17 +3976,15 @@ $(&#x27;#imgApply&#x27;).onclick=()=&gt;{
   const nw=live?live.naturalWidth:0;const pct=$(&#x27;#scaleNum&#x27;).value;
   const href=$(&#x27;#imgHref&#x27;).value.trim(),src=$(&#x27;#imgSrc&#x27;).value.trim();
   if(pct!==&#x27;&#x27;&amp;&amp;+pct!==100&amp;&amp;!nw){toast(&#x27;이미지를 불러오지 못해서 원본 크기를 알 수 없어요. 주소부터 확인해 주세요.&#x27;);return;}
+  const all=$(&#x27;#sameAll&#x27;).checked&amp;&amp;$(&#x27;#sameRow&#x27;).style.display!==&#x27;none&#x27;;
   editImg((img)=&gt;{
     if(src)img.setAttribute(&#x27;src&#x27;,src);
-    if(pct===&#x27;&#x27;){img.removeAttribute(&#x27;width&#x27;);img.removeAttribute(&#x27;data-scale&#x27;);img.style.removeProperty(&#x27;width&#x27;);img.style.maxWidth=&#x27;100%&#x27;;}
-    else if(+pct===100){img.removeAttribute(&#x27;width&#x27;);img.removeAttribute(&#x27;data-scale&#x27;);img.style.removeProperty(&#x27;width&#x27;);}
-    else{img.setAttribute(&#x27;width&#x27;,Math.round(nw*pct/100));img.setAttribute(&#x27;data-scale&#x27;,pct);img.style.removeProperty(&#x27;width&#x27;);img.style.height=&#x27;auto&#x27;;}
-    if(!img.getAttribute(&#x27;style&#x27;))img.removeAttribute(&#x27;style&#x27;);
+    sizeImg(img,pct,nw);
     let a=img.closest(&#x27;a&#x27;);
     if(!href&amp;&amp;a){a.replaceWith(...a.childNodes);}
     else if(href&amp;&amp;a){a.setAttribute(&#x27;href&#x27;,href);}
     else if(href){a=document.createElement(&#x27;a&#x27;);a.href=href;a.target=&#x27;_blank&#x27;;img.replaceWith(a);a.appendChild(img);}
-  },&#x27;이미지를 바꿨어요&#x27;);
+  },&#x27;이미지를 바꿨어요&#x27;,all?(nl=&gt;{const r=scaleSrcIn(nl,imgCtx.src,pct,nw,{uid:imgCtx.uid,path:imgCtx.path});return {nl:r.nl,label:`같은 이미지 ${r.c+1}개의 크기를 바꿨어요`};}):null);
 };
 $(&#x27;#imgDel&#x27;).onclick=()=&gt;editImg(img=&gt;{const a=img.closest(&#x27;a&#x27;);(a&amp;&amp;a.querySelectorAll(&#x27;img&#x27;).length===1&amp;&amp;!a.textContent.trim()?a:img).remove();},&#x27;이미지를 지웠어요&#x27;);
 
