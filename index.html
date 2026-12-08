@@ -3027,6 +3027,15 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
   .card h3{margin:0 0 8px;font-size:12.5px;color:var(--accent2);display:flex;align-items:center;gap:6px}
   .card h3 small{color:var(--muted);font-weight:normal;margin-left:auto}
+  .slots{display:flex;flex-direction:column;gap:3px}
+  .slot{display:flex;align-items:center;gap:4px;border:1px solid transparent;border-radius:6px;padding:5px 6px 5px 8px;cursor:pointer}
+  .slot:hover{background:#f3f5f7}
+  .slot.cur{background:#eef2f7;border-color:#c5d3e4}
+  .slot .t{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot.cur .t{font-weight:700;color:#3e5c82}
+  .slot .m{font-size:11px;color:var(--muted);white-space:nowrap}
+  .slot .x{border:0!important;background:none!important;color:var(--muted);padding:0 4px!important;font-size:14px;line-height:1}
+  .slot .x:hover{color:#3e5c82}
   .hint{color:var(--muted);font-size:11.5px;line-height:1.55}
   .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .row+.row{margin-top:6px}
@@ -3195,6 +3204,12 @@ roll20에 서식 붙여넣기를 할 경우 기울기는 삭제됩니다.&lt;/te
     &lt;div class=&quot;card&quot;&gt;
       &lt;h3&gt;시트 템플릿&lt;/h3&gt;
       &lt;div class=&quot;stack&quot; id=&quot;sheetList&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;h3&gt;작업 중인 로그&lt;small id=&quot;slotInfo&quot;&gt;&lt;/small&gt;&lt;/h3&gt;
+      &lt;div class=&quot;slots&quot; id=&quot;slotList&quot;&gt;&lt;/div&gt;
+      &lt;button id=&quot;slotNew&quot; style=&quot;width:100%;margin-top:6px&quot;&gt;＋ 새 작업&lt;/button&gt;
     &lt;/div&gt;
     &lt;/div&gt;
 
@@ -3783,7 +3798,7 @@ function syncFromDOM(){
 }
 // 다른 곳을 누르기 전에 먼저 반영
 document.addEventListener(&#x27;mousedown&#x27;,e=&gt;{if(dirty&amp;&amp;!inDocEdit(e.target))syncFromDOM();},true);
-window.addEventListener(&#x27;beforeunload&#x27;,()=&gt;{if(dirty){syncFromDOM();idbSet(&#x27;project&#x27;,{title:$(&#x27;#title&#x27;).value,opts,list});}});
+window.addEventListener(&#x27;beforeunload&#x27;,()=&gt;{if(dirty){syncFromDOM();saveNow();}});
 
 function act(a,uid){
   syncFromDOM();
@@ -4108,13 +4123,75 @@ function idb(){return new Promise((res,rej)=&gt;{const r=indexedDB.open(DB,1);r.
 async function idbSet(k,v){try{const d=await idb();d.transaction(ST,&#x27;readwrite&#x27;).objectStore(ST).put(v,k);}catch(e){}}
 async function idbGet(k){try{const d=await idb();return await new Promise(res=&gt;{const q=d.transaction(ST).objectStore(ST).get(k);q.onsuccess=()=&gt;res(q.result);q.onerror=()=&gt;res(null);});}catch(e){return null;}}
 let saveT=null;
-function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=&gt;idbSet(&#x27;project&#x27;,{title:$(&#x27;#title&#x27;).value,opts,list}),800);}
+// 작업 칸(최대 5개): &#x27;slots&#x27; = {cur, items:[{id,title,count,updated}]}, &#x27;proj:&#x27;+id = {title,opts,list}
+const MAX_SLOTS=5;
+let slots={cur:null,items:[]};
+const newSlotId=()=&gt;Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function slotMeta(){const it=slots.items.find(x=&gt;x.id===slots.cur);if(it){it.title=$(&#x27;#title&#x27;).value;it.count=list.length;it.updated=Date.now();}}
+function saveNow(){clearTimeout(saveT);if(!slots.cur)return;slotMeta();idbSet(&#x27;proj:&#x27;+slots.cur,{title:$(&#x27;#title&#x27;).value,opts,list});idbSet(&#x27;slots&#x27;,slots);drawSlots();}
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,800);}
 $(&#x27;#title&#x27;).addEventListener(&#x27;input&#x27;,saveSoon);
+function applyProject(p){
+  list=p&amp;&amp;p.list?p.list.map(m=&gt;({...m,uid:nuid()})):[];
+  const keepSheets={};
+  for(const k of Object.keys(opts))if(k!==&#x27;sheets&#x27;)delete opts[k];
+  Object.assign(opts,OPT_DEFAULT,p&amp;&amp;p.opts||{});opts.sheets={...(p&amp;&amp;p.opts&amp;&amp;p.opts.sheets||OPT_DEFAULT.sheets)};
+  $(&#x27;#title&#x27;).value=p&amp;&amp;p.title||&#x27;&#x27;;
+  for(const id in OPT)$(&#x27;#&#x27;+id).checked=!!opts[OPT[id]];
+  undoStack=[];redoStack=[];editing=null;selUid=null;
+  $(&#x27;#undo&#x27;).disabled=true;$(&#x27;#redo&#x27;).disabled=true;
+  render(false);view.scrollTop=0;refreshSide();
+}
+const fmtDate=t=&gt;{if(!t)return&#x27;&#x27;;const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?`${d.getHours()}:${String(d.getMinutes()).padStart(2,&#x27;0&#x27;)}`:`${d.getMonth()+1}/${d.getDate()}`;};
+function drawSlots(){
+  slotMeta();
+  $(&#x27;#slotInfo&#x27;).textContent=`${slots.items.length}/${MAX_SLOTS}`;
+  $(&#x27;#slotList&#x27;).innerHTML=slots.items.map(it=&gt;`&lt;div class=&quot;slot${it.id===slots.cur?&#x27; cur&#x27;:&#x27;&#x27;}&quot; data-id=&quot;${it.id}&quot; title=&quot;${esc(it.title||&#x27;제목 없음&#x27;)}&quot;&gt;&lt;span class=&quot;t&quot;&gt;${esc(it.title||&#x27;제목 없음&#x27;)}&lt;/span&gt;&lt;span class=&quot;m&quot;&gt;${(it.count||0).toLocaleString()}개 · ${fmtDate(it.updated)}&lt;/span&gt;&lt;button class=&quot;x&quot; data-del=&quot;${it.id}&quot; title=&quot;이 작업 지우기&quot;&gt;×&lt;/button&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
+  $(&#x27;#slotNew&#x27;).disabled=slots.items.length&gt;=MAX_SLOTS;
+  $(&#x27;#slotNew&#x27;).title=slots.items.length&gt;=MAX_SLOTS?`작업은 ${MAX_SLOTS}개까지 둘 수 있어요. 안 쓰는 작업을 지워 주세요.`:&#x27;빈 작업을 하나 더 만들어요&#x27;;
+}
+async function switchSlot(id){
+  if(id===slots.cur)return;
+  syncFromDOM();saveNow();
+  slots.cur=id;idbSet(&#x27;slots&#x27;,slots);
+  applyProject(await idbGet(&#x27;proj:&#x27;+id));drawSlots();
+  toast(`‘${$(&#x27;#title&#x27;).value||&#x27;제목 없음&#x27;}’ 작업을 열었어요`);
+}
+$(&#x27;#slotNew&#x27;).onclick=()=&gt;{
+  if(slots.items.length&gt;=MAX_SLOTS){toast(`작업은 ${MAX_SLOTS}개까지예요. 안 쓰는 작업을 지워 주세요.`);return;}
+  syncFromDOM();saveNow();
+  const id=newSlotId();slots.items.push({id,title:&#x27;&#x27;,count:0,updated:Date.now()});slots.cur=id;
+  applyProject(null);saveNow();toast(&#x27;새 작업을 만들었어요&#x27;);
+};
+$(&#x27;#slotList&#x27;).addEventListener(&#x27;click&#x27;,async e=&gt;{
+  const del=e.target.closest(&#x27;[data-del]&#x27;);
+  if(del){e.stopPropagation();
+    const id=del.dataset.del,it=slots.items.find(x=&gt;x.id===id);
+    if(!confirm(`‘${it.title||&#x27;제목 없음&#x27;}’ 작업을 지울까요? (메시지 ${(it.count||0).toLocaleString()}개, 되돌릴 수 없어요)`))return;
+    slots.items=slots.items.filter(x=&gt;x.id!==id);
+    try{const d=await idb();d.transaction(ST,&#x27;readwrite&#x27;).objectStore(ST).delete(&#x27;proj:&#x27;+id);}catch(_){}
+    if(id===slots.cur){
+      if(slots.items.length){slots.cur=slots.items[0].id;applyProject(await idbGet(&#x27;proj:&#x27;+slots.cur));}
+      else{const nid=newSlotId();slots.items.push({id:nid,title:&#x27;&#x27;,count:0,updated:Date.now()});slots.cur=nid;applyProject(null);}
+    }
+    saveNow();toast(&#x27;작업을 지웠어요&#x27;);return;
+  }
+  const row=e.target.closest(&#x27;.slot&#x27;);if(row)switchSlot(row.dataset.id);
+});
+const OPT_DEFAULT=JSON.parse(JSON.stringify(opts));
 (async()=&gt;{
-  const p=await idbGet(&#x27;project&#x27;);
+  let sl=await idbGet(&#x27;slots&#x27;);
+  if(!sl||!sl.items||!sl.items.length){
+    const id=newSlotId();const old=await idbGet(&#x27;project&#x27;);
+    sl={cur:id,items:[{id,title:old&amp;&amp;old.title||&#x27;&#x27;,count:old&amp;&amp;old.list?old.list.length:0,updated:Date.now()}]};
+    if(old)await idbSet(&#x27;proj:&#x27;+id,old);
+    await idbSet(&#x27;slots&#x27;,sl);
+  }
+  slots=sl;if(!slots.items.find(x=&gt;x.id===slots.cur))slots.cur=slots.items[0].id;
+  const p=await idbGet(&#x27;proj:&#x27;+slots.cur);
   if(p&amp;&amp;p.list){list=p.list.map(m=&gt;({...m,uid:nuid()}));Object.assign(opts,p.opts||{});opts.sheets=opts.sheets||{};$(&#x27;#title&#x27;).value=p.title||&#x27;&#x27;;
     for(const id in OPT)$(&#x27;#&#x27;+id).checked=!!opts[OPT[id]];}
-  render(false);refreshSide();
+  render(false);refreshSide();drawSlots();
 })();
 }
 &lt;/script&gt;
